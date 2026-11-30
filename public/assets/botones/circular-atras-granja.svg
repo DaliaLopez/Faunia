@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="133" height="133" viewBox="0 0 133 133" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Bot&#195;&#179;n circular">
+<rect x="5" y="5" width="123" height="123" rx="61.5" fill="#F7DCAA"/>
+<rect x="5" y="5" width="123" height="123" rx="61.5" stroke="url(#pattern0_0_13)" stroke-width="10"/>
+<path id="Icono" d="M63.5 87.5L42.5 66.5L63.5 45.5M42.5 66.5H90.5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke="#361B06"/>
+</g>
+<defs>
+<pattern id="pattern0_0_13" patternUnits="userSpaceOnUse" patternTransform="matrix(713 0 0 519 -10 -10)" preserveAspectRatio="none" viewBox="0 0 713 519" width="1" height="1">
+<g id="pattern0_0_13_inner">
+<g id="Textura bordes grandes">
+<rect id="Objeto" width="713" height="519"/>
+</g>
+</g>
+</pattern></defs>
+</svg>

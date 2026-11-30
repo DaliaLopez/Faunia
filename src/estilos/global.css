@@ -1,0 +1,139 @@
+/* ─────────────────────────────────────────────────────────────
+   global.css — Colores, tipografía y estilos base de Faunia.
+   Todos los valores salen del tablero de componentes de Figma
+   (página "Screens 2 GRANJA" → "Tablero de componentes").
+   ───────────────────────────────────────────────────────────── */
+@import './bordes.css';
+
+:root {
+  /* Fondos de paneles */
+  --crema: #fdf0d5; /* paneles, etiquetas, casillas */
+  --crema-claro: #fffaee; /* modal bilingüe, casilla vacía */
+  --crema-dialogo: #ffecc8; /* diálogo subtítulo, panel completo */
+  --crema-titulo: #ffe4b2; /* diálogo de título */
+  --arena-claro: #f7dcaa; /* botón circular, etiqueta turno, marcos de video */
+  --arena: #e8c994; /* pista de la barra de progreso */
+  --dorado: #dbb870; /* bordes punteados, "?" */
+  --cafe-claro: #c49854; /* borde de la pista */
+  --blanco-hueso: #fffbf4;
+  --verde-claro: #d7f0a2; /* marco del GIF de calificar */
+
+  /* Texto */
+  --cafe-texto: #361b06;
+  --verde-selva-texto: #0c261b;
+
+  /* Botones y estados */
+  --azul: #099cfe;
+  --azul-oscuro: #0075c2;
+  --verde: #00a32e;
+  --verde-oscuro: #007722;
+  --verde-vivo: #06dd43;
+  --verde-vivo-oscuro: #029b2d;
+  --amarillo: #ffc21a;
+  --amarillo-oscuro: #d69600;
+  --rojo: #ef4b3f;
+  --rojo-oscuro: #a82315;
+  --rojo-claro: #ffe1de;
+  --naranja: #ff9e1a;
+  --cian: #00e1ff;
+  --rojo-union: #e8463a;
+  --nombre-turno: #fdcd48;
+  --azul-video: #6f9bd1;
+
+  /* Barra de progreso */
+  --progreso-desde: #78d63c;
+  --progreso-hasta: #009628;
+
+  /* Sombras de Figma */
+  --sombra: 0 6px 4px rgba(0, 0, 0, 0.25);
+
+  /* Solo para las páginas internas de prueba */
+  --gris: #8a8a8a;
+
+  --fuente: 'Parkinsans', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--fuente);
+  color: var(--cafe-texto);
+  background: #1d1209; /* color de las franjas cuando la pantalla no es 16:9 */
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+img {
+  display: block;
+}
+
+/* ── Cursor: la mano blanca con negro del tutorial (la punta del dedo es el clic) ── */
+html,
+body,
+*,
+*::before,
+*::after {
+  cursor: url('/assets/ui/cursor-mano.png') 8 3, auto !important;
+}
+
+input,
+textarea {
+  cursor: text !important;
+}
+
+/* ── Onda naranja al presionar un botón (ver componentes/base/ondaBotones.ts) ── */
+.onda-boton {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.onda-boton::before,
+.onda-boton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--aro, 7px) solid #ff9f1a;
+  border-radius: inherit;
+  animation: onda-boton 0.7s ease-out forwards;
+}
+
+.onda-boton::after {
+  animation-delay: 0.15s;
+  opacity: 0;
+}
+
+@keyframes onda-boton {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}

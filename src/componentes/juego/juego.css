@@ -1,0 +1,461 @@
+/* Juego — medidas exactas del tablero de Figma */
+
+/* ── Insignia de estado ── */
+.insignia-estado {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: solid #fff;
+  border-radius: 50%;
+}
+
+.insignia-estado--correcto { background: var(--verde); }
+.insignia-estado--error { background: var(--rojo); }
+
+/* ── Casilla de letra (130×222) ── */
+.casilla-letra {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 130px;
+  height: 222px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+
+.casilla-letra__foto {
+  display: grid;
+  place-items: center;
+  width: 130px;
+  height: 150px;
+  flex-shrink: 0;
+  background: var(--arena-claro);
+}
+
+.casilla-letra__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.casilla-letra__interrogacion {
+  color: var(--dorado);
+  font-size: 64px;
+  font-weight: 700;
+}
+
+/* Letra de la carta leída por el lector (turno del niño) */
+.casilla-letra__grande {
+  color: var(--azul);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.casilla-letra__foto {
+  position: relative;
+}
+
+.casilla-letra__tocar {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  transform: scale(0.62);
+  transform-origin: 100% 100%;
+}
+
+.casilla-letra__etiqueta {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  background: var(--crema);
+  color: var(--cafe-texto);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.casilla-letra--error .casilla-letra__etiqueta {
+  background: var(--rojo-claro);
+}
+
+.casilla-letra--oculta {
+  display: grid;
+  place-items: center;
+  height: 221.2px;
+  border-radius: 19.9px;
+  background: var(--arena-claro);
+}
+
+.casilla-letra--oculta .casilla-letra__interrogacion {
+  font-size: 63.84px;
+}
+
+/* ── Casilla de palabra (120×130) ── */
+.casilla-palabra {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 130px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  font-size: 72px;
+  font-weight: 800;
+}
+
+.casilla-palabra--fija {
+  background: var(--crema);
+  color: var(--cafe-texto);
+  box-shadow: 0 5px 4px rgba(0, 0, 0, 0.18);
+}
+
+.casilla-palabra--vacia {
+  background: var(--crema-claro);
+  color: var(--dorado);
+  box-shadow: 0 5px 4px rgba(0, 0, 0, 0.18);
+}
+
+.casilla-palabra--activa {
+  background: var(--crema-claro);
+  color: var(--azul);
+  box-shadow: 0 5px 4px rgba(0, 0, 0, 0.18), 0 0 22px 4px rgba(9, 156, 254, 0.55);
+}
+
+.casilla-palabra--correcta {
+  background: var(--crema);
+  color: var(--verde);
+  box-shadow: 0 4px 22px rgba(0, 163, 46, 0.55);
+}
+
+.casilla-palabra--incorrecta {
+  background: var(--crema);
+  color: var(--rojo-oscuro);
+  box-shadow: 0 5px 22px rgba(168, 35, 21, 0.55);
+}
+
+/* ── Etiqueta de turno (283×176) ── */
+.etiqueta-turno {
+  --grosor: 10px;
+  --radio: 36px;
+  --relleno: var(--arena-claro);
+  --sombra-borde: var(--sombra);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 40px;
+  color: var(--texto-tema);
+  letter-spacing: 0.04em;
+}
+
+.etiqueta-turno__de {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 34px;
+}
+
+.etiqueta-turno__nombre {
+  padding: 4px 28px;
+  border-radius: 24px;
+  background: var(--nombre-turno);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 62px;
+  text-transform: uppercase;
+}
+
+.etiqueta-turno__rol {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.etiqueta-turno--inactiva .etiqueta-turno__de,
+.etiqueta-turno--inactiva .etiqueta-turno__rol {
+  opacity: 0.55;
+}
+
+.etiqueta-turno--inactiva .etiqueta-turno__nombre {
+  background: var(--arena-claro);
+  opacity: 0.55;
+}
+
+/* Sin rol ("¡Somos un equipo!"): relleno 16/56, alto 142, nombre en #ffca36 */
+.etiqueta-turno--sin-rol {
+  justify-content: center;
+  height: 142px;
+  padding: 16px 56px;
+}
+
+.etiqueta-turno--sin-rol .etiqueta-turno__nombre {
+  background: #ffca36;
+}
+
+.etiqueta-turno--sin-rol.etiqueta-turno--inactiva .etiqueta-turno__nombre {
+  background: var(--arena-claro);
+}
+
+/* ── Indicador de jugador (108×108) ── */
+.indicador-jugador {
+  display: inline-grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border: 7px solid #fff;
+  border-radius: 54px;
+  background: var(--azul);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Barra de progreso (581×84) ── */
+.barra-progreso {
+  --grosor: 12px;
+  --radio: 44px;
+  --relleno: var(--crema);
+  --sombra-borde: var(--sombra);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 581px;
+  height: 84px;
+  padding: 10px 14px 10px 10px;
+}
+
+.barra-progreso__insignia {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border: 3px solid var(--dorado);
+  border-radius: 32px;
+  background: var(--arena-claro);
+}
+
+.barra-progreso__insignia img {
+  width: 38px;
+  height: 38px;
+}
+
+.barra-progreso__pista {
+  position: relative;
+  width: 465px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--arena);
+  box-shadow: inset 0 3px 4px rgba(84, 46, 13, 0.35);
+}
+
+/* El trazo de la pista va encima del relleno (como en Figma) */
+.barra-progreso__pista::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--cafe-claro);
+  border-radius: 15px;
+}
+
+.barra-progreso__relleno {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: linear-gradient(to bottom, var(--progreso-desde), var(--progreso-hasta));
+  transition: width 0.5s ease;
+}
+
+.barra-progreso__brillo {
+  position: absolute;
+  left: 12px;
+  top: 5px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* ── Insignia "tocar ×2" (92×49) ── */
+.insignia-tocar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 10px;
+  border: 3px solid #fff;
+  border-radius: 24px;
+  background: var(--naranja);
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.insignia-tocar img {
+  width: 28px;
+  height: 28px;
+}
+
+/* ── Etiqueta de animal (200×100, baldosa más pequeña: 453×330) ── */
+.etiqueta-animal {
+  --grosor: 12px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  --baldosa: 453px 330px;
+  position: relative;
+  width: 200px;
+  height: 100px;
+}
+
+.etiqueta-animal img {
+  position: absolute;
+  left: 48px;
+  top: 9px;
+  width: 105px;
+  height: 82px;
+  object-fit: contain;
+}
+
+/* ── Tarjeta de animal (400×561, borde de 25 px) ── */
+.tarjeta-animal {
+  --grosor: 25px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  position: relative;
+  width: 400px;
+  height: 561px;
+}
+
+.tarjeta-animal__palabra {
+  position: absolute;
+  left: 40px;
+  width: 320px;
+  color: var(--texto-tema);
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  white-space: pre;
+}
+
+.tarjeta-animal img {
+  position: absolute;
+}
+
+/* ── Tarjeta de letra con seña (155.7×348.7) ── */
+.tarjeta-letra-sena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 155.7px;
+  height: 348.7px;
+  padding: 0;
+  border: none;
+  background: none;
+  filter: drop-shadow(0 6.6px 2.2px rgba(0, 0, 0, 0.25));
+}
+
+.tarjeta-letra-sena__foto {
+  width: 155.7px;
+  height: 269.8px;
+  object-fit: cover;
+  /* Las fotos del abecedario son horizontales y la mano queda a la derecha:
+     se corre el recorte para que se vea la mano completa. */
+  object-position: 66% center;
+  border-radius: 26.3px 26.3px 0 0;
+}
+
+.tarjeta-letra-sena__letra {
+  display: grid;
+  place-items: center;
+  height: 79.1px;
+  border-radius: 0 0 35.09px 35.09px;
+  background: var(--crema);
+  color: var(--cafe-texto);
+  font-size: 43.86px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ── Tarjeta de seña (336×376) ── */
+.tarjeta-sena {
+  position: relative;
+  width: 336px;
+  height: 376px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 32px;
+  background: none;
+}
+
+.tarjeta-sena__medio {
+  position: absolute;
+  left: -33.5px;
+  top: 14.5px;
+  width: 403px;
+  height: 347px;
+}
+
+/* ── Tarjeta de video de seña (380×280, borde de madera de 20 px) ── */
+.tarjeta-video-sena {
+  --grosor: 20px;
+  --radio: 32px;
+  width: 380px;
+  height: 280px;
+}
+
+.tarjeta-video-sena__marco {
+  position: relative;
+  width: 380px;
+  height: 280px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--azul-video);
+}
+
+.tarjeta-video-sena__foto {
+  position: absolute;
+  left: 88px;
+  top: 0;
+  width: 205px;
+  height: 280px;
+  object-fit: cover;
+}
+
+.tarjeta-video-sena__medio {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Línea de unión ── */
+.linea-union {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.18));
+}
+
+/* ── Resaltado de tarjeta ── */
+.resaltado-tarjeta {
+  position: relative;
+  border: 12px solid;
+  border-radius: 52px;
+}
+
+.resaltado-tarjeta--seleccionada { border-color: var(--cian); box-shadow: 0 0 24px 4px rgba(0, 225, 255, 0.55); }
+.resaltado-tarjeta--correcta { border-color: var(--verde); box-shadow: 0 0 24px 4px rgba(0, 163, 46, 0.55); }
+.resaltado-tarjeta--incorrecta { border-color: var(--rojo-union); box-shadow: 0 0 24px 4px rgba(232, 70, 58, 0.55); }
+
+/* La pista del deletreo muestra la foto de la letra: correrla para que se vea la mano */
+.casilla-letra--pista .casilla-letra__foto img {
+  object-position: 66% center;
+}

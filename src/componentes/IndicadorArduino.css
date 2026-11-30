@@ -1,0 +1,56 @@
+.indicador-arduino {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(54, 27, 6, 0.75);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.indicador-arduino:hover {
+  opacity: 1;
+}
+
+.indicador-arduino__punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--amarillo);
+}
+
+.indicador-arduino--conectado .indicador-arduino__punto {
+  background: #4ee06e;
+}
+
+.indicador-arduino--conectando .indicador-arduino__punto {
+  animation: parpadeo 0.6s infinite alternate;
+}
+
+/* Pequeño cuadrito con el color de la tira LED */
+.indicador-arduino__luz {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Colores de la luz (se reutilizan en la página de prueba) */
+.luz--apagada { background: #3b3b3b; }
+.luz--verde { background: #2ee65a; box-shadow: 0 0 12px #2ee65a; }
+.luz--roja { background: #ff3b30; box-shadow: 0 0 12px #ff3b30; }
+.luz--amarilla { background: #ffd21a; box-shadow: 0 0 12px #ffd21a; }
+.luz--azul { background: #1e8fff; box-shadow: 0 0 12px #1e8fff; }
+
+@keyframes parpadeo {
+  to { opacity: 0.2; }
+}

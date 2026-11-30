@@ -1,0 +1,249 @@
+/* G-003 Participantes — tarjeta (593×687, borde #f7dcaa de 20 px por fuera) */
+.participante {
+  position: absolute;
+  width: 593px;
+  height: 687px;
+  border-radius: 32px;
+  background: #fffefc;
+  box-shadow: 0 0 0 20px var(--arena-claro);
+  overflow: visible;
+}
+
+.participante__cabeza {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 172px;
+  border-radius: 32px 32px 0 0;
+  background: var(--color-participante);
+}
+
+.participante__titulo {
+  position: absolute;
+  left: 188px;
+  top: 44px;
+  color: #fffefc;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 48px;
+}
+
+.participante__rol {
+  position: absolute;
+  left: 188px;
+  top: 104px;
+  color: #fffefc;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.participante__foto {
+  position: absolute;
+  object-fit: contain;
+}
+
+.participante__nombre {
+  position: absolute;
+  left: 70px;
+  top: 563px;
+  width: 453px;
+  height: 96px;
+  padding: 0 32px;
+  border: none;
+  border-radius: 32px;
+  outline: none;
+  background: #f6f6f6;
+  box-shadow: 0 0 0 10px var(--color-participante), 0 6px 12px 10px rgba(0, 0, 0, 0.25);
+  color: var(--cafe-texto);
+  font: 500 32px var(--fuente);
+  text-align: center;
+}
+
+.participante__nombre::placeholder {
+  color: #646464;
+}
+
+/* G-004 Elegir mundo */
+.mundo {
+  position: absolute;
+  top: 320px;
+  width: 410px;
+  height: 476px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 12px 15px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Borde de madera de 14 px dibujado ENCIMA de la imagen (como el trazo de Figma) */
+.mundo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  border-radius: 32px;
+  background: var(--textura) -14px -14px / var(--baldosa);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.mundo:disabled {
+  cursor: default;
+}
+
+.mundo--destacado {
+  box-shadow: 0 0 30px 18px #ffd400;
+}
+
+.mundo__imagen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 410px;
+  height: 476px;
+}
+
+/* Etiqueta del mundo: madera con texto crema y resplandor */
+.mundo__nombre {
+  position: absolute;
+  left: 50%;
+  top: 320px;
+  transform: translateX(-50%);
+  padding: 24px 40px;
+  border-radius: 32px;
+  background: var(--textura) 0 0 / var(--baldosa);
+  box-shadow: 0 0 16px 10px #feeacf;
+  color: var(--crema);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mundo__velo {
+  position: absolute;
+  inset: -14px;
+  background: rgba(60, 60, 60, 0.55);
+}
+
+.mundo__candado {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 119px;
+  height: 119px;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border: 8.114px solid #787878;
+  border-radius: 59.5px;
+  background: #493c30;
+}
+
+.mundo__candado img {
+  position: absolute;
+  left: 18.93px;
+  top: 16.23px;
+  width: 64.9px;
+  height: 64.9px;
+}
+
+.mundo--pronto {
+  background: linear-gradient(to bottom, #b4b4b4, #4e4e4e 88.462%);
+  box-shadow: 0 0 0 10px var(--arena-claro), 0 12px 15px 5px rgba(0, 0, 0, 0.3);
+  overflow: visible;
+}
+
+.mundo--pronto::after {
+  display: none;
+}
+
+.mundo__pronto {
+  position: absolute;
+  left: 50%;
+  top: 310px;
+  transform: translateX(-50%);
+  color: #cfcfcf;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.contador-intro {
+  position: absolute;
+  top: 94px;
+  display: flex;
+  align-items: center;
+  gap: 15.5px;
+  padding: 8.6px 12px 8.6px 8.6px;
+  border: 10.35px solid #ff6200;
+  border-radius: 38px;
+  background: var(--crema);
+  filter: drop-shadow(0 5.2px 1.7px rgba(0, 0, 0, 0.25));
+  color: var(--cafe-texto);
+  font-size: 43.14px;
+  font-weight: 800;
+}
+
+.contador-intro img {
+  width: 59.5px;
+  height: 59.5px;
+}
+
+.avatar-intro {
+  position: absolute;
+  left: 1656px;
+  top: 42px;
+  width: 171px;
+  height: 171px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 8px #ff6200;
+}
+
+.avatar-intro img {
+  position: absolute;
+  z-index: -0;
+}
+
+.avatar-intro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 8px solid #ff6200;
+  border-radius: 50%;
+}
+
+.navbar-mundos {
+  position: absolute;
+  left: 50%;
+  top: 862px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  padding: 24px 100px;
+  border-radius: 500px;
+  background: #f2f2f1;
+  box-shadow: 0 6px 20px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-mundos__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #1e1e1e;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.navbar-mundos__linea {
+  width: 0;
+  height: 110px;
+  border-left: 5px solid #d9d9d9;
+}

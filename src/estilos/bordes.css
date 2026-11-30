@@ -1,0 +1,71 @@
+/* ─────────────────────────────────────────────────────────────
+   bordes.css — Bordes con TEXTURA (madera en la Granja, piedra en la Selva).
+
+   En Figma estos bordes son trazos rellenos con un patrón que repite la
+   textura. Así se replican:
+     · la baldosa mide la mitad de la imagen (713×519 px la madera,
+       1051×754 px la piedra), igual que en Figma;
+     · la baldosa empieza un "grosor de borde" antes de la esquina del
+       componente (así lo exporta Figma).
+
+   Uso (en el CSS de cada componente se fijan las variables):
+     .mi-panel { --grosor: 20px; --radio: 32px; --relleno: var(--crema); }
+     <div class="mi-panel borde-fuera">…</div>
+
+   · .borde-fuera  → trazo POR FUERA (OUTSIDE): no cambia el tamaño del
+                     componente, el borde sobresale alrededor.
+   · .borde-dentro → trazo POR DENTRO (INSIDE): el borde ocupa parte del tamaño.
+   · .textura-clara → usa la madera clara ("Textura bordes pequeños").
+   ───────────────────────────────────────────────────────────── */
+
+/* Tema Granja (por defecto) */
+:root,
+[data-tema='granja'] {
+  --textura: url('/assets/texturas/madera-granja.jpg');
+  --textura-clara: url('/assets/texturas/madera-granja-clara.jpg');
+  --baldosa: 713px 519px;
+  --texto-tema: var(--cafe-texto);
+}
+
+/* Tema Selva (para el nivel 2) */
+[data-tema='selva'] {
+  --textura: url('/assets/texturas/piedra-selva.jpg');
+  --textura-clara: url('/assets/texturas/piedra-selva.jpg');
+  --baldosa: 1051px 754px;
+  --texto-tema: var(--verde-selva-texto);
+}
+
+.textura-clara {
+  --textura-borde: var(--textura-clara);
+}
+
+/* ── Trazo por fuera ── */
+.borde-fuera {
+  position: relative;
+  isolation: isolate; /* para que el borde quede detrás del contenido */
+  border-radius: var(--radio, 32px);
+}
+
+.borde-fuera::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--grosor, 20px));
+  z-index: -1;
+  border: var(--grosor, 20px) solid transparent;
+  border-radius: calc(var(--radio, 32px) + var(--grosor, 20px));
+  background:
+    linear-gradient(var(--relleno, transparent), var(--relleno, transparent)) padding-box,
+    var(--textura-borde, var(--textura)) 0 0 / var(--baldosa) repeat border-box;
+  box-shadow: var(--sombra-borde, none);
+  pointer-events: none;
+}
+
+/* ── Trazo por dentro ── */
+.borde-dentro {
+  border: var(--grosor, 10px) solid transparent;
+  border-radius: var(--radio, 32px);
+  background:
+    linear-gradient(var(--relleno, transparent), var(--relleno, transparent)) padding-box,
+    var(--textura-borde, var(--textura)) calc(-1 * var(--grosor, 10px)) calc(-1 * var(--grosor, 10px)) /
+      var(--baldosa) repeat border-box;
+}

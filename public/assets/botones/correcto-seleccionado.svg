@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="160.326" height="161.3" viewBox="0 0 160.326 161.3" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 41">
+<g id="Ellipse 7" filter="url(#filter0_d_0_34)">
+<ellipse cx="80.1628" cy="76.7521" rx="58.9556" ry="59.4428" fill="#00A32E"/>
+</g>
+<ellipse id="Ellipse 8" cx="80.3606" cy="79.6182" rx="59.1535" ry="56.7874" fill="#007722"/>
+<ellipse id="Ellipse 7_2" cx="80.3607" cy="73.308" rx="59.1535" ry="55.9987" fill="#00A32E"/>
+<path id="Vector" d="M103.496 57.5338L71.3232 89.7068L56.6992 75.0827" stroke-width="11.8307" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<g id="Group 34">
+<path id="Vector_2" d="M102.478 73.8289C102.478 85.8843 92.7054 95.6571 80.65 95.6571C68.5946 95.6571 58.8218 85.8843 58.8218 73.8289C58.8218 61.7736 68.5946 52.0008 80.65 52.0008C92.7054 52.0008 102.478 61.7736 102.478 73.8289Z" stroke-width="4.87236" stroke="#FF9F1A"/>
+<path id="Vector_3" opacity="0.55" d="M121.578 73.8288C121.578 96.4326 103.254 114.757 80.6498 114.757C58.046 114.757 39.722 96.4326 39.722 73.8288C39.722 51.2249 58.046 32.9009 80.6498 32.9009C103.254 32.9009 121.578 51.2249 121.578 73.8288Z" stroke-width="3.89789" stroke="#FF9F1A"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_34" x="-7.83286e-07" y="1.19209e-06" width="160.326" height="161.3" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="12.4369" operator="dilate" in="SourceAlpha" result="effect1_dropShadow_0_34"/>
+<feOffset dy="3.89789"/>
+<feGaussianBlur stdDeviation="4.38513"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.3 0 0 0 0 1 0 0 0 0 0 0 0 0 0.29 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_34"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_34" result="shape"/>
+</filter>
+</defs>
+</svg>

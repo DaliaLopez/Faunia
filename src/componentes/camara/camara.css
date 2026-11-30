@@ -1,0 +1,143 @@
+/* Cámara y video — medidas exactas del tablero de Figma */
+
+/* ── Estado de grabación ── */
+.estado-grabacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.estado-grabacion__punto {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* El punto tiene un trazo blanco por fuera de 2 px (Figma: inset -14.29%) */
+.estado-grabacion__punto img {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Marco de captura ── */
+.marco-captura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.marco-captura--horizontal { width: 700px; height: 310px; }
+.marco-captura--vertical { width: 355px; height: 408px; }
+
+.marco-captura__esquina {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+}
+
+.marco-captura__estado {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.marco-captura__camara {
+  position: absolute;
+}
+
+.marco-captura__texto {
+  position: absolute;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 22.186px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.marco-captura__texto strong {
+  display: block;
+  font-size: 27.6px;
+  font-weight: 700;
+}
+
+.marco-captura__texto--horizontal {
+  left: 350px;
+  top: 192px;
+  width: 440px;
+}
+
+.marco-captura__texto--vertical {
+  left: 175.86px;
+  top: 204px;
+  width: 205.726px;
+}
+
+.marco-captura__texto--vertical strong {
+  display: inline;
+}
+
+/* ── Cámara del jugador ── */
+.camara-jugador {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--azul-video);
+}
+
+.camara-jugador--vertical { width: 355px; height: 408px; }
+.camara-jugador--horizontal { width: 700px; height: 310px; }
+
+.camara-jugador--validado {
+  overflow: visible;
+  box-shadow: 0 4px 20px 20px rgba(114, 236, 0, 0.25);
+}
+
+/* Video y puntos en espejo (más natural para quien hace la seña) */
+.camara-jugador__video,
+.camara-jugador__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 28px;
+}
+
+.camara-jugador__video {
+  transform: scaleX(-1);
+}
+
+/* ── Video de la intérprete (322×279) ── */
+.video-interprete {
+  position: relative;
+  width: 322px;
+  height: 279px;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.video-interprete__medio {
+  width: 100%;
+  height: 100%;
+}
+
+/* Pista: video de la seña encima de la cámara */
+.camara-jugador__pista {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--azul-video);
+}

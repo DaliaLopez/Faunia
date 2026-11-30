@@ -1,0 +1,14 @@
+.lienzo-marco {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lienzo {
+  position: relative;
+  transform-origin: top left;
+  overflow: hidden;
+  background: var(--crema);
+}

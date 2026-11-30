@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="133" height="133" viewBox="0 0 133 133" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Bot&#195;&#179;n circular">
+<g clip-path="url(#clip0_0_8)">
+<rect width="133" height="133" rx="66.5" fill="#FEFFFC"/>
+<g id="Borde piedra">
+<rect x="5" y="5" width="123" height="123" rx="61.5" stroke="url(#pattern0_0_8)" stroke-width="10"/>
+</g>
+<path id="Icono" d="M63.5 87.5L42.5 66.5L63.5 45.5M42.5 66.5H90.5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke="#0C261B"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_8">
+<rect width="133" height="133" rx="66.5" fill="white"/>
+</clipPath>
+<pattern id="pattern0_0_8" patternUnits="userSpaceOnUse" patternTransform="matrix(1051 0 0 754 -10 -10)" preserveAspectRatio="none" viewBox="0 0 1051 754" width="1" height="1">
+<g id="pattern0_0_8_inner">
+<rect id="Icono de mono en piedra segmentada 1" width="1051" height="754"/>
+</g>
+</pattern></defs>
+</svg>

@@ -1,0 +1,77 @@
+.vista-camara {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #2b1a0c;
+  aspect-ratio: 16 / 9;
+}
+
+/* Video y puntos en espejo, uno encima del otro */
+.vista-camara__video,
+.vista-camara__puntos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.vista-camara--espera .vista-camara__video,
+.vista-camara--cargando .vista-camara__video {
+  opacity: 0;
+}
+
+.vista-camara--pausa .vista-camara__video {
+  filter: grayscale(0.7) brightness(0.7);
+}
+
+.vista-camara__comenzar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.6em 1.6em;
+  border: none;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #fff;
+  font-size: 1.6em;
+  font-weight: 700;
+  box-shadow: 0 6px 0 var(--verde-oscuro);
+}
+
+.vista-camara__aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: #fff;
+  font-size: 1.4em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.vista-camara__aviso--error {
+  padding: 1em;
+  gap: 1em;
+}
+
+.vista-camara__aviso--error .vista-camara__comenzar {
+  position: static;
+  transform: none;
+  justify-self: center;
+}
+
+.vista-camara__en-vivo {
+  position: absolute;
+  top: 0.8em;
+  left: 0.8em;
+  padding: 0.25em 0.8em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #4ee06e;
+  font-size: 0.9em;
+  font-weight: 700;
+}

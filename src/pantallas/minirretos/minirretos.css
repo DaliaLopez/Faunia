@@ -1,0 +1,31 @@
+/* Tarjetas que se tocan en el minirreto "une" */
+.tarjeta-mini {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  border-radius: 29px;
+  background: none;
+  cursor: pointer;
+}
+
+/* Elegida: resplandor cian (sombra 10 px, expansión 40 px, como en Figma) */
+.tarjeta-mini.elegida {
+  box-shadow: 0 0 10px 40px rgba(0, 225, 255, 0.9);
+}
+
+/* Ya unida: resplandor verde */
+.tarjeta-mini.hecha {
+  box-shadow: 0 0 10px 40px rgba(114, 237, 0, 0.9);
+  cursor: default;
+}
+
+/* Líneas de unión por encima de las tarjetas */
+.linea-mini {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}

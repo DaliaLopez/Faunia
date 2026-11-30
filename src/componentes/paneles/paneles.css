@@ -1,0 +1,296 @@
+/* Paneles y textos — medidas exactas del tablero de Figma */
+
+/* ── Etiqueta instrucción (ej. 581×100) ── */
+.etiqueta-instruccion {
+  --grosor: 12px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 32px;
+  color: var(--texto-tema);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ── Encabezado de panel (585×88) ── */
+.encabezado-panel {
+  --grosor: 12px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 32px;
+  color: var(--texto-tema);
+}
+
+.encabezado-panel__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.encabezado-panel__titulo {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.encabezado-panel__subtitulo {
+  font-size: 20px;
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+/* ── Letrero título (857×157) ── */
+.letrero-titulo {
+  --grosor: 12px;
+  --radio: 60px;
+  --relleno: var(--crema);
+  --sombra-borde: var(--sombra);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 80px;
+  color: var(--texto-tema);
+  font-size: 72px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ── Diálogos ── */
+.dialogo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  color: var(--texto-tema);
+  line-height: 1;
+  text-align: center;
+}
+
+.dialogo--subtitulo {
+  --grosor: 20px;
+  --radio: 32px;
+  --relleno: var(--crema-dialogo);
+  padding: 56px;
+  font-size: 40px;
+  font-weight: 500;
+}
+
+.dialogo--titulo {
+  --grosor: 10px;
+  --radio: 32px;
+  --relleno: var(--crema-titulo);
+  padding: 24px 32px;
+  font-size: 48px;
+  font-weight: 700;
+}
+
+/* ── Burbuja de diálogo (300 de ancho) ── */
+.burbuja {
+  position: relative;
+  width: 300px;
+  padding: 18px 26px;
+  border-radius: 28px;
+  background: #fff;
+  filter: drop-shadow(0 6px 2px rgba(0, 0, 0, 0.25));
+  color: var(--cafe-texto);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.burbuja__cola {
+  position: absolute;
+  left: 48px;
+  bottom: -22px;
+  width: 30px;
+  height: 26px;
+}
+
+/* ── Panel completo (585×296) ── */
+.panel-completo {
+  --grosor: 20px;
+  --radio: 32px;
+  --relleno: var(--crema-dialogo);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  padding: 56px;
+  color: var(--texto-tema);
+  line-height: 1;
+}
+
+.panel-completo p { white-space: pre-line; }
+.panel-completo__titulo { font-size: 48px; font-weight: 700; }
+.panel-completo__subtitulo { font-size: 40px; font-weight: 500; }
+.panel-completo__parrafo { font-size: 32px; font-weight: 400; }
+
+/* ── Modal bilingüe (1278×669, borde de 25 px por dentro) ──
+   Las posiciones de Figma se miden desde el borde exterior; aquí se restan
+   los 25 px del borde. */
+.modal-bilingue {
+  --grosor: 25px;
+  --radio: 48px;
+  --relleno: var(--crema-claro);
+  position: relative;
+  width: 1278px;
+  height: 669px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+  color: var(--texto-tema);
+}
+
+.modal-bilingue__video {
+  position: absolute;
+  left: 83px; /* 108 - 25 */
+  top: 59px; /* 84 - 25 */
+  width: 414px;
+  height: 496px;
+  border: 8px solid var(--arena-claro);
+  border-radius: 32px;
+  background: #fff;
+}
+
+.modal-bilingue__video-medio {
+  position: absolute;
+  left: 21px; /* 29 - 8 */
+  top: 18px; /* 26 - 8 */
+  width: 356px;
+  height: 444px;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.modal-bilingue__video-icono {
+  position: absolute;
+  left: 186px;
+  top: 441px;
+}
+
+.modal-bilingue__titulo {
+  position: absolute;
+  left: 561px; /* 586 - 25 */
+  top: 76px;
+  width: 583px;
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.modal-bilingue__subtitulo {
+  position: absolute;
+  left: 642px;
+  top: 147px;
+  width: 422px;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.modal-bilingue__boton {
+  position: absolute;
+  left: 569px;
+  top: 414px;
+  width: 568px;
+}
+
+/* ── Pestaña de panel (200×100) ── */
+.pestana-panel {
+  --grosor: 12px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  position: relative;
+  width: 200px;
+  height: 100px;
+}
+
+/* ── Etiqueta GIF (82×30) ── */
+.etiqueta-gif {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 82px;
+  height: 30px;
+  padding: 4px 14px 4px 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--cafe-texto);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.etiqueta-gif img {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Video intérprete grande (829×560) ── */
+.video-grande {
+  --grosor: 20px;
+  --radio: 32px;
+  width: 829px;
+  height: 560px;
+}
+
+.video-grande__medio {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+/* ── GIF calificar (456×281) ── */
+.gif-calificar {
+  position: relative;
+  width: 456px;
+  height: 281px;
+  border-radius: 29px;
+  background: var(--verde-claro);
+}
+
+.gif-calificar__fondo {
+  position: absolute;
+  left: 28px;
+  top: 59px;
+  width: 400px;
+  height: 198px;
+  border-radius: 16px;
+  background: var(--blanco-hueso);
+}
+
+.gif-calificar__etiqueta {
+  position: absolute;
+  left: 34px;
+  top: 15px;
+  background: var(--verde-selva-texto);
+}
+
+.gif-calificar__mano {
+  position: absolute;
+  left: 123px;
+  top: 135px;
+  width: 111px;
+  height: 122px;
+}
+
+/* Panel de las pantallas de historia (G-006, G-059): título 70 px, relleno crema */
+.panel-completo--historia {
+  --relleno: var(--crema);
+}
+
+.panel-completo--historia .panel-completo__titulo {
+  font-size: 70px;
+}

@@ -1,0 +1,172 @@
+/* Contenedor de cada pantalla del juego (lienzo 1920×1080) */
+.pantalla {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  animation: aparecer 0.35s ease;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Botones de acción posicionados con el ancho exacto de Figma */
+.pantalla .boton-accion {
+  position: absolute;
+}
+
+/* El botón de acción desactivado (p. ej. "¡Vamos!" del tutorial antes de pasar la carta) */
+.boton-accion:disabled {
+  background: #7d7d7d;
+  border-bottom-color: #5c5c5c;
+  color: #bdbdbd;
+  box-shadow: none;
+}
+
+/* ── Diálogo de las actividades (Bold 40, relleno 24/40, madera 20) ── */
+.borde-fuera.dialogo-abajo {
+  --grosor: 20px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  position: absolute;
+  left: 960px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 40px;
+  transform: translateX(-50%);
+  color: var(--texto-tema);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: pre;
+}
+
+.dialogo-abajo > span {
+  display: block;
+}
+
+/* Las dos líneas de "¡Muy bien! / El niño revisará tu seña" van juntas */
+.dialogo-abajo {
+  gap: 6px;
+}
+
+.dialogo-abajo .rojo {
+  color: var(--rojo);
+}
+
+.dialogo-abajo .verde {
+  color: var(--verde);
+}
+
+/* ── Diálogo grande en caja fija (mapa, anuncios: relleno 56) ── */
+.dialogo-en {
+  --grosor: 20px;
+  --radio: 32px;
+  --relleno: var(--crema);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px;
+  color: var(--texto-tema);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* ── Contador de puntos del mapa ── */
+.contador-puntos {
+  --grosor: 12px;
+  --radio: 44px;
+  --relleno: var(--crema);
+  --sombra-borde: var(--sombra);
+  display: flex;
+  align-items: flex-start;
+  padding-right: 19px;
+  color: var(--cafe-texto);
+  font-size: 50px;
+  font-weight: 800;
+}
+
+/* Texto "?" de los animales perdidos del mapa */
+.pregunta-mapa {
+  position: absolute;
+  width: 51px;
+  height: 96px;
+  color: #fff;
+  font-size: 96px;
+  font-weight: 600;
+  line-height: 96px;
+  text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+/* Silueta que se puede tocar (resaltada en verde en "buscar") */
+.silueta-mapa {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.silueta-mapa--buscar img {
+  animation: latir 1.4s ease-in-out infinite;
+}
+
+@keyframes latir {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+/* Mano guía que invita a tocar */
+.mano-guia-animada {
+  animation: tocar 1.2s ease-in-out infinite;
+}
+
+@keyframes tocar {
+  50% {
+    transform: translate(-6px, -10px);
+  }
+}
+
+/* Aviso si la cámara no prende (sin permiso o sin cámara) */
+.aviso-camara {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 18px;
+  z-index: 3;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--rojo-claro);
+  color: var(--rojo-oscuro);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Mapa: la capa de adelante deja pasar los clics, salvo en sus botones */
+.mapa-frente button {
+  pointer-events: auto;
+}
+
+/* Casilla de la letra que toca: brillo verde (Figma: sombra 22,8 px, expansión 19,4 px) */
+.casilla-actual {
+  border-radius: 25px;
+  box-shadow: 0 0 22.8px 19.4px rgba(115, 237, 0, 0.4);
+}
+
+/* Turno del niño (Figma: sombra 20 px, expansión 10 px) */
+.casilla-actual--nino {
+  box-shadow: 0 0 20px 10px rgba(115, 237, 0, 0.6);
+}

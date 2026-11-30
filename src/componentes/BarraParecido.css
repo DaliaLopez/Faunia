@@ -1,0 +1,49 @@
+.barra-parecido {
+  display: grid;
+  grid-template-columns: 5em 1fr 4em;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.barra-parecido--destacada {
+  font-weight: 800;
+}
+
+.barra-parecido__etiqueta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+.barra-parecido__pista {
+  position: relative;
+  height: 1.1em;
+  overflow: hidden;
+  border: 2px solid #c49854;
+  border-radius: 999px;
+  background: var(--arena);
+}
+
+.barra-parecido__relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(#ffb55e, #e8771c);
+  transition: width 0.2s;
+}
+
+.barra-parecido__relleno--pasa {
+  background: linear-gradient(var(--progreso-desde), var(--progreso-hasta));
+}
+
+.barra-parecido__umbral {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 3px;
+  background: var(--cafe-texto);
+}
+
+.barra-parecido__valor {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

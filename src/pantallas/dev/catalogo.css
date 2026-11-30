@@ -1,0 +1,102 @@
+/* Catálogo de componentes (página interna, imita el tablero de Figma) */
+
+.catalogo {
+  height: 100vh;
+  overflow: auto;
+  padding: 0 0 120px;
+  background: #1e1e1e;
+  color: #fff;
+}
+
+.catalogo__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 40px 64px;
+}
+
+.catalogo__cabeza h1 {
+  font-size: 96px;
+  font-weight: 700;
+}
+
+.catalogo__cabeza a {
+  color: #fff;
+  font-size: 24px;
+}
+
+.catalogo__seccion {
+  margin: 0 0 80px;
+  padding: 64px;
+  border-radius: 32px;
+  background: #2b2b2b;
+  width: max-content;
+  min-width: 100%;
+}
+
+.catalogo__seccion > h2 {
+  color: #fff;
+  font-size: 64px;
+  font-weight: 600;
+}
+
+.catalogo__seccion > p {
+  margin: 8px 0 40px;
+  color: #bdbdbd;
+  font-size: 32px;
+}
+
+.catalogo__componentes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 64px;
+  max-width: 4200px;
+}
+
+/* Caja punteada morada, como los "component sets" de Figma */
+.catalogo__grupo {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 32px;
+  border: 2px dashed #9973ff;
+  border-radius: 16px;
+  color: var(--cafe-texto);
+}
+
+.catalogo__grupo--columna {
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Las etiquetas con borde por fuera necesitan aire para que se vea el borde */
+.catalogo__grupo > .borde-fuera {
+  margin: 20px;
+}
+
+.catalogo__iconos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 40px;
+  border-radius: 24px;
+  background: var(--cafe-texto);
+}
+
+.catalogo__marco {
+  position: relative;
+  border: 1px dotted rgba(255, 255, 255, 0.2);
+}
+
+.catalogo__fondo {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+.catalogo__control {
+  color: #fff;
+  font-size: 24px;
+}

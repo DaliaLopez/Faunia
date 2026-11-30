@@ -1,0 +1,317 @@
+// ─────────────────────────────────────────────────────────────
+// Nino.tsx — Turno del niño: escribe el animal pasando las cartas por el
+// lector del Arduino (CARTA:X). El adulto califica con ✓ / ↻.
+//   Cartas    G-062…G-087
+//   Tutorial  G-060 (las letras se van llenando solas) · G-061 (completo)
+// Sin Arduino: las teclas A–Z simulan las cartas (ver config.ts).
+// ─────────────────────────────────────────────────────────────
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  BarraProgreso,
+  BotonAccion,
+  CasillaLetra,
+  Escalar,
+  EtiquetaInstruccion,
+  FondoGranja,
+  IlustracionLector,
+  TarjetaSena,
+  Zorro,
+  rutaAnimal,
+  type EstadoCasillaLetra,
+  type PoseZorro,
+} from '../../componentes';
+import { ANIMALES, videoLetra } from '../../data/animales';
+import { arduino } from '../../hardware/arduino';
+import { useBotonesFisicos, useMensajesArduino } from '../../hardware/useArduino';
+import { BotonVolver, DialogoAbajo } from '../base/Comunes';
+import { DECOR } from '../base/decor';
+import { Imagen, PanelMadera, Pantalla, Texto } from '../base/Escena';
+import { Vector } from '../base/Vectores';
+import type { PropsPantalla } from '../tipos';
+import { BotonPista, Mano, PanelEstaBien, SinMano } from './Adulto';
+
+type FaseNino = 'inicio' | 'pon' | 'registrada' | 'revisa' | 'decide' | 'aprobada' | 'repetir' | 'pista' | 'listo' | 'completa';
+
+const MS_REGISTRADA = 1300;
+const MS_REVISA = 2600;
+const MS_APROBADA = 1800;
+const MS_PISTA = 3500;
+
+function ZorroEn({ pose, x, y, ancho }: { pose: PoseZorro; x: number; y: number; ancho: number }) {
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, zIndex: 3, pointerEvents: 'none' }}>
+      <Zorro pose={pose} ancho={ancho} />
+    </div>
+  );
+}
+
+/** Casillas del panel central (130×222 agrandadas a 164×279) */
+function Casillas({ letras, estado, actual }: { letras: string[]; estado: (i: number) => { estado: EstadoCasillaLetra; grande?: string }; actual?: number }) {
+  return (
+    <>
+      {letras.map((letra, i) => {
+        const c = estado(i);
+        return (
+          <Escalar key={i} className={i === actual ? 'casilla-actual casilla-actual--nino' : undefined} ancho={130} alto={222} escala={164 / 130} style={{ position: 'absolute', left: 35 + i * 188, top: 115 }}>
+            <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} />
+          </Escalar>
+        );
+      })}
+    </>
+  );
+}
+
+/** Grupo derecho: animal, palabra y su seña */
+function PanelPalabra({ animal }: { animal: string }) {
+  const a = ANIMALES[animal];
+  return (
+    <>
+      <PanelMadera caja={[1439, 234, 400, 561]}>
+        <Texto caja={[40, 482, 320, 64]} tamano={64} peso={800} color="var(--texto-tema)" alinear="center" alto={1}>
+          {a.palabra.split('').join(' ')}
+        </Texto>
+      </PanelMadera>
+      <Imagen src={rutaAnimal(a.imagen)} caja={[1496, 94, 311, 317]} z={1} />
+      <TarjetaSena video={a.videoSena} style={{ position: 'absolute', left: 1471, top: 331, zIndex: 2 }} />
+    </>
+  );
+}
+
+function Base({ animal, children, retroceder, progreso }: { animal: string; children: ReactNode; retroceder: () => void; progreso?: number }) {
+  return (
+    <Pantalla>
+      <FondoGranja escena="campo" />
+      <BotonVolver x={60} y={857} onClick={retroceder} />
+      {progreso !== undefined && <BarraProgreso progreso={progreso} style={{ position: 'absolute', left: 670, top: 48 }} />}
+      <PanelPalabra animal={animal} />
+      {children}
+      <EtiquetaInstruccion icono="abc" texto="Completa la palabra" style={{ position: 'absolute', left: 675, top: 183, width: 571, height: 100, zIndex: 2 }} />
+    </Pantalla>
+  );
+}
+
+// ───────────── Cartas ─────────────
+
+export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal: string }) {
+  const a = ANIMALES[animal];
+  const letras = a.palabra.split('');
+  const [fase, setFase] = useState<FaseNino>('inicio');
+  const [indice, setIndice] = useState(0);
+  const [puestas, setPuestas] = useState<string[]>([]); // letra que leyó el lector en cada casilla
+  const [correcta, setCorrecta] = useState(false);
+  const faseRef = useRef(fase);
+  faseRef.current = fase;
+
+  // Carta leída por el lector (o tecla A–Z en modo simulado)
+  useMensajesArduino((m) => {
+    if (faseRef.current !== 'pon') return;
+    if (m.tipo !== 'CARTA' && m.tipo !== 'DESCONOCIDA') return;
+    const letra = m.tipo === 'CARTA' ? m.letra.toUpperCase() : '?';
+    setPuestas((p) => Object.assign([...p], { [indice]: letra }));
+    setCorrecta(letra === letras[indice]);
+    setFase('registrada');
+  });
+
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (fase === 'registrada')
+      t = setTimeout(() => {
+        arduino.enviar(correcta ? 'BIEN' : 'MAL');
+        setFase('revisa');
+      }, MS_REGISTRADA);
+    if (fase === 'revisa' && !correcta) t = setTimeout(() => setFase('decide'), MS_REVISA);
+    if (fase === 'aprobada')
+      t = setTimeout(() => {
+        if (indice + 1 < letras.length) {
+          setIndice(indice + 1);
+          setFase('pon');
+        } else {
+          setFase('completa');
+          arduino.enviar('APAGAR');
+        }
+      }, MS_APROBADA);
+    if (fase === 'pista') t = setTimeout(() => setFase('listo'), MS_PISTA);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fase]);
+
+  const puedeValidar = fase === 'revisa' || fase === 'decide';
+  const aprobar = () => {
+    if (!puedeValidar) return;
+    arduino.enviar('BIEN');
+    setFase('aprobada');
+  };
+  const repetir = () => {
+    if (!puedeValidar) return;
+    arduino.enviar('REPETIR');
+    setFase('repetir');
+  };
+  const pedirPista = () => {
+    if (fase !== 'pon') return;
+    arduino.enviar('PISTA');
+    setFase('pista');
+  };
+  useBotonesFisicos({
+    correcto: { habilitado: puedeValidar, alPulsar: aprobar },
+    repetir: { habilitado: puedeValidar, alPulsar: repetir },
+    pista: { habilitado: fase === 'pon', alPulsar: pedirPista },
+  });
+
+  const estadoCasilla = (i: number): { estado: EstadoCasillaLetra; grande?: string } => {
+    if (i < indice || fase === 'completa') return { estado: 'vacia', grande: puestas[i] ?? letras[i] };
+    if (i > indice) return { estado: 'vacia' };
+    if (fase === 'registrada' || fase === 'aprobada' || (fase === 'revisa' && correcta)) return { estado: 'vacia', grande: puestas[i] };
+    if (fase === 'revisa' || fase === 'decide' || fase === 'repetir') return { estado: 'error', grande: puestas[i] };
+    if (fase === 'pista') return { estado: 'vacia', grande: letras[i] };
+    return { estado: 'vacia' };
+  };
+
+  // La vaca es el tutorial: brillo naranja de sugerencia y manos guía solo ahí.
+  const guia = a.tutorial;
+  const ManoSiGuia = guia ? Mano : SinMano;
+  const correctoBtn = guia && (fase === 'aprobada' || (fase === 'revisa' && correcta)) ? 'seleccionado' : puedeValidar || fase === 'aprobada' ? 'activo' : 'bloqueado';
+  const repetirBtn = puedeValidar || fase === 'aprobada' ? 'activo' : 'bloqueado';
+  const pista = fase === 'revisa' || fase === 'decide' || fase === 'repetir' || fase === 'completa' ? 'bloqueado' : 'activo';
+
+  let dialogo: ReactNode = null;
+  if (fase === 'pon') dialogo = '¡Pon la letra!';
+  if (fase === 'registrada') dialogo = '¡Letra registrada!';
+  if (fase === 'revisa')
+    dialogo = correcta ? (
+      <>
+        <span className="verde">¡Muy bien!</span>
+        <span>El adulto revisará tu letra</span>
+      </>
+    ) : (
+      <>
+        <span className="rojo">No reconocimos la letra</span>
+        <span>¡El adulto la revisará!</span>
+      </>
+    );
+  if (fase === 'decide') dialogo = 'Pulsa «Bien» o «Repetir»';
+  if (fase === 'aprobada') dialogo = '¡Se aprobó tu letra!';
+  if (fase === 'pista') dialogo = 'Observa la pista';
+
+  // Zorros de cada momento (Figma G-062…G-087)
+  let zorros: ReactNode;
+  if (fase === 'inicio')
+    zorros = (
+      <>
+        <Imagen src={DECOR.adultoA} caja={[325, 664, 447, 650]} z={3} />
+        <ZorroEn pose="nino-saludo-activo" x={1230} y={740} ancho={370} />
+      </>
+    );
+  else if (fase === 'pon' || fase === 'pista' || fase === 'listo')
+    zorros = (
+      <>
+        <Vector nombre="adultoVector2" x={361} z={3} />
+        {fase === 'pon' ? <ZorroEn pose="nino-feliz-activo" x={1500} y={722} ancho={279} /> : <Vector nombre="ninoVector4" x={1429} z={3} />}
+      </>
+    );
+  else if (fase === 'registrada' || fase === 'repetir')
+    zorros = (
+      <>
+        <ZorroEn pose="adulto-de-pie-activo" x={fase === 'repetir' ? 372 : 361} y={645} ancho={352} />
+        <ZorroEn pose="nino-feliz-activo" x={1520} y={722} ancho={279} />
+      </>
+    );
+  else if (fase === 'revisa' || fase === 'decide')
+    zorros = (
+      <>
+        <ZorroEn pose="adulto-senalando-activo" x={correcta ? 416 : 424} y={645} ancho={359} />
+        <Imagen src={DECOR.ninoC} caja={[correcta ? 1518 : 1509, 711, 267, 437]} z={3} />
+      </>
+    );
+  else
+    zorros = (
+      <>
+        <ZorroEn pose="adulto-saludo-activo" x={359} y={637} ancho={447} />
+        <Vector nombre="ninoVector5" x={1482} z={3} />
+      </>
+    );
+
+  return (
+    <Base animal={animal} retroceder={retroceder} progreso={fase === 'inicio' ? undefined : 1}>
+      <PanelEstaBien
+        x={81}
+        y={235}
+        referencia={{ video: videoLetra(letras[Math.min(indice, letras.length - 1)]) }}
+        correcto={correctoBtn}
+        repetir={repetirBtn}
+        botonesY={correctoBtn === 'bloqueado' ? 412 : 405}
+        alAprobar={aprobar}
+        alRepetir={repetir}
+      />
+      <PanelMadera caja={[561, 234, 798, 561]}>
+        <Casillas letras={letras} estado={estadoCasilla} actual={fase === 'pon' || fase === 'pista' || fase === 'listo' || fase === 'repetir' ? indice : undefined} />
+      </PanelMadera>
+      <BotonPista x={900} y={649} estado={pista} onClick={pedirPista} />
+      {zorros}
+
+      {dialogo && <DialogoAbajo alto={112}>{dialogo}</DialogoAbajo>}
+      {fase === 'inicio' && (
+        <>
+          <BotonAccion color="verde" texto="Comenzar" onClick={() => setFase('pon')} style={{ left: 748, top: 855, width: 424, zIndex: 5 }} />
+          <ManoSiGuia x={923} y={919} ancho={131} alto={144} />
+        </>
+      )}
+      {(fase === 'revisa' && correcta) && <ManoSiGuia x={175} y={670} />}
+      {fase === 'decide' && <ManoSiGuia x={348} y={668} />}
+      {fase === 'repetir' && (
+        <>
+          <BotonAccion color="verde" texto="Repite la letra" onClick={() => setFase('pon')} style={{ left: 760, top: 851, width: 530, zIndex: 5 }} />
+          <ManoSiGuia x={1219} y={912} />
+        </>
+      )}
+      {fase === 'listo' && (
+        <>
+          <BotonAccion color="verde" texto="¡Estoy listo!" onClick={() => setFase('pon')} style={{ left: 740, top: 853, width: 441, zIndex: 5 }} />
+          <ManoSiGuia x={1104} y={895} />
+        </>
+      )}
+      {fase === 'completa' && <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 743, top: 850, width: 434, zIndex: 5 }} />}
+    </Base>
+  );
+}
+
+// ───────────── Tutorial del lector ─────────────
+
+/**
+ * parte 1 (G-060): las letras aparecen una a una con la mano guía; al
+ *   terminar pasa sola a la parte 2.
+ * parte 2 (G-061): la palabra completa y «¡Vamos!» activo.
+ */
+export function Tutorial({ avanzar, retroceder, animal, parte }: PropsPantalla & { animal: string; parte: 1 | 2 }) {
+  const letras = ANIMALES[animal].palabra.split('');
+  const [llenas, setLlenas] = useState(parte === 2 ? letras.length : 1);
+
+  useEffect(() => {
+    if (parte === 2) return;
+    if (llenas >= letras.length) {
+      const t = setTimeout(avanzar, 1200);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => setLlenas((n) => n + 1), 1400);
+    return () => clearTimeout(t);
+  }, [llenas, parte, letras.length, avanzar]);
+
+  const dx = parte === 2 ? 24 : 0; // en G-061 los zorros están 24 px a la derecha
+  const manoX = 561 + 126 + Math.min(llenas - 1, letras.length - 1) * 178.7;
+
+  return (
+    <Base animal={animal} retroceder={retroceder}>
+      <PanelMadera caja={[parte === 2 ? 79 : 81, 234, 400, 561]}>
+        <IlustracionLector style={{ position: 'absolute', left: 37, top: 100 }} />
+      </PanelMadera>
+      <EtiquetaInstruccion icono="lector" texto="Lector" style={{ position: 'absolute', left: parte === 2 ? 146 : 148, top: 184, width: 266, height: 100 }} />
+      <PanelMadera caja={[561, 234, 798, 561]}>
+        <div style={{ position: 'absolute', left: 35, top: 115, width: 164, height: 279, borderRadius: 25, boxShadow: llenas === 1 && parte === 1 ? '0 0 30px 8px rgba(6, 221, 67, 0.55)' : undefined }} />
+        <Casillas letras={letras} estado={(i) => (i < llenas ? { estado: 'vacia', grande: letras[i] } : { estado: 'vacia' })} />
+      </PanelMadera>
+      <Mano x={parte === 2 ? 561 + 662 : manoX} y={234 + 349} ancho={131} alto={144} />
+      <Imagen src={DECOR.adultoA} caja={[528 + dx, 689, 447, 650]} z={3} />
+      <Imagen src={DECOR.ninoA} caja={[961 + dx, 776, 337, 475]} z={3} />
+      <BotonAccion color="verde" texto="¡Vamos!" onClick={avanzar} desactivado={parte === 1} style={{ left: 1422, top: 850, width: 434, zIndex: 5 }} />
+    </Base>
+  );
+}

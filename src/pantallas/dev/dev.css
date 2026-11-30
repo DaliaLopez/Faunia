@@ -1,0 +1,429 @@
+/* Estilos de las páginas internas de prueba (no son pantallas del juego). */
+
+.dev-pagina {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/fondos/granja-establo.jpg') center / cover;
+}
+
+.dev-pagina h1,
+.dev-pagina h2,
+.dev-pagina h3 {
+  margin: 0;
+}
+
+.dev-titulo {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 48px;
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.dev-volver {
+  color: var(--cafe-texto);
+  text-decoration: none;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+/* ── Menú ── */
+.dev-menu {
+  position: absolute;
+  top: 240px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(2, 640px);
+  gap: 40px;
+}
+
+.dev-menu__item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px 40px;
+  color: var(--cafe-texto);
+  text-decoration: none;
+  font-size: 26px;
+}
+
+.dev-menu__item strong {
+  font-size: 36px;
+}
+
+.dev-menu__item:hover {
+  transform: translateY(-4px);
+}
+
+.dev-menu__item--pendiente {
+  opacity: 0.55;
+}
+
+/* ── Prueba del Arduino ── */
+.dev-columna {
+  position: absolute;
+  top: 190px;
+  width: 560px;
+  height: 790px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 24px;
+}
+
+.dev-columna h2 { font-size: 34px; }
+.dev-columna h3 { font-size: 26px; margin-top: 8px; }
+
+.dev-estado {
+  margin: 0;
+  font-weight: 700;
+}
+
+.dev-estado--conectado { color: var(--verde-oscuro); }
+.dev-estado--simulado { color: var(--amarillo-oscuro); }
+
+.dev-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #ffe1dc;
+  color: #a31d12;
+  font-size: 20px;
+}
+
+.dev-nota {
+  margin: 0;
+  font-size: 20px;
+  opacity: 0.8;
+}
+
+.dev-boton {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 20px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.dev-boton:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.dev-boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dev-boton--pequeno { padding: 8px 16px; font-size: 20px; }
+.dev-boton--verde { background: var(--verde); }
+.dev-boton--rojo { background: var(--rojo); }
+.dev-boton--amarillo { background: var(--amarillo); color: var(--cafe-texto); }
+.dev-boton--azul { background: var(--azul); }
+.dev-boton--gris { background: var(--gris); }
+.dev-boton--crema { background: var(--crema-oscuro); color: var(--cafe-texto); }
+
+.dev-comandos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.dev-comandos:first-of-type {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Las 8 cartas de prueba en una sola fila */
+.dev-comandos--cartas {
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+}
+
+.dev-comandos--cartas .dev-boton {
+  padding: 14px 0;
+}
+
+/* Luz LED simulada */
+.dev-luz-caja {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.dev-luz {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 8px solid var(--cafe-claro);
+}
+
+.dev-luz--vibrando {
+  animation: vibrar 0.4s 3;
+}
+
+.dev-luz-texto {
+  margin: 4px 0;
+}
+
+@keyframes vibrar {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+
+.dev-carta {
+  width: 120px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--dorado);
+  border-radius: 20px;
+  background: #fff;
+  font-size: 80px;
+  font-weight: 800;
+}
+
+/* Botones físicos simulados */
+.dev-interruptor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dev-interruptor input {
+  width: 28px;
+  height: 28px;
+}
+
+.dev-botones-fisicos {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+}
+
+.dev-redondo {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 6px solid rgba(0, 0, 0, 0.15);
+  font-size: 52px;
+  color: #fff;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+}
+
+.dev-redondo--verde { background: var(--verde); }
+.dev-redondo--amarillo { background: var(--amarillo); }
+.dev-redondo--azul { background: var(--azul); }
+
+.dev-redondo--pulsado {
+  animation: pulsado 0.5s;
+}
+
+@keyframes pulsado {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.7); }
+  100% { transform: scale(1); }
+}
+
+/* Registro en vivo */
+.dev-registro-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dev-registro {
+  flex: 1;
+  margin: 0;
+  padding: 12px 16px;
+  list-style: none;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #fff8ea;
+  font-size: 21px;
+}
+
+.dev-registro__linea {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--arena);
+}
+
+.dev-registro__linea code {
+  font-weight: 700;
+}
+
+.dev-registro__linea--pagina code { color: var(--azul-oscuro); }
+.dev-registro__linea--arduino code { color: var(--verde-oscuro); }
+.dev-registro__linea--simulado code { color: var(--amarillo-oscuro); }
+
+.dev-registro__hora {
+  font-size: 16px;
+  opacity: 0.6;
+}
+
+.dev-registro__linea em {
+  font-size: 16px;
+  opacity: 0.6;
+}
+
+.dev-ayuda {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: rgba(54, 27, 6, 0.8);
+  color: #fff;
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.dev-ayuda kbd {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--crema);
+  color: var(--cafe-texto);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+/* ── Prueba de MediaPipe ── */
+.dev-columna--camara {
+  width: 1160px;
+  font-size: 26px;
+}
+
+.dev-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.dev-chip {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--crema-oscuro);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.dev-chip--ok {
+  background: #c9f2c4;
+  color: var(--verde-oscuro);
+}
+
+.dev-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 24px;
+}
+
+.dev-nota--abajo {
+  margin-top: auto;
+}
+
+/* Cuenta regresiva y aviso de grabación encima de la cámara */
+.dev-cuenta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 8em;
+  font-weight: 800;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.dev-grabando {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.6em 1em 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+  color: #ff5a4f;
+  font-weight: 800;
+}
+
+.dev-grabando__barra {
+  height: 10px;
+  margin-top: 0.4em;
+  background: #ff5a4f;
+}
+
+/* Panel de las páginas internas: crema con borde de madera (la textura de Figma) */
+.panel {
+  border: 20px solid transparent;
+  border-radius: 32px;
+  background:
+    linear-gradient(var(--crema), var(--crema)) padding-box,
+    var(--textura) -20px -20px / var(--baldosa) repeat border-box;
+  box-shadow: var(--sombra);
+}
+
+/* Menú con la lista de pasos a la derecha */
+.dev-menu--con-pasos {
+  left: 80px;
+  transform: none;
+  grid-template-columns: repeat(2, 560px);
+}
+
+.dev-menu__item {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dev-pasos {
+  position: absolute;
+  top: 240px;
+  right: 80px;
+  bottom: 60px;
+  width: 560px;
+  overflow-y: auto;
+  padding: 24px 28px;
+  font-size: 22px;
+}
+
+.dev-pasos ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-pasos li a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dev-pasos li a:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.dev-pasos li.actual a {
+  background: var(--amarillo);
+  font-weight: 700;
+}

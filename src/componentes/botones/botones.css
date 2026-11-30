@@ -1,0 +1,202 @@
+/* Botones — medidas exactas del tablero de Figma */
+
+button:disabled {
+  cursor: default;
+}
+
+/* ── Botón acción (434×146 "Continuar") ── */
+.boton-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 40px 56px;
+  border: none;
+  border-bottom: 12px solid; /* trazo inferior por dentro */
+  border-radius: 40px;
+  box-shadow: var(--sombra);
+  color: #fff;
+  white-space: nowrap;
+  transition: transform 0.08s;
+}
+
+.boton-accion:active:not(:disabled) {
+  transform: translateY(4px);
+}
+
+.boton-accion--azul {
+  background: var(--azul);
+  border-bottom-color: var(--azul-oscuro);
+}
+
+.boton-accion--verde {
+  background: var(--verde-vivo);
+  border-bottom-color: var(--verde-vivo-oscuro);
+}
+
+.boton-accion__texto {
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.boton-accion__flecha {
+  position: relative;
+  width: 40px;
+  height: 35px;
+  flex-shrink: 0;
+}
+
+/* La flecha tiene trazo redondeado que sobresale (Figma: inset -14.29% -12.5%) */
+.boton-accion__flecha img {
+  position: absolute;
+  left: -12.5%;
+  top: -14.29%;
+  width: 125%;
+  height: 128.58%;
+  max-width: none;
+}
+
+.boton-accion__play {
+  width: 48px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+/* ── Botón grande con ícono ── */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 40px 56px;
+  border: none;
+  border-bottom: 12px solid;
+  border-radius: 40px;
+  box-shadow: var(--sombra);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.boton--verde {
+  background: var(--verde);
+  border-bottom-color: var(--verde-oscuro);
+}
+
+.boton__texto {
+  font-size: 54px;
+  font-weight: 600;
+}
+
+/* ── Candado ── */
+.candado {
+  position: absolute;
+  top: 0;
+  width: 34.461px;
+  height: 34.461px;
+  overflow: hidden;
+  border: 2.35px solid #787878;
+  border-radius: 17.231px;
+  background: #493c30;
+}
+
+.candado img {
+  position: absolute;
+  left: 5.48px;
+  top: 4.7px;
+  width: 18.797px;
+  height: 18.797px;
+}
+
+/* ── Botón validación ── */
+.validacion {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.validacion__pieza {
+  position: absolute;
+  max-width: none;
+}
+
+.validacion__pista {
+  position: absolute;
+  inset: 0;
+  border-radius: 160px;
+  border-bottom: 8px solid var(--azul-oscuro);
+  background: var(--azul);
+  box-shadow: 0 4.8px 3.2px rgba(0, 0, 0, 0.25);
+}
+
+.validacion__resplandor-pista {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 117.911px;
+  height: 118.886px;
+}
+
+/* La imagen del resplandor es más grande que el botón (Figma: inset -28.21% -31.75% -34.77%) */
+.validacion__resplandor-pista img {
+  position: absolute;
+  left: -31.75%;
+  top: -28.21%;
+  width: 163.5%;
+  height: 162.98%;
+  max-width: none;
+}
+
+.validacion__resplandor-correcto {
+  position: absolute;
+  inset: -14.53% -17.59% -20.9% -17.93%;
+}
+
+.validacion__resplandor-correcto img {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ── Botón circular de madera (133×133) ── */
+.boton-circular {
+  --grosor: 10px;
+  --radio: 100px;
+  --relleno: var(--arena-claro);
+  position: relative;
+  width: 133px;
+  height: 133px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.boton-circular--volver {
+  --grosor: 15px;
+}
+
+[data-tema='selva'] .boton-circular {
+  --relleno: #fefffc;
+}
+
+.boton-circular__icono {
+  position: absolute;
+  /* el ícono se dibuja en coordenadas del botón completo (133×133) */
+  left: calc(-1 * var(--grosor));
+  top: calc(-1 * var(--grosor));
+  width: 133px;
+  height: 133px;
+}
+
+/* ── Botón reproducir (48×48) ── */
+.boton-reproducir {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 24px;
+  background: var(--verde);
+}

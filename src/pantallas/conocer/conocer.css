@@ -1,0 +1,43 @@
+/* Tarjeta ampliada ×2 encima de todo */
+.ampliada {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  animation: aparecer 0.2s ease;
+  cursor: pointer;
+}
+
+.ampliada .insignia-tocar {
+  display: none;
+}
+
+/* Letra ampliada: foto completa del abecedario + la letra */
+.ampliada-letra {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 820px;
+  border-radius: 40px;
+  background: var(--crema);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.ampliada-letra img {
+  display: block;
+  width: 820px;
+  height: 589px;
+  object-fit: cover;
+}
+
+.ampliada-letra span {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  color: var(--cafe-texto);
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 1;
+}
