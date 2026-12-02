@@ -135,8 +135,8 @@ const ANCHO_PISTA = 465; // exacto de Figma
 
 /**
  * `fraccion`: cuánto llevan del nivel, de 0 a 1 (con 4 animales: 0,25 por
- * cada uno rescatado). `etiqueta`: lo que se lee al pasar el cursor
- * (p. ej. "Progreso de la Granja").
+ * cada uno rescatado). El número no se muestra dentro de la barra (se veía
+ * mal): `etiqueta` + porcentaje se leen al pasar el cursor.
  */
 export function BarraProgreso({ fraccion, etiqueta = 'Progreso del nivel', className = '', style }: Base & { fraccion: number; etiqueta?: string }) {
   const valor = Math.max(0, Math.min(1, fraccion));
@@ -154,7 +154,6 @@ export function BarraProgreso({ fraccion, etiqueta = 'Progreso del nivel', class
             <span className="barra-progreso__brillo" style={{ width: Math.max(ancho - 24, 6) }} />
           </span>
         )}
-        <span className="barra-progreso__porcentaje">{porcentaje} %</span>
       </span>
     </div>
   );
@@ -258,14 +257,22 @@ export function TarjetaSena({
 
 // ───────────── Tarjeta de video de seña (minirreto "une el animal") ─────────────
 
+/**
+ * Minirreto «une»: `senal` reproduce el video una vez (cola de videos),
+ * `alTerminar` avisa cuando acaba y `dobleClic` muestra la insignia «x2»
+ * (un clic reproduce el video, doble clic elige la tarjeta).
+ */
 export function TarjetaVideoSena({
   video,
   imagen,
   conFoto = false,
   alReproducir,
+  senal,
+  alTerminar,
+  dobleClic = false,
   className = '',
   style,
-}: Base & { video?: FuenteVideo; imagen?: string; conFoto?: boolean; alReproducir?: () => void }) {
+}: Base & { video?: FuenteVideo; imagen?: string; conFoto?: boolean; alReproducir?: () => void; senal?: number; alTerminar?: () => void; dobleClic?: boolean }) {
   return (
     <div className={`tarjeta-video-sena borde-fuera ${className}`} style={style}>
       <div className="tarjeta-video-sena__marco">
@@ -276,8 +283,9 @@ export function TarjetaVideoSena({
           </>
         ) : (
           // El video trae su propio botón ▶ para repetirlo (VideoLSC)
-          <VideoLSC src={video} imagen={imagen} className="tarjeta-video-sena__medio" />
+          <VideoLSC src={video} imagen={imagen} autoReproducir={senal === undefined} senal={senal} alTerminar={alTerminar} className="tarjeta-video-sena__medio" />
         )}
+        {dobleClic && <span className="insignia-x2" aria-hidden>x2</span>}
       </div>
     </div>
   );

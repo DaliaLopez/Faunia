@@ -3,6 +3,8 @@
 // (sección "Recompensas" del tablero de Figma). Ya no hay monedas.
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties } from 'react';
+import { abrirAlbum } from '../../juego/album';
+import { useEstadoJuego } from '../../juego/estado';
 import './recompensas.css';
 
 const R = '/assets/recompensas';
@@ -18,22 +20,29 @@ export function Sello({ id, style, className = '' }: Base & { id: string }) {
 }
 
 /**
- * Ícono circular del álbum (borde de madera y libreta con estampilla).
- * Solo va en los mundos, en el mapa de cada nivel (a la derecha de la barra
- * de progreso) y en «Recompensa · Sello». Al tocarlo abre el álbum.
+ * Ícono circular del álbum (borde de madera y libreta con estampilla) con el
+ * número de sellos guardados (sale de la misma lista que muestra el álbum,
+ * así nunca se desfasan). Solo va en el mapa de cada nivel (a la derecha de la
+ * barra de progreso) y en «Recompensa · Sello». Al tocarlo abre el álbum encima.
  * `recibiendo`: hace un pulso con destello (cuando le llega un sello).
  */
 export function IconoAlbum({ x, y, tamano = 124, recibiendo = false }: { x: number; y: number; tamano?: number; recibiendo?: boolean }) {
+  const { sellosGanados } = useEstadoJuego();
   return (
-    <a
-      href="#/album"
+    <button
       className={`icono-album ${recibiendo ? 'icono-album--recibe' : ''}`}
       style={{ left: x, top: y, width: tamano, height: tamano }}
-      aria-label="Abrir el álbum de sellos"
-      onClick={(e) => e.stopPropagation()}
+      aria-label={`Abrir el álbum de sellos (${sellosGanados.length} guardados)`}
+      onClick={(e) => {
+        e.stopPropagation();
+        abrirAlbum();
+      }}
     >
       <img src="/assets/ui/icono-album.png" alt="" />
-    </a>
+      <span className="icono-album__contador" aria-hidden>
+        {sellosGanados.length}
+      </span>
+    </button>
   );
 }
 

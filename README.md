@@ -43,18 +43,23 @@ elegir) y **probar con el Arduino real**.
 - Por cada animal (vaca, pato, pavo y gato), en dos bloques (ver «Flujo de cada animal»):
   deletreo (pantalla puente, conocer el deletreo, cámara) y seña (pantalla puente,
   conocer la seña, cámara, **sello**), y luego el turno del niño con las cartas.
-- **Sellos y álbum** (`#/album`): cada animal da un sello al terminar la seña del adulto
+- **Sellos y álbum**: cada animal da un sello al terminar la seña del adulto
   (vaca → Cooperación, pato → Guardianes de la granja, pavo → Grandes aventureros,
-  gato → Juntos lo logramos). Al reclamarlo, una copia vuela al ícono del álbum.
-  En el álbum los no ganados son siluetas con «?» (los 6 de la Selva ya tienen su lugar).
+  gato → Juntos lo logramos). Al pulsar «Guardar», una copia vuela al ícono del álbum,
+  sale «¡Sello guardado!» y sube el número del ícono. El álbum se abre **encima** de la
+  pantalla actual (y al cerrarlo se vuelve al mismo lugar); los no ganados son siluetas
+  con «?» (los 6 de la Selva ya tienen su lugar).
+- **Barra superior del nivel**: atrás (pantalla anterior) · barra de progreso · álbum ·
+  **Salir de la partida** (vuelve a Elegir mundo; el progreso queda guardado).
+- Elegir mundo: carrusel que se desliza (rueda, dedo o arrastrar con el mouse).
 - **Ya no hay monedas ni tienda.**
 - **Ajustes** (`#/ajustes`): nombres, alto contraste, menos animaciones, empezar de cero.
 - Tutorial del lector de cartas (solo con la vaca).
 - Minirretos: unir cada animal con su seña y completar la palabra.
 - Al terminar la Granja se desbloquea la Selva (queda guardado) y dice "Próximamente".
 - El progreso, los sellos, los nombres y los ajustes se guardan en el navegador.
-- Barra de progreso en % (25 % por animal en la Granja), solo en el mapa y en las
-  actividades (deletreo, seña, cartas y minirretos).
+- Barra de progreso: 25 % por animal rescatado (el número solo aparece al pasar el
+  cursor). Va en los mapas del nivel y en las actividades (deletreo, seña, cartas, minirretos).
 - Videos: se reproducen una vez y queda el botón ▶ (madera y durazno) para repetirlos.
   Las imágenes ampliables tienen una lupa (un solo clic), también las pistas.
 - Animaciones: la mano guía toca 3 veces y se desvanece (el botón queda iluminado),
@@ -153,9 +158,13 @@ elegir) y **probar con el Arduino real**.
 
 **3. Elegir los videos de estas pantallas** (todavía no tienen)
 - **¿Está bien?** (panel de calificar): `public/videos/historia/esta-bien.mp4`. No hay uno
-  en los diálogos de la profe; mientras tanto se ve la referencia de la letra o la seña.
-- **Empecemos a deletrear**: `G-009-deletrear.mp4` · **Ahora hagamos la seña**: `G-009-sena.mp4`
-  (cada animal puede tener el suyo: `G-009-sena-pato.mp4`…)
+  en los diálogos de la profe; mientras tanto el recuadro dice «Falta el video» (durante
+  la pista se ve la foto de la letra o la seña de referencia).
+  Al elegir «Bien» o «Repetir» la intérprete hace esa seña: `bien.mp4` y `repetir.mp4`.
+- Pantallas nuevas de Figma: **Empecemos/Sigamos deletreando** `G-009-deletrear.mp4` ·
+  **Ahora hagamos la seña** `G-009-sena.mp4` · **¡Hora de practicar!** `G-009-practicar.mp4` ·
+  **¡Vamos a intentarlo!** `G-009-intentarlo.mp4` (cada animal puede tener el suyo:
+  `G-009-sena-pato.mp4`…). «¡Aprendamos a escribir!» usa `G-059.mp4`.
 - Bienvenida (G-002)
 - ¡Rescatemos nuestro primer / siguiente animal! (G-009 vaca / G-093 pato)
 - ¡Sigue calificando! (G-039)
@@ -200,7 +209,6 @@ Para poner uno: copiarlo a `public/videos/historia/` con el código de la pantal
 | `#/prueba-arduino` | Conectar el Arduino, ver mensajes en vivo, enviar comandos |
 | `#/prueba-mediapipe` | Cámara con los puntos de las manos y reconocimiento en vivo |
 | `/grabar.html` | **Grabar las señas modelo** y descargar `senas.json` |
-| `#/album` | Álbum de sellos |
 | `#/ajustes` | Ajustes: nombres y accesibilidad |
 | `#/componentes` | **Catálogo**: todos los componentes de Figma con sus estados |
 
@@ -219,17 +227,20 @@ minirreto 2 → fin). Agregar un animal = agregar sus datos y sus archivos.
 | `src/juego/MotorJuego.tsx` | Muestra la pantalla de cada paso (avanzar / retroceder) |
 | `src/pantallas/…` | `intro/`, `mapa/`, `historia/`, `conocer/`, `equipo/`, `actividades/` (deletreo, seña, cartas, tutorial), `minirretos/`, `logros/`, `album/`, `ajustes/` |
 
-**Flujo de cada animal** (`flujo.ts`; los demás animales igual que la vaca, sin tutorial):
+**Flujo de cada animal** (`flujo.ts`, orden de Figma; los demás animales igual que la vaca, sin tutorial):
 
-1. Buscar el animal en el mapa (desde el segundo)
-2. **Deletreo:** *¡Empecemos por deletrear!* → Conocer · Deletreo → ¡Rescatemos…! →
-   Somos un equipo (adulto) → ¡Tienes una pista! → ¡Ahora tú calificarás! →
-   deletreo con cámara → ¡Excelente deletreo! → ¡Lo hicimos excelente!
-3. **Seña:** *¡Ahora, hagamos la seña!* → Conocer · Seña → ¡Rescatemos…! →
-   Somos un equipo (adulto) → ¡Tienes una pista! → ¡Sigue calificando! →
-   seña con cámara → ¡Seña perfecta! → **Recompensa · Sello** (Reclamar)
-4. **Niño:** Somos un equipo (niño) → ¡Tienes una pista! → Calificar al niño →
-   (tutorial, solo la vaca) → cartas → ¡Excelente! → ¡Lo lograron! → mapa actualizado
+1. Buscar el animal en el mapa (el video espera 2,5 s)
+2. **Deletreo:** ¡Empecemos por deletrear! (¡Sigamos deletreando! desde el pato) →
+   Conocer · Deletreo → ¡Rescatemos…! → ¡Usa tus pistas! → ¡Ahora tú calificarás! →
+   Somos un equipo (adulto) → deletreo con cámara → ¡Excelente deletreo! → ¡Lo hicimos excelente!
+3. **Seña:** ¡Ahora, hagamos la seña! → Conocer · Seña (el video se repite 3 veces) →
+   ¡Hora de practicar! → ¡Usa tus pistas! → ¡Ahora tú calificarás! → Somos un equipo →
+   seña con cámara → ¡Seña perfecta! → **Recompensa · Sello** (Guardar)
+4. **Niño:** Somos un equipo (niño) → (¡Aprendamos a escribir! + tutorial, solo la vaca) →
+   ¡Vamos a intentarlo! → ¡Usa tus pistas! → ¡Ahora tú calificarás! → cartas → ¡Excelente! →
+   ¡Lo lograron! → mapa actualizado
+5. Minirretos: une cada animal con su seña (los videos suenan uno por uno, en ciclo; un clic
+   reproduce, doble clic elige) → ¡Unión perfecta! → completa la palabra → ¡Palabras perfectas!
 
 Al terminar la Granja se desbloquea la Selva (queda guardado) y al tocarla dice "Próximamente".
 

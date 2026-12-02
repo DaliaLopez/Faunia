@@ -194,15 +194,21 @@ export function BotonCircular({
   onClick,
   className = '',
   style,
-}: BaseBoton & { tipo?: 'atras' | 'adelante' | 'cerrar'; variante?: 'circular' | 'volver' }) {
+}: BaseBoton & { tipo?: 'atras' | 'adelante' | 'cerrar' | 'salir'; variante?: 'circular' | 'volver' }) {
   // "volver" es la versión con borde más grueso (15 px) y flecha de 10 px.
   const trazo = variante === 'volver' ? 10 : 8;
   return (
-    <button className={`boton-circular boton-circular--${variante} borde-dentro ${className}`} onClick={onClick} style={style} aria-label={tipo}>
+    <button className={`boton-circular boton-circular--${variante} borde-dentro ${className}`} onClick={onClick} style={style} aria-label={tipo === 'salir' ? 'Salir de la partida' : tipo}>
       {/* El estilo del trazo va en el propio SVG (antes era un <style> que afectaba a todos los íconos de la página) */}
       <svg className="boton-circular__icono" viewBox="0 0 133 133" aria-hidden fill="none" stroke="var(--texto-tema)" strokeWidth={trazo} strokeLinecap="round" strokeLinejoin="round">
         {tipo === 'cerrar' ? (
           <path d="M46.5 46.5L86.5 86.5M86.5 46.5L46.5 86.5" />
+        ) : tipo === 'salir' ? (
+          // Puerta con flecha hacia la derecha (ícono «Salir de la partida» de Figma, 60×60 centrado)
+          <g transform="translate(36.5 36.5)">
+            <path d="M40 42.5L52.5 30L40 17.5M52.5 30H22.5" />
+            <path d="M22.5 52.5H12.5C11.17 52.5 9.9 51.97 8.96 51.04C8.03 50.1 7.5 48.83 7.5 47.5V12.5C7.5 11.17 8.03 9.9 8.96 8.96C9.9 8.03 11.17 7.5 12.5 7.5H22.5" />
+          </g>
         ) : (
           <path
             d="M63.5 87.5L42.5 66.5L63.5 45.5M42.5 66.5H90.5"

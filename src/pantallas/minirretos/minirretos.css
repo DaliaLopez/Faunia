@@ -14,6 +14,11 @@
   box-shadow: 0 0 10px 40px rgba(0, 225, 255, 0.9);
 }
 
+/* Pareja equivocada: resplandor rojo */
+.tarjeta-mini.incorrecta {
+  box-shadow: 0 0 10px 40px rgba(248, 13, 0, 0.75);
+}
+
 /* Ya unida: resplandor verde */
 .tarjeta-mini.hecha {
   box-shadow: 0 0 10px 40px rgba(114, 237, 0, 0.9);

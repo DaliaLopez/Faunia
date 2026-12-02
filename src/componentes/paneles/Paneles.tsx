@@ -143,7 +143,6 @@ export function ModalBilingue({
     <div className={`modal-bilingue borde-dentro ${className}`} style={style}>
       <div className="modal-bilingue__video">
         <VideoLSC src={video} imagen={imagen} className="modal-bilingue__video-medio" />
-        <Icono nombre="video" tamano={26} color="var(--texto-tema)" className="modal-bilingue__video-icono" />
       </div>
       <p className="modal-bilingue__titulo">{titulo}</p>
       {subtitulo && <p className="modal-bilingue__subtitulo">{subtitulo}</p>}

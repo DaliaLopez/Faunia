@@ -3,8 +3,9 @@
 //   G-001 Portada · G-002 Bienvenida · G-003 Participantes ·
 //   G-004 Elegir mundo (Selva bloqueada / desbloqueada) · Próximamente
 // ─────────────────────────────────────────────────────────────
-import { useState } from 'react';
+import { useRef, useState, type PointerEvent as EventoPuntero, type ReactNode } from 'react';
 import { BotonAccion, BotonCircular, Confeti, Dialogo, IndicadorJugador, PanelCompleto, VideoInterpreteGrande } from '../../componentes';
+import { abrirAlbum } from '../../juego/album';
 import { juego, useEstadoJuego } from '../../juego/estado';
 import { En, Imagen, Pantalla, Texto } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
@@ -158,6 +159,43 @@ function TarjetaMundo({ x, imagen, nombre, bloqueado, destacado, alElegir }: { x
 }
 
 /** Mundo que todavía no existe: su ilustración apagada, el candado y «Pronto...» */
+/**
+ * Carrusel horizontal de los mundos: se desliza con la rueda, con el dedo
+ * (tableta) o arrastrando con el mouse. Así la última tarjeta no queda cortada.
+ */
+function CarruselMundos({ children }: { children: ReactNode }) {
+  const caja = useRef<HTMLDivElement>(null);
+  const arrastre = useRef<{ x: number; scroll: number; movido: boolean } | null>(null);
+  const alBajar = (e: EventoPuntero<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !caja.current) return; // en tableta desliza el navegador
+    arrastre.current = { x: e.clientX, scroll: caja.current.scrollLeft, movido: false };
+  };
+  const alMover = (e: EventoPuntero<HTMLDivElement>) => {
+    const a = arrastre.current;
+    const el = caja.current;
+    if (!a || !el) return;
+    // El lienzo está escalado: se pasa el movimiento del mouse a px del lienzo
+    const escala = el.getBoundingClientRect().width / el.offsetWidth || 1;
+    const dx = (e.clientX - a.x) / escala;
+    if (Math.abs(dx) > 6) a.movido = true;
+    el.scrollLeft = a.scroll - dx;
+  };
+  const alSoltar = () => {
+    // Un arrastre no debe contar como clic en la tarjeta
+    if (arrastre.current?.movido) {
+      const evitarClic = (ev: MouseEvent) => ev.stopPropagation();
+      window.addEventListener('click', evitarClic, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', evitarClic, { capture: true }), 0);
+    }
+    arrastre.current = null;
+  };
+  return (
+    <div ref={caja} className="carrusel-mundos" onPointerDown={alBajar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerLeave={alSoltar}>
+      <div className="carrusel-mundos__pista">{children}</div>
+    </div>
+  );
+}
+
 function TarjetaPronto({ x, imagen }: { x: number; imagen: string }) {
   return (
     <div className="mundo mundo--pronto" style={{ left: x }}>
@@ -188,10 +226,12 @@ export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGra
         <img src={`${I}/avatar-nino.png`} alt="" style={{ left: 79, top: 47, width: 100 }} />
       </div>
 
-      <TarjetaMundo x={99} imagen={`${I}/mundo-granja.png`} nombre="Granja" bloqueado={false} destacado={false} alElegir={alElegirGranja ?? avanzar} />
-      <TarjetaMundo x={589} imagen={`${I}/mundo-selva.png`} nombre="Selva" bloqueado={!selvaAbierta} destacado={selvaAbierta} alElegir={alElegirSelva ?? avanzar} />
-      <TarjetaPronto x={1079} imagen={`${I}/mundo-polar.webp`} />
-      <TarjetaPronto x={1569} imagen={`${I}/mundo-bosque.webp`} />
+      <CarruselMundos>
+        <TarjetaMundo x={99} imagen={`${I}/mundo-granja.png`} nombre="Granja" bloqueado={false} destacado={false} alElegir={alElegirGranja ?? avanzar} />
+        <TarjetaMundo x={589} imagen={`${I}/mundo-selva.png`} nombre="Selva" bloqueado={!selvaAbierta} destacado={selvaAbierta} alElegir={alElegirSelva ?? avanzar} />
+        <TarjetaPronto x={1079} imagen={`${I}/mundo-polar.webp`} />
+        <TarjetaPronto x={1569} imagen={`${I}/mundo-bosque.webp`} />
+      </CarruselMundos>
 
       {/* Practicar todavía no tiene flujo: se deja como está (sin acción) */}
       <nav className="navbar-mundos">
@@ -200,10 +240,10 @@ export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGra
           Practicar
         </span>
         <span className="navbar-mundos__linea" />
-        <a className="navbar-mundos__item navbar-mundos__item--enlace" href="#/album">
+        <button className="navbar-mundos__item navbar-mundos__item--enlace" onClick={abrirAlbum}>
           <img src={`${I}/icono-album.png`} alt="" style={{ width: 69, height: 72 }} />
           Álbum
-        </a>
+        </button>
         <span className="navbar-mundos__linea" />
         <a className="navbar-mundos__item navbar-mundos__item--enlace" href="#/ajustes">
           <img src={`${I}/icono-ajustes.svg`} alt="" style={{ width: 71, height: 70 }} />

@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { BotonAccion, EtiquetaAnimal, EtiquetaInstruccion, FondoGranja, InsigniaTocar, TarjetaAnimal, TarjetaLetraSena, VideoLSC, rutaAnimal } from '../../componentes';
 import { ANIMALES, fotoLetra, videoLetra } from '../../data/animales';
 import { esLetraConMovimiento } from '../../ia/comparar';
+import { REPETICIONES_SENA_CONOCER } from '../../config';
 import { BotonVolver } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { Imagen, PanelMadera, Pantalla } from '../base/Escena';
@@ -77,7 +78,7 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
           <PanelMadera caja={[derecha, ARRIBA, anchoDerecha, ALTO]}>
             {/* Video de la profesora: grande, centrado y sin deformarse (contain sobre su mismo azul) */}
             <button className="conocer__sena" onClick={() => ampliar({ tipo: 'sena' })} aria-label="Ver la seña más grande">
-              <VideoLSC src={a.videoSena} className="conocer__sena-video" />
+              <VideoLSC src={a.videoSena} repeticiones={REPETICIONES_SENA_CONOCER} className="conocer__sena-video" />
               <InsigniaTocar style={{ position: 'absolute', right: 14, bottom: 14 }} />
             </button>
           </PanelMadera>
@@ -86,8 +87,8 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
       )}
 
       {/* Los zorros van debajo de la tarjeta de la derecha para no tapar el nombre del animal */}
-      <Imagen src={DECOR.adultoA} caja={[derecha - 100, 689, 447, 650]} />
-      <Imagen src={DECOR.ninoA} caja={[derecha + 300, 776, 337, 475]} />
+      <Imagen src="/assets/zorros/adulto-neutral.png" caja={[derecha - 60, 700, 330, 497]} />
+      <Imagen src="/assets/zorros/nino-neutral.png" caja={[derecha + 250, 790, 250, 394]} />
       <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 1425, top: 850, width: 434 }} />
 
       {/* Tarjeta ampliada (se cierra al tocar fuera) */}

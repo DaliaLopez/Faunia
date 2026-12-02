@@ -75,6 +75,12 @@ export const DURACION_GRABACION_PALABRA = 3000;
  */
 export const PAUSA_RECONOCIMIENTO = 1500;
 
+/** Espera (ms) antes de que arranque el video en las pantallas de encuentro del animal */
+export const RETRASO_VIDEO_ENCUENTRO = 2500;
+
+/** Veces que se repite la seña del animal en «Conocer · Seña» (con una pausa corta entre cada una) */
+export const REPETICIONES_SENA_CONOCER = 3;
+
 /** Dirección interna que usa el botón «Guardar en el proyecto» de grabar.html (ver scripts/plugin-guardar-senas.ts). */
 export const RUTA_GUARDAR_SENAS = '/__faunia/guardar-senas';
 

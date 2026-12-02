@@ -1,10 +1,11 @@
 // ─────────────────────────────────────────────────────────────
 // Historia.tsx — Pantallas de instrucciones: video de la intérprete
 // (829×560, madera 20) + panel de texto (585×560) a su derecha.
-//   ohNo G-006 · empecemosDeletrear G-009 · ahoraSena G-009 ·
-//   rescatemos G-009/G-093 · botonAzul G-009-2 (adulto o niño) ·
-//   calificarPadre G-010 · sigueCalificando G-039 · calificarNino G-058 ·
-//   verTutorial G-059 · uneInstruccion G-177 · completaInstruccion G-192
+//   ohNo G-006 · empecemosDeletrear / ahoraSena (puentes G-009) ·
+//   rescatemos · horaPracticar · aprendamosEscribir · vamosIntentarlo ·
+//   botonAzul G-009-2 «¡Usa tus pistas!» (adulto o niño) ·
+//   calificarPadre / sigueCalificando G-010 · calificarNino G-058 ·
+//   uneInstruccion G-177 · completaInstruccion G-192
 // ─────────────────────────────────────────────────────────────
 import type { ReactNode } from 'react';
 import { BotonAccion, BotonValidacion, Escalar, EtiquetaAnimal, EtiquetaGif, FondoGranja, GifCalificar, PanelCompleto, type FuenteVideo } from '../../componentes';
@@ -12,8 +13,7 @@ import { ANIMALES } from '../../data/animales';
 import type { IdHistoria } from '../../juego/flujo';
 import { BotonVolver, VideoMadera, videoAnimal, videoHistoria, videoMinirreto } from '../base/Comunes';
 import { DECOR } from '../base/decor';
-import { Imagen, PanelMadera, Pantalla, Texto } from '../base/Escena';
-import { Vector } from '../base/Vectores';
+import { Imagen, PanelMadera, Pantalla, Texto, type Caja } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
 
 /** Video + panel de texto. El panel va 893 px a la derecha del video. */
@@ -60,11 +60,95 @@ const MANO = (x: number, y: number) => <Imagen src={DECOR.manoGuia} caja={[x, y,
 const videoPuente = (nombre: string, animal?: string): FuenteVideo =>
   animal && animal !== 'vaca' ? [`/videos/historia/${nombre}-${animal}.mp4`, `/videos/historia/${nombre}.mp4`] : `/videos/historia/${nombre}.mp4`;
 
+// ───── Zorros de las pantallas con intérprete (versión de Figma: más pequeños para no tapar las manos) ─────
+// Las cajas mantienen la proporción de cada imagen; el adulto siempre se ve más grande que el niño.
+const Z = '/assets/zorros';
+const POSES = {
+  adultoNeutro: { src: `${Z}/adulto-neutral.png`, caja: [440, 600, 380, 572] as Caja },
+  adultoPuno: { src: DECOR.adultoC, caja: [420, 590, 440, 567] as Caja },
+  adultoLupa: { src: '/assets/decor/adulto-vector-1.svg', caja: [380, 690, 500, 390] as Caja }, // trae su destello
+  ninoNeutro: { src: `${Z}/nino-neutral.png`, caja: [880, 720, 290, 457] as Caja },
+  ninoPuno: { src: '/assets/decor/nino-d.png', caja: [875, 705, 300, 469] as Caja },
+  ninoLupa: { src: '/assets/decor/nino-vector-2.svg', caja: [835, 734, 440, 346] as Caja }, // trae su destello
+};
+type Pose = keyof typeof POSES;
+
+/** Los dos zorros. `destello`: el que tiene el turno lleva el resplandor azul. */
+function Zorros({ adulto, nino, destello }: { adulto: Pose; nino: Pose; destello?: 'adulto' | 'nino' }) {
+  return (
+    <>
+      {([adulto, nino] as Pose[]).map((pose, i) => (
+        <Imagen
+          key={pose}
+          src={POSES[pose].src}
+          caja={POSES[pose].caja}
+          z={3}
+          ajuste="contain"
+          style={destello === (i === 0 ? 'adulto' : 'nino') ? { filter: 'var(--destello-turno)' } : undefined}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Pantalla con intérprete + panel de texto (título, párrafo, cierre en negrita) */
+function PantallaTexto({
+  video,
+  animal,
+  titulo,
+  parrafo,
+  cierre,
+  detalle,
+  zorros,
+  volver,
+  continuar,
+}: {
+  video: FuenteVideo;
+  animal?: string;
+  titulo: string;
+  parrafo: ReactNode;
+  cierre: string;
+  detalle?: string;
+  zorros: ReactNode;
+  volver: ReactNode;
+  continuar: ReactNode;
+}) {
+  return (
+    <Pantalla>
+      <FondoGranja escena="campo" />
+      <Marco x0={221} y0={236} video={video}>
+        <Texto caja={[56, 88, 473, 150]} tamano={48} peso={700} alto={1}>
+          {titulo}
+        </Texto>
+        {/* Debajo de un título de hasta 3 líneas */}
+        <Texto caja={[56, 254, 473, 240]} tamano={32} alto={1.1}>
+          {parrafo}
+          <br />
+          <br />
+          <b style={{ fontSize: 36 }}>{cierre}</b>
+          {detalle && (
+            <>
+              <br />
+              {detalle}
+            </>
+          )}
+        </Texto>
+      </Marco>
+      <Pestana animal={animal} x={1325} y={186} />
+      {zorros}
+      {volver}
+      {continuar}
+    </Pantalla>
+  );
+}
+
 export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = 'adulto' }: PropsPantalla & { id: IdHistoria; animal?: string; ronda?: number; turno?: 'adulto' | 'nino' }) {
   const a = animal ? ANIMALES[animal] : undefined;
   const esVaca = !animal || animal === 'vaca';
+  const cual = esVaca ? 'primer' : 'siguiente';
   const continuar = (x = 1282) => <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: x, top: 850, width: 434, zIndex: 3 }} />;
   const volver = <BotonVolver x={202} y={857} onClick={retroceder} />;
+  const comun = { animal, volver, continuar: continuar() };
 
   switch (id) {
     // ───── G-006 ¡Oh, no! ─────
@@ -83,118 +167,153 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
         </Pantalla>
       );
 
-    // ───── G-009 Pantallas puente: Empecemos a deletrear / Ahora hagamos la seña ─────
+    // ───── G-009 Empecemos por deletrear (vaca) / Sigamos deletreando (los demás) ─────
     case 'empecemosDeletrear':
-    case 'ahoraSena': {
-      const deletrear = id === 'empecemosDeletrear';
-      const cual = esVaca ? 'primer' : 'siguiente';
       return (
-        <Pantalla>
-          <FondoGranja escena="campo" />
-          <Marco x0={221} y0={236} video={videoPuente(deletrear ? 'G-009-deletrear' : 'G-009-sena', animal)}>
-            <Texto caja={[56, 112, 473, 96]} tamano={48} peso={700} alto={1}>
-              {deletrear ? '¡Empecemos por deletrear!' : '¡Ahora, hagamos la seña!'}
-            </Texto>
-            <Texto caja={[56, 236, 473, 200]} tamano={32} alto={1.1}>
-              {deletrear ? (
-                <>
-                  Para encontrar nuestro {cual} animal, debemos <b>deletrear su nombre en LSC</b>
-                </>
-              ) : (
-                <>
-                  Estamos cerca de encontrar nuestro {cual} animal, ahora debemos aprender cómo es su <b>seña en LSC</b>
-                </>
-              )}
-              <br />
-              <br />
-              <b style={{ fontSize: 40 }}>¡Vamos a aprender!</b>
-            </Texto>
-          </Marco>
-          <Pestana animal={animal} x={1325} y={186} />
-          <Imagen src={DECOR.adultoC} caja={[358, 563, 631, 813]} z={3} />
-          <Imagen src={DECOR.ninoB} caja={[914, 745, 351, 553]} z={3} />
-          {volver}
-          {continuar()}
-        </Pantalla>
+        <PantallaTexto
+          {...comun}
+          video={videoPuente('G-009-deletrear', animal)}
+          titulo={esVaca ? '¡Empecemos por deletrear!' : '¡Sigamos deletreando!'}
+          parrafo={
+            <>
+              Para encontrar nuestro {cual} animal, debemos <b>deletrear su nombre en LSC</b>
+            </>
+          }
+          cierre="¡Vamos a aprender!"
+          zorros={<Zorros adulto="adultoNeutro" nino="ninoNeutro" />}
+        />
       );
-    }
 
-    // ───── G-009 / G-093 ¡Rescatemos…! ─────
+    // ───── G-009 ¡Ahora, hagamos la seña! ─────
+    case 'ahoraSena':
+      return (
+        <PantallaTexto
+          {...comun}
+          video={videoPuente('G-009-sena', animal)}
+          titulo="¡Ahora, hagamos la seña!"
+          parrafo={
+            <>
+              Estamos cerca de encontrar nuestro {cual} animal, ahora debemos aprender cómo es su <b>seña en LSC</b>
+            </>
+          }
+          cierre="¡Vamos a aprender!"
+          zorros={<Zorros adulto="adultoNeutro" nino="ninoNeutro" />}
+        />
+      );
+
+    // ───── G-009 ¡Rescatemos…! (antes del deletreo) ─────
     case 'rescatemos':
       return (
-        <Pantalla>
-          <FondoGranja escena="campo" />
-          <Marco x0={221} y0={236} video={videoAnimal(9, animal)}>
-            <Texto caja={[56, 92, 473, 144]} tamano={48} peso={700} alto={1}>
-              {esVaca ? '¡Rescatemos nuestro primer animal!' : '¡Rescatemos nuestro siguiente animal!'}
-            </Texto>
-            <Texto caja={[56, 268, 473, 200]} tamano={32} alto={1}>
-              Ya conocemos la palabra <b>{a?.palabra}</b> en español y LSC
-              {'\n\n'}
-              <b style={{ fontSize: 40 }}>¡Es turno del adulto! {'\n'}</b>
-              Deletrea el animal y luego haz su seña
-            </Texto>
-          </Marco>
-          <Pestana animal={animal} x={1325} y={186} />
-          <Imagen src={DECOR.adultoC} caja={[358, 563, 631, 813]} z={3} />
-          <Imagen src={DECOR.ninoB} caja={[914, 745, 351, 553]} z={3} />
-          {volver}
-          {continuar()}
-        </Pantalla>
+        <PantallaTexto
+          {...comun}
+          video={videoAnimal(9, animal)}
+          titulo={`¡Rescatemos nuestro ${cual} animal!`}
+          parrafo={
+            <>
+              Ya conocemos cómo se deletrea la palabra <b>{a?.palabra}</b> en LSC
+            </>
+          }
+          cierre="¡Es turno del adulto!"
+          detalle="Deletrea el animal"
+          zorros={<Zorros adulto="adultoPuno" nino="ninoNeutro" destello="adulto" />}
+        />
       );
 
-    // ───── G-009-2 ¡Tienen una pista! (antes de cada animal) ─────
+    // ───── G-009 ¡Hora de practicar! (antes de la seña) ─────
+    case 'horaPracticar':
+      return (
+        <PantallaTexto
+          {...comun}
+          video={videoPuente('G-009-practicar', animal)}
+          titulo="¡Hora de practicar!"
+          parrafo={
+            <>
+              Ya conocen la seña de la <b>{a?.palabra}</b> en LSC
+            </>
+          }
+          cierre="¡Es turno del adulto!"
+          detalle="Haz la seña del animal"
+          zorros={<Zorros adulto="adultoPuno" nino="ninoNeutro" destello="adulto" />}
+        />
+      );
+
+    // ───── ¡Aprendamos a escribir! (niño, antes del tutorial; solo la vaca) ─────
+    case 'aprendamosEscribir':
+      return (
+        <PantallaTexto
+          {...comun}
+          // «¡Ahora es tu turno! Ayúdanos a escribir el nombre…» (antes en «Ver tutorial», que Figma quitó)
+          video={videoHistoria('G-059')}
+          titulo="¡Aprendamos a escribir!"
+          parrafo={
+            <>
+              Ya casi encontramos nuestro {cual} animal. Veamos cómo <b>escribir su nombre en español</b>
+            </>
+          }
+          cierre="¡Miremos juntos el tutorial!"
+          zorros={<Zorros adulto="adultoNeutro" nino="ninoNeutro" />}
+        />
+      );
+
+    // ───── ¡Vamos a intentarlo! (niño, antes de las cartas) ─────
+    case 'vamosIntentarlo':
+      return (
+        <PantallaTexto
+          {...comun}
+          video={videoPuente('G-009-intentarlo', animal)}
+          titulo="¡Vamos a intentarlo!"
+          parrafo={
+            <>
+              Ya sabemos cómo se escribe <b>{a?.palabra}</b>
+            </>
+          }
+          cierre="¡Es turno del niño!"
+          detalle="Forma el nombre del animal con las tarjetas"
+          zorros={<Zorros adulto="adultoNeutro" nino="ninoPuno" destello="nino" />}
+        />
+      );
+
+    // ───── G-009-2 ¡Usa tus pistas! (adulto o niño) ─────
     case 'botonAzul':
       return (
         <Pantalla>
           <FondoGranja escena="campo" />
           <Marco x0={221} y0={236} video={animal && animal !== 'vaca' ? [`/videos/historia/G-009-2-${animal}.mp4`, '/videos/historia/G-009-2.mp4'] : videoHistoria('G-009-2')}>
-            {/* En singular: la pista es para quien tiene el turno */}
-            <Texto caja={[56, 94, 473, 48]} tamano={48} peso={700} alto={1}>
-              ¡Tienes una pista!
+            <Texto caja={[56, 94, 473, 48]} tamano={48} peso={700} alto={1} alinear="center">
+              ¡Usa tus pistas!
             </Texto>
             <Texto caja={[56, 158, 473, 64]} tamano={32} alto={1} alinear="center">
-              Si no sabes cómo seguir, presiona el botón azul.
+              Si no sabes qué hacer, presiona el botón azul
             </Texto>
             <GifPista />
             {esVaca && MANO(297, 383)}
           </Marco>
           <Pestana animal={animal} x={1325} y={186} />
-          {/* Se resalta (con brillo) el zorro de quien tiene el turno: la pista es suya */}
-          {turno === 'adulto' ? (
-            <>
-              <Vector nombre="adultoVector1" x={324} z={3} />
-              <Imagen src={DECOR.ninoB} caja={[921, 739, 340, 536]} z={3} />
-            </>
-          ) : (
-            <>
-              <Imagen src={DECOR.adultoE} caja={[359, 565, 557, 810]} z={3} />
-              <Vector nombre="ninoVector2" x={865} z={3} />
-            </>
-          )}
+          {/* El resplandor azul va en el zorro de quien tiene el turno: la pista es suya */}
+          {turno === 'adulto' ? <Zorros adulto="adultoNeutro" nino="ninoNeutro" destello="adulto" /> : <Zorros adulto="adultoNeutro" nino="ninoPuno" destello="nino" />}
           {volver}
           {continuar()}
         </Pantalla>
       );
 
-    // ───── G-010 / G-039 / G-058: calificar ─────
+    // ───── G-010 / G-058: ¡Ahora tú calificarás! ─────
     case 'calificarPadre':
     case 'sigueCalificando':
     case 'calificarNino': {
-      const titulo = id === 'sigueCalificando' ? '¡Sigue calificando!' : '¡Ahora tú calificarás!';
       const texto =
         id === 'calificarNino'
           ? 'Mira al niño y dinos si escribe bien el animal'
           : id === 'sigueCalificando'
             ? 'Mira al adulto y dinos si hace bien la seña'
-            : 'Mira al adulto y dinos si hace bien las señas';
-      const numero = { calificarPadre: 10, sigueCalificando: 39, calificarNino: 58 }[id];
+            : 'Mira al adulto y dinos si hace bien el deletreo';
+      // La seña usa el mismo video que el deletreo (G-010)
+      const video = id === 'calificarNino' ? videoAnimal(58, animal, true) : videoAnimal(10, animal, true);
       return (
         <Pantalla>
           <FondoGranja escena="campo" />
-          <Marco x0={221} y0={236} video={videoAnimal(numero, animal, id !== 'sigueCalificando')}>
-            <Texto caja={[28, 88, 529, 48]} tamano={48} peso={700} alto={1} alinear={id === 'sigueCalificando' ? 'center' : 'left'}>
-              {titulo}
+          <Marco x0={221} y0={236} video={video}>
+            <Texto caja={[28, 88, 529, 48]} tamano={48} peso={700} alto={1} alinear="center">
+              ¡Ahora tú calificarás!
             </Texto>
             <Texto caja={[65, 153, 456, 64]} tamano={32} alto={1} alinear="center">
               {texto}
@@ -202,36 +321,13 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
             <GifCalificar guia={esVaca} style={{ position: 'absolute', left: 65, top: 248 }} />
           </Marco>
           <Pestana animal={animal} x={1307} y={186} />
-          {id === 'calificarNino' ? (
-            <>
-              <Vector nombre="adultoVector1" x={304} z={3} />
-              <Imagen src={DECOR.ninoB} caja={[901, 739, 340, 536]} z={3} />
-            </>
-          ) : (
-            <>
-              <Imagen src={DECOR.adultoE} caja={[331, 565, 557, 810]} z={3} />
-              <Vector nombre="ninoVector2" x={830} z={3} />
-            </>
-          )}
+          {/* Se resalta (con lupa y destello) a quien califica */}
+          {id === 'calificarNino' ? <Zorros adulto="adultoLupa" nino="ninoNeutro" /> : <Zorros adulto="adultoNeutro" nino="ninoLupa" />}
           {volver}
           {continuar(1265)}
         </Pantalla>
       );
     }
-
-    // ───── G-059 ¡Es tu turno! (tutorial) ─────
-    case 'verTutorial':
-      return (
-        <Pantalla>
-          <FondoGranja escena="campo" />
-          <Marco x0={200} y0={205} video={videoHistoria('G-059')} completo={{ titulo: '¡Es tu turno!', subtitulo: 'Escribe el nombre de nuestro animal', parrafo: <>Miremos juntos el <b>TUTORIAL</b></> }} />
-          <Pestana animal={animal} x={1286} y={155} />
-          <Imagen src={DECOR.zorrosPreocupados} caja={[75, 619, 561, 751]} z={3} />
-          <Vector nombre="ninoVector3" x={1321} z={3} />
-          <BotonVolver x={636} y={827} onClick={retroceder} />
-          <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 887, top: 827, width: 434, zIndex: 3 }} />
-        </Pantalla>
-      );
 
     // ───── G-177 / G-192: instrucciones de los minirretos ─────
     case 'uneInstruccion':
@@ -250,8 +346,7 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
               <b style={{ fontSize: 40 }}>{une ? '¡Trabajen en equipo!' : '¿Listos para el reto?'}</b>
             </Texto>
           </Marco>
-          <Imagen src={DECOR.adultoC} caja={[358, 563, 631, 813]} z={3} />
-          <Imagen src={DECOR.ninoB} caja={[914, 745, 351, 553]} z={3} />
+          <Zorros adulto="adultoNeutro" nino="ninoNeutro" />
           {une ? volver : <BotonVolver x={100} y={857} onClick={retroceder} circular />}
           {continuar()}
         </Pantalla>

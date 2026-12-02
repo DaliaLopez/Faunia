@@ -123,6 +123,7 @@ button:disabled {
   flex-shrink: 0;
   padding: 0;
   border: none;
+  border-radius: 50%; /* los botones ✓ ↻ y pista son redondos: así la onda naranja también sale redonda */
   background: none;
 }
 

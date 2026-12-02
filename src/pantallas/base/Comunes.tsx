@@ -41,22 +41,36 @@ export function DialogoEn({ caja, children, style }: { caja: Caja; children: Rea
   );
 }
 
-/** Video de la intérprete con borde de madera por fuera (20 px, radio 32). */
-export function VideoMadera({ caja, video, grosor = 20 }: { caja: Caja; video?: FuenteVideo; grosor?: number }) {
+/** Video de la intérprete con borde de madera por fuera (20 px, radio 32). `retraso`: espera antes de reproducirse (ms). */
+export function VideoMadera({ caja, video, grosor = 20, retraso }: { caja: Caja; video?: FuenteVideo; grosor?: number; retraso?: number }) {
   return (
     <div className="borde-fuera" style={{ ...ubicar(caja), '--grosor': `${grosor}px`, '--radio': '32px', '--relleno': '#fff' } as CSSProperties}>
-      <VideoLSC src={video} style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }} />
+      <VideoLSC src={video} retraso={retraso} style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }} />
     </div>
   );
 }
 
 /**
+ * Fila superior de las pantallas del nivel (todo alineado al centro de la barra):
+ *   atrás (izquierda) · barra de progreso (centro) · álbum · salir (esquina derecha).
+ * La barra mide 605×108 con su borde; los botones circulares, 133.
+ */
+export const BARRA = {
+  x: 658, // borde de contenido de la barra (queda centrada: 658 + 605/2 ≈ 960)
+  y: 44,
+  centroY: 44 + 42, // 86
+  botonY: 44 + 42 - 66, // botones de 133 centrados con la barra
+  atrasX: 68,
+  salirX: 1920 - 68 - 133,
+};
+
+/**
  * Barra de progreso del nivel: animales rescatados / animales del mundo
- * (Granja: 25 % por animal). Solo va en el mapa del nivel y en las
- * actividades (deletreo, seña y cartas); no en explicaciones ni transiciones.
+ * (Granja: 25 % por animal). Va en el mapa del nivel y en las actividades
+ * (deletreo, seña, cartas, minirretos); no en explicaciones ni transiciones.
  * `conAlbum`: el ícono del álbum a su derecha (solo en el mapa del nivel).
  */
-export function ProgresoNivel({ x, y, mundo = 'granja', conAlbum = false }: { x: number; y: number; mundo?: IdMundo; conAlbum?: boolean }) {
+export function ProgresoNivel({ x = BARRA.x, y = BARRA.y, mundo = 'granja', conAlbum = false }: { x?: number; y?: number; mundo?: IdMundo; conAlbum?: boolean }) {
   const { rescatados } = useEstadoJuego();
   const { animales, nombre } = MUNDOS[mundo];
   const hechos = animales.filter((a) => rescatados.includes(a)).length;
@@ -116,8 +130,10 @@ export function videoMinirreto(numeroPrimero: number, ronda = 1): FuenteVideo {
   return ronda === 1 ? primero : [`${RUTA_HISTORIA}${g(numeroPrimero + 31 * (ronda - 1))}.mp4`, primero];
 }
 
-/** Video de la intérprete preguntando «¿Está bien?» (panel de calificar) */
+/** Videos del panel de calificar: la intérprete pregunta «¿Está bien o debe repetir?» y luego hace «Bien» o «Repetir» */
 export const VIDEO_ESTA_BIEN = `${RUTA_HISTORIA}esta-bien.mp4`;
+export const VIDEO_BIEN = `${RUTA_HISTORIA}bien.mp4`;
+export const VIDEO_REPETIR = `${RUTA_HISTORIA}repetir.mp4`;
 
 /** Qué se muestra en grande: la seña de una letra o un video (p. ej. la seña del animal) */
 export type Ampliado = { letra: string; ocultarLetra?: boolean } | { video: FuenteVideo } | null;

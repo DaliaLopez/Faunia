@@ -6,7 +6,7 @@
 //   · CamaraJugador     video en vivo de la cámara con su marco
 //   · VideoInterpreteLSC
 // ─────────────────────────────────────────────────────────────
-import type { CSSProperties, RefObject } from 'react';
+import type { CSSProperties, RefObject, ReactNode } from 'react';
 import BordeTrazo from '../base/BordeTrazo';
 import VideoLSC, { type FuenteVideo } from '../base/VideoLSC';
 import { InsigniaEstado } from '../juego/Juego';
@@ -40,12 +40,15 @@ export function MarcoCaptura({
   mostrarTexto = true,
   resultado = 'correcto',
   textoInactiva,
+  aviso,
   style,
 }: {
   formato: Formato;
   estado: EstadoMarco;
   /** Texto del estado "inactiva" (por defecto: se activará al presionar «Comenzar») */
   textoInactiva?: string;
+  /** Mensaje propio para el estado "inactiva" (reemplaza el ícono de la cámara y el texto) */
+  aviso?: ReactNode;
   /** Solo en "grabacion": true = "Cámara activa", false = "Cámara en pausa" */
   camaraActiva?: boolean;
   mostrarTexto?: boolean;
@@ -72,7 +75,9 @@ export function MarcoCaptura({
 
       {estado === 'validado' && <InsigniaEstado tipo={resultado} style={{ position: 'absolute', right: 18.67, top: 19 }} />}
 
-      {estado === 'inactiva' && (
+      {estado === 'inactiva' && aviso && <div className={`marco-captura__aviso marco-captura__aviso--${formato}`}>{aviso}</div>}
+
+      {estado === 'inactiva' && !aviso && (
         <>
           <img
             className="marco-captura__camara"
@@ -113,6 +118,7 @@ export function CamaraJugador({
   resultado = 'correcto',
   pista,
   cargando = false,
+  avisoEspera,
   style,
   className = '',
 }: {
@@ -124,6 +130,8 @@ export function CamaraJugador({
   pista?: FuenteVideo;
   /** MediaPipe todavía está cargando (se muestra "Preparando la cámara…") */
   cargando?: boolean;
+  /** Mensaje en el recuadro azul ANTES de prender la cámara (p. ej. «Usa una sola mano») */
+  avisoEspera?: ReactNode;
   videoRef?: RefObject<HTMLVideoElement | null>;
   canvasRef?: RefObject<HTMLCanvasElement | null>;
   imagen?: string;
@@ -151,6 +159,7 @@ export function CamaraJugador({
           camaraActiva={estado === 'activa'}
           resultado={resultado}
           textoInactiva={cargando ? 'Preparando la cámara…' : undefined}
+          aviso={cargando ? undefined : avisoEspera}
         />
       )}
       <BordeTrazo grosor={10} color={pista !== undefined ? 'var(--azul)' : validado && resultado === 'correcto' ? 'var(--verde)' : 'var(--arena-claro)'} radio={28} />

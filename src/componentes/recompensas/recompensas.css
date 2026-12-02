@@ -18,7 +18,11 @@
   position: absolute;
   z-index: 40;
   display: block;
+  padding: 0;
+  border: none;
+  background: none;
   border-radius: 50%;
+  cursor: pointer;
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25));
   transition: transform 0.18s ease;
 }
@@ -37,9 +41,45 @@
   transform: scale(0.94);
 }
 
+/* Número de sellos guardados (círculo naranja de Figma, arriba a la derecha) */
+.icono-album__contador {
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 10px;
+  border: 4px solid #fff;
+  border-radius: 23px;
+  background: #f05903;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 /* Le llega un sello: pulso y destello (animaciones.css) */
 .icono-album--recibe {
   animation: pulso-album 0.7s ease-out 2;
+}
+
+/* «¡Sello guardado!» junto al ícono del álbum */
+.sello-guardado {
+  --grosor: 10px;
+  --radio: 28px;
+  --relleno: var(--crema);
+  position: absolute;
+  z-index: 40;
+  padding: 14px 28px;
+  color: #e86a10;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  animation: aparecer 0.3s ease both;
 }
 
 /* Estela del sello que vuela al álbum (animaciones.css) */

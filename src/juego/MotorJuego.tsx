@@ -6,7 +6,9 @@
 // Para desarrollo: #/paso/25 salta directo al paso 25 (ver la lista en
 // el menú de desarrollo, #/dev).
 // ─────────────────────────────────────────────────────────────
-import { useCallback, useEffect } from 'react';
+import { Fragment, useCallback, useEffect } from 'react';
+import { BotonCircular } from '../componentes';
+import { BARRA } from '../pantallas/base/Comunes';
 import { Adulto } from '../pantallas/actividades/Adulto';
 import { Cartas, Tutorial } from '../pantallas/actividades/Nino';
 import { Conocer } from '../pantallas/conocer/Conocer';
@@ -80,8 +82,8 @@ function PantallaDe({ paso, indice, props }: { paso: Paso; indice: number; props
     case 'proximamente':
       return <Proximamente {...props} />;
     case 'mapa':
-      // Atrás desde el mapa → los mundos (la Selva sigue bloqueada hasta terminar)
-      return <Mapa {...props} retroceder={() => irA(PASO_MUNDOS)} alRepetir={repetirAnimal} variante={paso.variante} mundo={paso.mundo} animal={paso.animal} ronda={paso.ronda} />;
+      // «Atrás» vuelve a la pantalla anterior; para ir a los mundos está «Salir»
+      return <Mapa {...props} alRepetir={repetirAnimal} variante={paso.variante} mundo={paso.mundo} animal={paso.animal} ronda={paso.ronda} />;
     case 'historia':
       return <Historia {...props} id={paso.id} animal={paso.animal} ronda={paso.ronda} turno={paso.turno} />;
     case 'conocer':
@@ -123,8 +125,21 @@ export default function MotorJuego({ pasoInicial }: { pasoInicial?: number }) {
   const avanzar = useCallback(() => siguiente(), []);
   const retroceder = useCallback(() => irA(juego.obtener().paso - 1), []);
 
-  return <PantallaDe key={indice} paso={FLUJO[indice]} indice={indice} props={{ avanzar, retroceder }} />;
+  const pasoActual = FLUJO[indice];
+  return (
+    <Fragment key={indice}>
+      <PantallaDe paso={pasoActual} indice={indice} props={{ avanzar, retroceder }} />
+      {/* «Salir de la partida»: en todas las pantallas del nivel, arriba a la derecha y a la
+          altura de la barra de progreso. Vuelve a Elegir mundo; el progreso ya está guardado. */}
+      {!FUERA_DEL_NIVEL.includes(pasoActual.tipo) && (
+        <BotonCircular tipo="salir" onClick={() => irA(PASO_MUNDOS)} style={{ position: 'absolute', left: BARRA.salirX, top: BARRA.botonY, zIndex: 150 }} />
+      )}
+    </Fragment>
+  );
 }
+
+/** Pantallas que no son parte de una partida (no llevan «Salir») */
+const FUERA_DEL_NIVEL: Paso['tipo'][] = ['portada', 'bienvenida', 'participantes', 'elegirMundo', 'proximamente'];
 
 /** Nombre corto de un paso (para la lista del menú de desarrollo) */
 export function describirPaso(p: Paso) {
