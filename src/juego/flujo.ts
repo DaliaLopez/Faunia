@@ -12,12 +12,14 @@ export type IdHistoria =
   | 'ohNo' // G-006
   | 'empecemosDeletrear' // G-009 · Empecemos a deletrear (antes de conocer el deletreo)
   | 'ahoraSena' // G-009 · Ahora hagamos la seña (antes de conocer la seña)
+  | 'horaPracticar' // G-009 · ¡Hora de practicar! (antes de la seña con cámara)
+  | 'aprendamosEscribir' // ¡Aprendamos a escribir! (niño, antes del tutorial; solo la vaca)
+  | 'vamosIntentarlo' // ¡Vamos a intentarlo! (niño, antes de las cartas)
   | 'rescatemos' // G-009 / G-093
   | 'botonAzul' // G-009-2 (antes de cada animal)
   | 'calificarPadre' // G-010 / G-094
   | 'sigueCalificando' // G-039 / G-123
   | 'calificarNino' // G-058 / G-142
-  | 'verTutorial' // G-059
   | 'uneInstruccion' // G-177 / G-208
   | 'completaInstruccion'; // G-192 / G-223
 
@@ -47,9 +49,11 @@ export type Paso =
 
 /**
  * Pasos de un animal (vaca con tutorial; los demás siguen el flujo del pato).
- * El deletreo y la seña completa van en dos bloques separados, cada uno con
- * su pantalla puente y su «conocer». Antes de cada actividad:
- * «Somos un equipo» → explicación del botón azul (pista) → «califica».
+ * Orden de Figma ("Screens 2 GRANJA"):
+ *  · Adulto (deletreo y seña): pantalla puente → conocer → «Rescatemos» /
+ *    «Hora de practicar» → ¡Usa tus pistas! → «califica» → Somos un equipo → cámara.
+ *  · Niño: Somos un equipo → (¡Aprendamos a escribir! + tutorial, solo la vaca)
+ *    → ¡Vamos a intentarlo! → ¡Usa tus pistas! → «califica» → cartas.
  */
 function pasosAnimal(id: string, esPrimero: boolean, mundo: IdMundo): Paso[] {
   const animal = ANIMALES[id];
@@ -59,10 +63,10 @@ function pasosAnimal(id: string, esPrimero: boolean, mundo: IdMundo): Paso[] {
   pasos.push(
     { tipo: 'historia', id: 'empecemosDeletrear', animal: id }, // G-009 · Empecemos a deletrear
     { tipo: 'conocer', animal: id, modo: 'deletreo' }, // G-008 · Conocer · Deletreo
-    { tipo: 'historia', id: 'rescatemos', animal: id }, // G-009 / G-093
-    { tipo: 'equipo', turno: 'adulto' }, // G-011 / G-095
-    { tipo: 'historia', id: 'botonAzul', animal: id }, // G-009-2
-    { tipo: 'historia', id: 'calificarPadre', animal: id }, // G-010 / G-094
+    { tipo: 'historia', id: 'rescatemos', animal: id }, // G-009 · Rescatemos
+    { tipo: 'historia', id: 'botonAzul', animal: id }, // G-009-2 · ¡Usa tus pistas!
+    { tipo: 'historia', id: 'calificarPadre', animal: id }, // G-010
+    { tipo: 'equipo', turno: 'adulto' }, // G-011
     { tipo: 'deletreo', animal: id }, // G-012…G-036
     { tipo: 'logro', id: 'excelenteDeletreo', animal: id }, // G-037
     { tipo: 'celebracion', id: 'loHicimos', animal: id }, // G-038
@@ -72,10 +76,10 @@ function pasosAnimal(id: string, esPrimero: boolean, mundo: IdMundo): Paso[] {
     pasos.push(
       { tipo: 'historia', id: 'ahoraSena', animal: id }, // G-009 · Ahora hagamos la seña
       { tipo: 'conocer', animal: id, modo: 'sena' }, // G-008 · Conocer · Seña
-      { tipo: 'historia', id: 'rescatemos', animal: id }, // G-009 (se repite en Figma)
+      { tipo: 'historia', id: 'horaPracticar', animal: id }, // G-009 · ¡Hora de practicar!
+      { tipo: 'historia', id: 'botonAzul', animal: id }, // G-009-2 · ¡Usa tus pistas!
+      { tipo: 'historia', id: 'sigueCalificando', animal: id }, // G-010 (califica la seña)
       { tipo: 'equipo', turno: 'adulto' }, // G-011
-      { tipo: 'historia', id: 'botonAzul', animal: id }, // G-009-2
-      { tipo: 'historia', id: 'sigueCalificando', animal: id }, // G-039 / G-123
       { tipo: 'sena', animal: id }, // G-040…G-054
       { tipo: 'logro', id: 'senaPerfecta', animal: id }, // G-055
       { tipo: 'celebracion', id: 'selloCooperacion', animal: id }, // G-056 · Recompensa · Sello
@@ -84,18 +88,19 @@ function pasosAnimal(id: string, esPrimero: boolean, mundo: IdMundo): Paso[] {
     pasos.push({ tipo: 'sinSena', animal: id }); // modal: la palabra no tiene seña propia
   }
   // ── Turno del niño ──
-  pasos.push(
-    { tipo: 'equipo', turno: 'nino' }, // G-057
-    { tipo: 'historia', id: 'botonAzul', animal: id, turno: 'nino' }, // G-009-2 (pista del niño)
-    { tipo: 'historia', id: 'calificarNino', animal: id }, // G-058
-  );
+  pasos.push({ tipo: 'equipo', turno: 'nino' }); // G-057
   if (animal.tutorial) {
     pasos.push(
-      { tipo: 'historia', id: 'verTutorial', animal: id }, // G-059
+      { tipo: 'historia', id: 'aprendamosEscribir', animal: id }, // ¡Aprendamos a escribir!
       { tipo: 'tutorial', animal: id, parte: 1 }, // G-060
       { tipo: 'tutorial', animal: id, parte: 2 }, // G-061
     );
   }
+  pasos.push(
+    { tipo: 'historia', id: 'vamosIntentarlo', animal: id }, // ¡Vamos a intentarlo!
+    { tipo: 'historia', id: 'botonAzul', animal: id, turno: 'nino' }, // G-009-2 (pista del niño)
+    { tipo: 'historia', id: 'calificarNino', animal: id }, // G-058
+  );
   pasos.push(
     { tipo: 'cartas', animal: id }, // G-062…G-087
     { tipo: 'logro', id: 'excelenteCartas', animal: id }, // G-088
@@ -112,12 +117,10 @@ function pasosMinirreto(repaso: string[], nuevos: string[], ultimo: boolean, mun
     { tipo: 'equipo', turno: 'juntos', ronda }, // G-176
     { tipo: 'historia', id: 'uneInstruccion', ronda }, // G-177 / G-208
     { tipo: 'minirretoUnir', animales: repaso.filter((a) => ANIMALES[a].tieneSena), ronda }, // G-178…G-189
-    { tipo: 'logro', id: 'unionPerfecta', ronda }, // G-190
-    { tipo: 'celebracion', id: 'loHicieronBienUnir', ronda }, // G-191
+    { tipo: 'celebracion', id: 'loHicieronBienUnir', ronda }, // G-191 · ¡Unión perfecta! (el modal se quitó en Figma)
     { tipo: 'historia', id: 'completaInstruccion', ronda }, // G-192 / G-223
     { tipo: 'minirretoCompletar', animales: nuevos, ronda }, // G-193…G-202
-    { tipo: 'logro', id: 'palabrasPerfectas', ronda }, // G-203
-    { tipo: 'celebracion', id: 'loHicieronBienCompletar', ronda }, // G-204
+    { tipo: 'celebracion', id: 'loHicieronBienCompletar', ronda }, // G-204 · ¡Palabras perfectas!
     { tipo: 'mapa', variante: 'trasMinirreto', mundo, ronda }, // G-205 / G-236
   ];
 }

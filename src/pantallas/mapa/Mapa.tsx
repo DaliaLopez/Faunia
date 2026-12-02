@@ -12,10 +12,11 @@ import { BotonAccion, Gallinero, Zorro, rutaAnimal } from '../../componentes';
 import { ANIMALES, MUNDOS, type Animal, type EnMapa, type IdMundo } from '../../data/animales';
 import type { VarianteMapa } from '../../juego/flujo';
 import { useEstadoJuego } from '../../juego/estado';
-import { BotonVolver, DialogoEn, ProgresoNivel, VideoMadera, videoHistoria } from '../base/Comunes';
+import { BARRA, BotonVolver, DialogoEn, ProgresoNivel, VideoMadera, videoHistoria } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { En, Imagen, Pantalla, type Caja } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
+import { RETRASO_VIDEO_ENCUENTRO } from '../../config';
 
 const M = '/assets/mapa';
 
@@ -114,8 +115,9 @@ function Mano({ caja, espejo }: { caja: Caja; espejo?: boolean }) {
 export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }: PropsPantalla & { variante: VarianteMapa; mundo: IdMundo; animal?: string; ronda?: number; alRepetir?: (animal: string) => void }) {
   const { rescatados } = useEstadoJuego();
   const datos: Animal | undefined = animal ? ANIMALES[animal] : undefined;
-  // Home del nivel: barra de progreso con el álbum a la derecha (centrados arriba)
-  const home = variante === 'actualizado' || variante === 'trasMinirreto';
+  // Barra de progreso con el álbum a su derecha: en todos los mapas del nivel
+  // (home, búsqueda del animal, anuncios del reto, final), menos el inicial G-005
+  const conBarra = variante !== 'perdidos';
 
   const familia: Familia = variante === 'actualizado' || variante === 'trasMinirreto' ? 'actualizado' : variante === 'consiguieron' || variante === 'anuncioUltimo' ? 'final' : 'buscar';
 
@@ -169,14 +171,12 @@ export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }
           </Frente>
         )}
 
-        <div style={{ position: 'absolute', zIndex: CAPA.frente + 1 }} onClick={(e) => e.stopPropagation()}>
-          <BotonVolver x={68} y={68} onClick={retroceder} />
+        <div style={{ position: 'absolute', zIndex: CAPA.frente + 1 }}>
+          <BotonVolver x={BARRA.atrasX} y={BARRA.botonY} onClick={retroceder} />
         </div>
-        {home && (
-          <div style={{ position: 'absolute', inset: 0, zIndex: CAPA.frente + 1, pointerEvents: 'none' }}>
-            <div style={{ pointerEvents: 'auto' }}>
-              <ProgresoNivel x={581} y={70} mundo={mundo} conAlbum />
-            </div>
+        {conBarra && (
+          <div style={{ position: 'absolute', zIndex: CAPA.frente + 1 }}>
+            <ProgresoNivel mundo={mundo} conAlbum />
           </div>
         )}
       </div>
@@ -191,7 +191,8 @@ function Busqueda({ animal }: { animal: Animal }) {
     <>
       <Velo />
       <Frente>
-        <VideoMadera caja={b.video} video={videoHistoria({ vaca: 'G-007', pato: 'G-091' }, animal.id)} />
+        {/* Pantalla de encuentro: el video espera 2,5 s para que se alcancen a ubicar */}
+        <VideoMadera caja={b.video} video={videoHistoria({ vaca: 'G-007', pato: 'G-091' }, animal.id)} retraso={RETRASO_VIDEO_ENCUENTRO} />
         {b.adulto.pose ? (
           <div style={{ position: 'absolute', left: b.adulto.caja[0], top: b.adulto.caja[1] }}>
             <Zorro pose={b.adulto.pose} ancho={b.adulto.caja[2]} />

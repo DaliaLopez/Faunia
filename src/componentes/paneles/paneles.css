@@ -160,21 +160,15 @@
   background: #fff;
 }
 
+/* La intérprete ocupa todo el recuadro (antes tenía un margen grande y se veía pequeña) */
 .modal-bilingue__video-medio {
   position: absolute;
-  left: 21px; /* 29 - 8 */
-  top: 18px; /* 26 - 8 */
-  width: 356px;
-  height: 444px;
+  inset: 0;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 24px;
 }
 
-.modal-bilingue__video-icono {
-  position: absolute;
-  left: 186px;
-  top: 441px;
-}
+
 
 .modal-bilingue__titulo {
   position: absolute;

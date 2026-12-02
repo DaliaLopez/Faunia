@@ -19,7 +19,7 @@ import {
   type EstadoCasillaLetra,
   type PoseZorro,
 } from '../../componentes';
-import { ANIMALES, fotoLetra, videoLetra } from '../../data/animales';
+import { ANIMALES, fotoLetra } from '../../data/animales';
 import { arduino } from '../../hardware/arduino';
 import { useBotonesFisicos, useMensajesArduino } from '../../hardware/useArduino';
 import { BotonVolver, DialogoAbajo, ProgresoNivel, VisorAmpliado, type Ampliado } from '../base/Comunes';
@@ -27,7 +27,7 @@ import { DECOR } from '../base/decor';
 import { Imagen, PanelMadera, Pantalla } from '../base/Escena';
 import { Vector } from '../base/Vectores';
 import type { PropsPantalla } from '../tipos';
-import { BotonPista, Mano, PanelEstaBien, SinMano } from './Adulto';
+import { BotonPista, Mano, PanelEstaBien, SinMano, videoPanel } from './Adulto';
 
 type FaseNino = 'inicio' | 'pon' | 'registrada' | 'revisa' | 'decide' | 'aprobada' | 'repetir' | 'pista' | 'listo' | 'completa';
 
@@ -38,7 +38,7 @@ const MS_PISTA = 3500;
 
 function ZorroEn({ pose, x, y, ancho }: { pose: PoseZorro; x: number; y: number; ancho: number }) {
   return (
-    <div style={{ position: 'absolute', left: x, top: y, zIndex: 3, pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', left: x, top: y, zIndex: 5, pointerEvents: 'none' }}>
       <Zorro pose={pose} ancho={ancho} />
     </div>
   );
@@ -91,7 +91,7 @@ function PanelPalabra({ animal }: { animal: string }) {
   return (
     <>
       <PanelMadera caja={[1439, 234, 400, 561]} />
-      <Imagen src={rutaAnimal(a.imagen)} caja={[1496, 94, 311, 317]} z={1} />
+      <Imagen src={rutaAnimal(a.imagen)} caja={[1496, 150, 311, 317]} z={1} />
       <TarjetaSena video={a.videoSena} reproducirAlTocar style={{ position: 'absolute', left: 1471, top: 331, zIndex: 2 }} />
     </>
   );
@@ -102,7 +102,7 @@ function Base({ animal, children, retroceder, conProgreso = false }: { animal: s
     <Pantalla>
       <FondoGranja escena="campo" />
       <BotonVolver x={60} y={857} onClick={retroceder} />
-      {conProgreso && <ProgresoNivel x={670} y={48} mundo={ANIMALES[animal].mundo} />}
+      {conProgreso && <ProgresoNivel mundo={ANIMALES[animal].mundo} />}
       <PanelPalabra animal={animal} />
       {children}
       <EtiquetaInstruccion icono="abc" texto="Completa la palabra" style={{ position: 'absolute', left: 675, top: 183, width: 571, height: 100, zIndex: 2 }} />
@@ -199,7 +199,9 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
   // La vaca es el tutorial: brillo naranja de sugerencia y manos guía solo ahí.
   const guia = a.tutorial;
   const ManoSiGuia = guia ? Mano : SinMano;
-  const correctoBtn = guia && (fase === 'aprobada' || (fase === 'revisa' && correcta)) ? 'seleccionado' : puedeValidar || fase === 'aprobada' ? 'activo' : 'bloqueado';
+  const correctoBtn = guia && fase === 'aprobada' ? 'seleccionado' : puedeValidar || fase === 'aprobada' ? 'activo' : 'bloqueado';
+  // El botón que corresponde al resultado (carta correcta o no) salta y brilla
+  const recomendado = puedeValidar ? (correcta ? 'correcto' : 'repetir') : undefined;
   const repetirBtn = puedeValidar || fase === 'aprobada' ? 'activo' : 'bloqueado';
   const pista = fase === 'revisa' || fase === 'decide' || fase === 'repetir' || fase === 'completa' ? 'bloqueado' : 'activo';
 
@@ -265,9 +267,11 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
       <PanelEstaBien
         x={81}
         y={235}
-        referencia={{ video: videoLetra(letras[Math.min(indice, letras.length - 1)]), imagen: fotoLetra(letras[Math.min(indice, letras.length - 1)]) }}
+        // Solo durante la pista la intérprete se cambia por la foto de la letra (fondo verde)
+        medio={videoPanel(fase === 'pista' || fase === 'listo' ? 'pista' : fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', { imagen: fotoLetra(letras[Math.min(indice, letras.length - 1)]) })}
         correcto={correctoBtn}
         repetir={repetirBtn}
+        recomendado={recomendado}
         botonesY={correctoBtn === 'bloqueado' ? 412 : 405}
         alAprobar={aprobar}
         alRepetir={repetir}

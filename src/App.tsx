@@ -5,7 +5,6 @@
 //   http://localhost:5173/#/dev              → menú de desarrollo
 //   http://localhost:5173/#/prueba-arduino   → prueba del Arduino
 //   http://localhost:5173/#/prueba-mediapipe → prueba de cámara + MediaPipe
-//   http://localhost:5173/#/album            → álbum de sellos
 //   http://localhost:5173/#/ajustes          → ajustes (nombres y accesibilidad)
 //   http://localhost:5173/#/componentes      → catálogo de componentes
 //   http://localhost:5173/grabar.html        → grabar señas modelo (otra página)
@@ -22,13 +21,13 @@ import MotorJuego from './juego/MotorJuego';
 import { instalarOndaBotones } from './componentes/base/ondaBotones';
 import { useEstadoJuego } from './juego/estado';
 import Album from './pantallas/album/Album';
+import { useAlbumAbierto } from './juego/album';
 import Ajustes from './pantallas/ajustes/Ajustes';
 
 const PAGINAS: Record<string, ComponentType> = {
   dev: MenuDesarrollo,
   'prueba-arduino': PruebaArduino,
   'prueba-mediapipe': PruebaMediapipe,
-  album: Album,
   ajustes: Ajustes,
 };
 
@@ -40,6 +39,7 @@ function leerRuta() {
 export default function App() {
   const [ruta, setRuta] = useState(leerRuta);
   const { ajustes } = useEstadoJuego();
+  const albumAbierto = useAlbumAbierto();
 
   // Ajustes de accesibilidad: se aplican en <html> y los usa global.css
   useEffect(() => {
@@ -71,6 +71,8 @@ export default function App() {
     <Lienzo>
       {/* key: al cambiar de página se monta de cero (y se apaga la cámara anterior) */}
       {Pagina ? <Pagina key={ruta} /> : <MotorJuego key="juego" pasoInicial={paso ? Number(paso[1]) : undefined} />}
+      {/* El álbum se abre encima de cualquier pantalla (juego/album.ts) */}
+      {albumAbierto && <Album />}
       <IndicadorArduino />
     </Lienzo>
   );

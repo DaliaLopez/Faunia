@@ -23,7 +23,7 @@ let ultimoTurno: Turno | null = null;
 /** Etiqueta centrada en `centro` (x) */
 function Etiqueta({ nombre, activo, centro }: { nombre: string; activo: boolean; centro: number }) {
   return (
-    <div style={{ position: 'absolute', left: centro, top: 746, transform: 'translateX(-50%)', zIndex: 3 }}>
+    <div style={{ position: 'absolute', left: centro, top: 800, transform: 'translateX(-50%)', zIndex: 3 }}>
       <EtiquetaTurno nombre={nombre} activo={activo} />
     </div>
   );

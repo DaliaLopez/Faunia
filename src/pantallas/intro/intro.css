@@ -63,10 +63,41 @@
   color: #646464;
 }
 
-/* G-004 Elegir mundo */
+/* G-004 Elegir mundo: carrusel horizontal (rueda, dedo o arrastrar con el mouse) */
+.carrusel-mundos {
+  position: absolute;
+  left: 0;
+  top: 270px;
+  width: 1920px;
+  height: 580px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* sin barra visible (se desliza igual) */
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  cursor: grab;
+}
+
+.carrusel-mundos::-webkit-scrollbar {
+  display: none;
+}
+
+.carrusel-mundos:active {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+/* Ancho de todas las tarjetas + margen al final para que la última se vea completa */
+.carrusel-mundos__pista {
+  position: relative;
+  width: calc(1569px + 410px + 99px);
+  height: 100%;
+}
+
 .mundo {
   position: absolute;
-  top: 320px;
+  top: 50px;
   width: 410px;
   height: 476px;
   padding: 0;
@@ -226,6 +257,10 @@
 }
 
 .navbar-mundos__item--enlace {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.18s ease;

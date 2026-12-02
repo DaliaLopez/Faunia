@@ -149,28 +149,6 @@
   box-shadow: 0 0 20px 10px rgba(115, 237, 0, 0.6);
 }
 
-/* ── Aviso sobre la cámara (solo en el deletreo): usar una sola mano ── */
-.aviso-una-mano {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 10px 16px;
-  background: rgba(54, 27, 6, 0.78);
-  color: #fff;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.2;
-  pointer-events: none;
-}
-
-.aviso-una-mano svg {
-  flex: none;
-  color: var(--amarillo);
-}
-
 /* ── «Analizando…»: círculo que se llena antes de registrar la seña ── */
 .analizando {
   position: absolute;
