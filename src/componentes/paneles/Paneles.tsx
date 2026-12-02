@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { BotonAccion, BotonValidacion } from '../botones/Botones';
 import Escalar from '../base/Escalar';
 import Icono, { type NombreIcono } from '../base/Icono';
-import VideoLSC from '../base/VideoLSC';
+import VideoLSC, { type FuenteVideo } from '../base/VideoLSC';
 import './paneles.css';
 
 const UI = '/assets/ui';
@@ -135,7 +135,7 @@ export function ModalBilingue({
   titulo: string;
   subtitulo?: string;
   textoBoton?: string;
-  video?: string;
+  video?: FuenteVideo;
   imagen?: string;
   alContinuar?: () => void;
 }) {
@@ -175,7 +175,7 @@ export function EtiquetaGif({ className = '', style }: Base) {
 
 // ───────────── Video intérprete grande ─────────────
 
-export function VideoInterpreteGrande({ video, imagen, className = '', style }: Base & { video?: string; imagen?: string }) {
+export function VideoInterpreteGrande({ video, imagen, className = '', style }: Base & { video?: FuenteVideo; imagen?: string }) {
   return (
     <div className={`video-grande borde-fuera ${className}`} style={style}>
       <VideoLSC src={video} imagen={imagen} className="video-grande__medio" />

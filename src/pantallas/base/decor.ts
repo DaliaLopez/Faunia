@@ -8,7 +8,7 @@ const D = '/assets/decor';
 export const DECOR = {
   // Zorro adulto
   adultoA: `${D}/adulto-a.png`, // 447×650 (modales, turno del niño)
-  adultoB: `${D}/adulto-b.png`, // 385×588 (logros con monedas, mapa)
+  adultoB: `${D}/adulto-b.png`, // 385×588 (logros de los minirretos, mapa)
   adultoC: `${D}/adulto-c.png`, // 631×813 (instrucciones de historia)
   adultoD: `${D}/adulto-d.png`, // 477×535 (minirretos)
   adultoE: `${D}/adulto-e.png`, // 557×810 (instrucciones: calificar, pista)
@@ -34,5 +34,4 @@ export const DECOR = {
   zorrosChocaCinco: '/assets/escenas/zorros-choca-cinco.png',
   zorrosColasUnidas: '/assets/escenas/zorros-colas-unidas.png',
   manoGuia: '/assets/ui/mano-guia.png',
-  moneda: '/assets/recompensas/moneda.png',
 } as const;

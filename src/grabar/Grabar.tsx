@@ -23,15 +23,17 @@ import {
 } from '../config';
 import { rutaVideoSena } from '../data/letras';
 import { clasificar, evaluarSena, prepararPlantillas, type Evaluacion } from '../ia/comparar';
-import { plantillaDesdeVideo, plantillasDesdeFotos } from '../ia/importar';
+import { plantillaDesdeVideo, plantillasDesdeDataset, plantillasDesdeFotos } from '../ia/importar';
 import { normalizarCuadro, tieneManos } from '../ia/normalizar';
 import { esArchivoSenas } from '../ia/plantillas';
 import type { ArchivoSenas, Coincidencia, CuadroNormal, Ejemplo, OrigenEjemplo, TipoSena } from '../ia/tipos';
 import { useCamaraManos } from '../ia/useCamaraManos';
 import { useGrabacion } from '../ia/useGrabacion';
 import {
+  guardarBase,
   guardarEjemplos,
   guardarEtiquetasExtra,
+  leerBase,
   leerEjemplos,
   leerEtiquetasExtra,
   type EtiquetaExtra,
@@ -68,7 +70,12 @@ const NOMBRE_ORIGEN: Record<OrigenEjemplo, string> = {
 };
 
 export default function Grabar() {
-  const [ejemplos, setEjemplos] = useState<Ejemplo[]>(() => leerEjemplos() ?? []);
+  const [ejemplos, setEjemplos] = useState<Ejemplo[]>([]);
+  const [listo, setListo] = useState(false); // ya se decidió de dónde salen los ejemplos
+  const [recuperables, setRecuperables] = useState<Ejemplo[]>([]); // grabaciones viejas del navegador
+  // El respaldo del navegador se lee UNA vez, antes de que se escriba nada (en desarrollo
+  // React ejecuta dos veces el efecto de abajo y la segunda vez ya vería la base nueva).
+  const [respaldo] = useState(() => ({ ejemplos: leerEjemplos() ?? [], base: leerBase() }));
   const [extras, setExtras] = useState<EtiquetaExtra[]>(leerEtiquetasExtra);
   const [seleccion, setSeleccion] = useState<Seleccion>({ tipo: 'letra', etiqueta: ETIQUETAS_LETRAS[0] });
   const [aviso, setAviso] = useState<{ texto: string; tipo: 'ok' | 'error' } | null>(null);
@@ -91,30 +98,44 @@ export default function Grabar() {
 
   const plantillas = useMemo(() => prepararPlantillas(ejemplos), [ejemplos]);
 
-  // Al abrir: leemos public/senas.json para saber qué hay guardado en el proyecto.
-  // Si el navegador no tenía nada, partimos de ese archivo.
+  // Al abrir: ¿se sigue con lo del navegador o con public/senas.json?
+  //  · Lo del navegador, solo si parte de ESTE mismo senas.json (trabajo sin guardar).
+  //  · Si senas.json cambió después (otro computador, otra persona, un arreglo…),
+  //    se usa senas.json. Las grabaciones de cámara del navegador que no estén
+  //    ahí se ofrecen para recuperarlas (no se pierden ni se mezclan solas).
   useEffect(() => {
+    const local = respaldo.ejemplos;
     fetch('/senas.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
       .then((datos) => {
-        if (!esArchivoSenas(datos)) return setEnProyecto(firmaDe([]));
-        setEnProyecto(firmaDe(datos.ejemplos));
-        if (ejemplos.length === 0 && datos.ejemplos.length > 0) {
-          setEjemplos(datos.ejemplos);
-          setAviso({ texto: `Se cargaron ${datos.ejemplos.length} ejemplos de public/senas.json`, tipo: 'ok' });
+        if (!esArchivoSenas(datos)) {
+          setEnProyecto(firmaDe([]));
+          setEjemplos(local);
+          return;
         }
+        setEnProyecto(firmaDe(datos.ejemplos));
+        if (local.length > 0 && respaldo.base === datos.creado) {
+          setEjemplos(local);
+          return;
+        }
+        guardarBase(datos.creado);
+        setEjemplos(datos.ejemplos);
+        const enArchivo = new Set(datos.ejemplos.map((e) => e.id));
+        setRecuperables(local.filter((e) => (e.origen ?? 'camara') === 'camara' && !enArchivo.has(e.id)));
+        setAviso({ texto: `Se cargaron ${datos.ejemplos.length} ejemplos de public/senas.json`, tipo: 'ok' });
       })
-      .catch(() => {});
+      .finally(() => setListo(true));
   }, []); // solo al abrir la página
 
   const hayCambiosSinGuardar = enProyecto !== null && enProyecto !== firmaDe(ejemplos);
 
-  // Respaldo automático en el navegador
+  // Respaldo automático en el navegador (no antes de cargar: se borraría el respaldo)
   useEffect(() => {
-    if (!guardarEjemplos(ejemplos)) {
+    if (listo && !guardarEjemplos(ejemplos)) {
       setAviso({ texto: 'No se pudo guardar el respaldo en el navegador. ¡Descarga senas.json para no perder nada!', tipo: 'error' });
     }
-  }, [ejemplos]);
+  }, [ejemplos, listo]);
   useEffect(() => {
     guardarEtiquetasExtra(extras);
   }, [extras]);
@@ -229,6 +250,33 @@ export default function Grabar() {
     setImportando(null);
   };
 
+  /**
+   * Procesa la carpeta «Abecedario Faunia» (preparada con `npm run dataset`).
+   *  · Reemplaza lo que se haya procesado antes de esa carpeta (no duplica).
+   *  · Todo lo demás se conserva, también las grabaciones de cámara de G, J, Ñ,
+   *    S, X y Z: medido el 2026-12-01, con solo los videos del iPhone esas letras
+   *    hechas frente a la cámara no se reconocían (0 de 16; con ambos, 11 de 16).
+   */
+  const importarDataset = async () => {
+    setResultadoImportar([]);
+    setImportando('Cargando MediaPipe…');
+    try {
+      const r = await plantillasDesdeDataset(setImportando);
+      setEjemplos((anteriores) => [...anteriores.filter((e) => !e.archivo?.startsWith('dataset/')), ...r.ejemplos]);
+      const porTipo = (t: string) => r.ejemplos.filter((e) => e.tipo === t).length;
+      setResultadoImportar([
+        { texto: `✓ ${r.ejemplos.length} plantillas nuevas: ${porTipo('letra')} de letras y ${porTipo('palabra')} de animales`, tipo: 'ok' },
+        ...(r.sinMano.length ? [{ texto: `Sin mano visible (${r.sinMano.length}): ${r.sinMano.join(', ')}`, tipo: 'error' as const }] : []),
+        ...r.errores.map((texto) => ({ texto, tipo: 'error' as const })),
+        ...(r.pendientes ? [{ texto: `${r.pendientes} archivos sin procesar (fotos HEIC / videos HEVC del iPhone): ver la consola de npm run dataset`, tipo: 'error' as const }] : []),
+        { texto: 'Pulsa «Guardar en el proyecto» para que el juego los use.', tipo: 'ok' },
+      ]);
+    } catch (e) {
+      setResultadoImportar([{ texto: `Error: ${(e as Error).message}`, tipo: 'error' }]);
+    }
+    setImportando(null);
+  };
+
   /** Busca en public/videos/senas/ un video por cada palabra (vaca.mp4, pato.mp4…). */
   const importarVideos = async () => {
     setResultadoImportar([]);
@@ -299,6 +347,8 @@ export default function Grabar() {
       const datos = await respuesta.json();
       if (!respuesta.ok) throw new Error(datos.error ?? `error ${respuesta.status}`);
       setEnProyecto(firmaDe(ejemplos));
+      guardarBase(archivo.creado);
+      setRecuperables([]);
       setAviso({ texto: `✓ Guardado en public/senas.json (${datos.ejemplos} ejemplos). Recarga el juego para usarlo.`, tipo: 'ok' });
     } catch (e) {
       setAviso({ texto: `No se pudo guardar en el proyecto: ${(e as Error).message}`, tipo: 'error' });
@@ -324,8 +374,16 @@ export default function Grabar() {
       const reemplazar =
         ejemplos.length === 0 ||
         confirm(`El archivo tiene ${datos.ejemplos.length} ejemplos.\nAceptar = REEMPLAZAR los actuales · Cancelar = AGREGARLOS`);
-      setEjemplos(reemplazar ? datos.ejemplos : [...ejemplos, ...datos.ejemplos]);
-      setAviso({ texto: `✓ Se cargaron ${datos.ejemplos.length} ejemplos`, tipo: 'ok' });
+      if (reemplazar) {
+        setEjemplos(datos.ejemplos);
+        setAviso({ texto: `✓ Se cargaron ${datos.ejemplos.length} ejemplos`, tipo: 'ok' });
+      } else {
+        // Agregar sin duplicar: el archivo de otro computador trae también los que ya teníamos
+        const ya = new Set(ejemplos.map((e) => e.id));
+        const nuevos = datos.ejemplos.filter((e) => !ya.has(e.id));
+        setEjemplos([...ejemplos, ...nuevos]);
+        setAviso({ texto: `✓ Se agregaron ${nuevos.length} ejemplos nuevos (${datos.ejemplos.length - nuevos.length} ya estaban)`, tipo: 'ok' });
+      }
     } catch (e) {
       setAviso({ texto: `No se pudo leer el archivo: ${(e as Error).message}`, tipo: 'error' });
     }
@@ -518,6 +576,9 @@ export default function Grabar() {
               <button className="grabar__boton grabar__boton--azul" disabled={importando !== null} onClick={importarVideos}>
                 🎬 Desde los videos de las señas
               </button>
+              <button className="grabar__boton grabar__boton--verde" disabled={importando !== null} onClick={importarDataset}>
+                📦 Procesar Abecedario Faunia
+              </button>
             </div>
             {importando && <p className="grabar__nota">{importando}</p>}
             {resultadoImportar.map((mensaje) => (
@@ -543,6 +604,28 @@ export default function Grabar() {
                 <p className="grabar__aviso grabar__aviso--ok grabar__aviso--lista">✓ El juego está usando estas señas.</p>
               )
             )}
+            {recuperables.length > 0 && (
+              <div className="grabar__aviso grabar__aviso--error grabar__aviso--lista">
+                <p>
+                  Este navegador tenía {recuperables.length} grabaciones de cámara de una versión anterior que no están en
+                  public/senas.json ({[...new Set(recuperables.map((e) => e.etiqueta))].join(', ')}).
+                </p>
+                <div className="grabar__fila">
+                  <button
+                    className="grabar__boton grabar__boton--crema grabar__boton--pequeno"
+                    onClick={() => {
+                      setEjemplos((anteriores) => [...anteriores, ...recuperables]);
+                      setRecuperables([]);
+                    }}
+                  >
+                    Recuperarlas
+                  </button>
+                  <button className="grabar__boton grabar__boton--gris grabar__boton--pequeno" onClick={() => setRecuperables([])}>
+                    Descartarlas
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="grabar__fila">
               <button className="grabar__boton grabar__boton--verde" disabled={guardando} onClick={guardarEnProyecto}>
                 💾 Guardar en el proyecto
@@ -557,7 +640,8 @@ export default function Grabar() {
             <p className="grabar__nota">
               «Guardar en el proyecto» escribe <code>public/senas.json</code>, que es lo que usa el juego (guarda una copia
               del anterior en <code>respaldos/</code>). «Descargar» sirve para pasarle el archivo a otra persona. Si el % sale
-              muy bajo con señas bien hechas, sube <code>DISTANCIA_CERO_LETRA</code> / <code>DISTANCIA_CERO_PALABRA</code> en{' '}
+              muy bajo con señas bien hechas, sube <code>DISTANCIA_CERO_LETRA</code> / <code>DISTANCIA_CERO_LETRA_MOVIMIENTO</code> /{' '}
+              <code>DISTANCIA_CERO_PALABRA</code> en{' '}
               <code>src/config.ts</code>.
             </p>
           </div>

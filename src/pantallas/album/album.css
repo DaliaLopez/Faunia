@@ -1,0 +1,19 @@
+/* Álbum de sellos (G-004 · Intro · Álbum) */
+
+/* Sello ganado: un poco más grande que la silueta para tapar su borde punteado */
+.album__sello {
+  object-fit: contain;
+  transform: scale(1.12);
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.2));
+}
+
+/* Silueta vacía: el «?» en la mitad */
+.album__vacio {
+  display: grid;
+  place-items: center;
+  color: #cba493; /* el mismo café claro del contorno de las siluetas */
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}

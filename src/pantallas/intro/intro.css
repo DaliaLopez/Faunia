@@ -151,9 +151,11 @@
 }
 
 .mundo--pronto {
-  background: linear-gradient(to bottom, #b4b4b4, #4e4e4e 88.462%);
   box-shadow: 0 0 0 10px var(--arena-claro), 0 12px 15px 5px rgba(0, 0, 0, 0.3);
-  overflow: visible;
+}
+
+.mundo--pronto .mundo__imagen {
+  object-fit: cover;
 }
 
 .mundo--pronto::after {
@@ -165,32 +167,13 @@
   left: 50%;
   top: 310px;
   transform: translateX(-50%);
-  color: #cfcfcf;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
   font-size: 32px;
   font-weight: 600;
   line-height: 1.2;
 }
 
-.contador-intro {
-  position: absolute;
-  top: 94px;
-  display: flex;
-  align-items: center;
-  gap: 15.5px;
-  padding: 8.6px 12px 8.6px 8.6px;
-  border: 10.35px solid #ff6200;
-  border-radius: 38px;
-  background: var(--crema);
-  filter: drop-shadow(0 5.2px 1.7px rgba(0, 0, 0, 0.25));
-  color: var(--cafe-texto);
-  font-size: 43.14px;
-  font-weight: 800;
-}
-
-.contador-intro img {
-  width: 59.5px;
-  height: 59.5px;
-}
 
 .avatar-intro {
   position: absolute;
@@ -240,6 +223,20 @@
   font-size: 32px;
   font-weight: 600;
   line-height: 1;
+}
+
+.navbar-mundos__item--enlace {
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.navbar-mundos__item--enlace:hover {
+  transform: scale(1.06);
+}
+
+.navbar-mundos__item--enlace:active {
+  transform: scale(0.95);
 }
 
 .navbar-mundos__linea {

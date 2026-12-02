@@ -45,7 +45,7 @@ export default function MenuDesarrollo() {
         >
           <strong>Empezar de cero</strong>
           <span>
-            Borra el progreso guardado (puntos: {estado.puntos}, rescatados: {estado.rescatados.join(', ') || 'ninguno'})
+            Borra el progreso guardado (sellos: {estado.sellosGanados.length}, rescatados: {estado.rescatados.join(', ') || 'ninguno'})
           </span>
         </button>
       </div>

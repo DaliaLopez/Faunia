@@ -42,9 +42,9 @@ function pasoHomeGranja() {
   return PASO_INICIO_GRANJA;
 }
 
-/** Volver a jugar un animal ya rescatado: empieza en "conocer el animal" */
+/** Volver a jugar un animal ya rescatado: empieza en su primera pantalla («Empecemos a deletrear») */
 function repetirAnimal(animal: string) {
-  const i = FLUJO.findIndex((p) => p.tipo === 'conocer' && p.animal === animal);
+  const i = FLUJO.findIndex((p) => p.tipo !== 'mapa' && 'animal' in p && p.animal === animal);
   if (i >= 0) irA(i);
 }
 
@@ -83,9 +83,9 @@ function PantallaDe({ paso, indice, props }: { paso: Paso; indice: number; props
       // Atrás desde el mapa → los mundos (la Selva sigue bloqueada hasta terminar)
       return <Mapa {...props} retroceder={() => irA(PASO_MUNDOS)} alRepetir={repetirAnimal} variante={paso.variante} mundo={paso.mundo} animal={paso.animal} ronda={paso.ronda} />;
     case 'historia':
-      return <Historia {...props} id={paso.id} animal={paso.animal} ronda={paso.ronda} />;
+      return <Historia {...props} id={paso.id} animal={paso.animal} ronda={paso.ronda} turno={paso.turno} />;
     case 'conocer':
-      return <Conocer {...props} animal={paso.animal} />;
+      return <Conocer {...props} animal={paso.animal} modo={paso.modo} />;
     case 'equipo':
       return <Equipo {...props} turno={paso.turno} />;
     case 'deletreo':
@@ -140,6 +140,8 @@ export function describirPaso(p: Paso) {
       return `equipo · ${p.turno}`;
     case 'tutorial':
       return `tutorial ${p.parte}${extra}`;
+    case 'conocer':
+      return `conocer · ${p.modo}${extra}`;
     case 'minirretoUnir':
     case 'minirretoCompletar':
       return `${p.tipo} · ${p.animales.join(', ')}`;

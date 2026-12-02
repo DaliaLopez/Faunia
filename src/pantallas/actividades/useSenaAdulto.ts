@@ -9,8 +9,11 @@
 //                  cuadros seguidos) se registra como reconocida. Si pasan
 //                  TIEMPO_MAXIMO_LETRA ms con las manos a la vista y no la
 //                  reconoce, se registra como NO reconocida.
-//                · PALABRA: cuando aparecen las manos graba la seña completa
-//                  (DTW necesita el movimiento) y la compara al terminar.
+//                · PALABRA y LETRA CON MOVIMIENTO (G, J, Ñ, S, X, Z): cuando
+//                  aparecen las manos graba la secuencia (DTW necesita el
+//                  movimiento) y la compara al terminar.
+//   (analizando) cuando el modelo ya decidió, se espera PAUSA_RECONOCIMIENTO
+//                (~1,5 s) con un círculo que se llena, para que no sea brusco
 //   registrada → «¡Seña registrada!» (la imagen de la cámara queda quieta)
 //   revisa     → ~2 s después, lo que dijo el modelo: «¡Muy bien! El niño
 //                revisará tu seña» o «No reconocimos la seña ¡El niño la revisará!»
@@ -26,10 +29,10 @@
 // Shift+Enter = no reconocida.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CUADROS_SEGUIDOS_LETRA, DURACION_GRABACION_PALABRA, TIEMPO_MAXIMO_LETRA } from '../../config';
+import { CUADROS_SEGUIDOS_LETRA, DURACION_GRABACION_LETRA_MOVIMIENTO, DURACION_GRABACION_PALABRA, PAUSA_RECONOCIMIENTO, TIEMPO_MAXIMO_LETRA } from '../../config';
 import { arduino } from '../../hardware/arduino';
 import { useBotonesFisicos } from '../../hardware/useArduino';
-import { evaluarSena, type Plantillas } from '../../ia/comparar';
+import { esLetraConMovimiento, evaluarSena, type Plantillas } from '../../ia/comparar';
 import { normalizarCuadro, tieneManos } from '../../ia/normalizar';
 import { cargarDetectores } from '../../ia/detector';
 import { cargarPlantillas } from '../../ia/plantillas';
@@ -55,6 +58,9 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
   const [reconocida, setReconocida] = useState(false);
   const [fotos, setFotos] = useState<string[]>([]);
   const [plantillas, setPlantillas] = useState<Plantillas | null>(null);
+  const [analizando, setAnalizando] = useState(false);
+  const analizandoRef = useRef(false);
+  const temporizadorAnalisis = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const faseRef = useRef(fase);
   faseRef.current = fase;
@@ -70,9 +76,10 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
     grabacion.agregarCuadro(deteccion.cuadro);
     const hayManos = tieneManos(deteccion.cuadro);
     manosSeguidas.current = hayManos ? manosSeguidas.current + 1 : 0;
-    if (faseRef.current !== 'haz') return;
+    if (faseRef.current !== 'haz' || analizandoRef.current) return;
 
-    if (tipo === 'palabra') {
+    // Seña del animal o letra con movimiento (G, J, Ñ, S, X, Z): se graba la secuencia
+    if (tipo === 'palabra' || esLetraConMovimiento(etiqueta)) {
       if (!grabando.current && manosSeguidas.current >= CUADROS_PARA_EMPEZAR) void grabar();
       return;
     }
@@ -86,8 +93,8 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
     ventana.current = [...ventana.current, normalizarCuadro(deteccion.cuadro, video.videoWidth, video.videoHeight)].slice(-VENTANA_LETRA);
     const evaluacion = plantillas ? evaluarSena(plantillas, 'letra', etiqueta, ventana.current) : null;
     aciertosSeguidos.current = evaluacion?.reconocida ? aciertosSeguidos.current + 1 : 0;
-    if (aciertosSeguidos.current >= CUADROS_SEGUIDOS_LETRA) registrar(true);
-    else if (performance.now() - inicioManos.current > TIEMPO_MAXIMO_LETRA) registrar(false);
+    if (aciertosSeguidos.current >= CUADROS_SEGUIDOS_LETRA) analizar(true);
+    else if (performance.now() - inicioManos.current > TIEMPO_MAXIMO_LETRA) analizar(false);
   });
 
   useEffect(() => {
@@ -101,10 +108,9 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
 
   /** Resultado de la IA (o del atajo de teclado): congela la cámara y guarda la foto */
   const registrar = useCallback(
-    (esReconocida: boolean) => {
+    (esReconocida: boolean, foto = fotoDelVideo(camara.videoRef.current)) => {
       if (faseRef.current !== 'haz') return;
       faseRef.current = 'registrada';
-      const foto = fotoDelVideo(camara.videoRef.current);
       if (foto) setFotos((anteriores) => Object.assign([...anteriores], { [indice]: foto }));
       setReconocida(esReconocida);
       camara.pausar();
@@ -113,15 +119,33 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
     [camara, indice],
   );
 
+  /**
+   * El modelo ya decidió: se muestra «Analizando…» (círculo que se llena)
+   * durante PAUSA_RECONOCIMIENTO y luego se registra. La foto se toma ya,
+   * con la mano todavía en su lugar.
+   */
+  const analizar = (esReconocida: boolean) => {
+    if (faseRef.current !== 'haz' || analizandoRef.current) return;
+    analizandoRef.current = true;
+    setAnalizando(true);
+    const foto = fotoDelVideo(camara.videoRef.current);
+    temporizadorAnalisis.current = setTimeout(() => {
+      analizandoRef.current = false;
+      setAnalizando(false);
+      registrar(esReconocida, foto);
+    }, PAUSA_RECONOCIMIENTO);
+  };
+  useEffect(() => () => clearTimeout(temporizadorAnalisis.current), []);
+
   const grabar = async () => {
     grabando.current = true;
-    const cuadros = await grabacion.grabar(DURACION_GRABACION_PALABRA, 0);
+    const cuadros = await grabacion.grabar(tipo === 'palabra' ? DURACION_GRABACION_PALABRA : DURACION_GRABACION_LETRA_MOVIMIENTO, 0);
     grabando.current = false;
     if (faseRef.current !== 'haz') return;
     const { ancho, alto } = camara.tamanoVideo();
     const normales = cuadros.map((c) => normalizarCuadro(c, ancho, alto));
-    const evaluacion = plantillas ? evaluarSena(plantillas, 'palabra', etiqueta, normales) : null;
-    registrar(evaluacion?.reconocida ?? false);
+    const evaluacion = plantillas ? evaluarSena(plantillas, tipo, etiqueta, normales) : null;
+    analizar(evaluacion?.reconocida ?? false);
   };
 
   // Avance automático entre mensajes
@@ -181,7 +205,7 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
     setFase('repetir');
   };
   const pedirPista = () => {
-    if (fase !== 'haz') return;
+    if (fase !== 'haz' || analizandoRef.current) return;
     arduino.enviar('PISTA');
     setFase('pista');
   };
@@ -199,7 +223,7 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || faseRef.current !== 'haz' || grabando.current) return;
       e.preventDefault();
-      registrar(!e.shiftKey);
+      analizar(!e.shiftKey);
     };
     window.addEventListener('keydown', alTeclear);
     return () => window.removeEventListener('keydown', alTeclear);
@@ -210,6 +234,8 @@ export function useSenaAdulto({ tipo, etiquetas, alTerminar }: { tipo: TipoSena;
     indice,
     etiqueta,
     reconocida,
+    /** El modelo ya decidió y se está haciendo la pausa (círculo «Analizando…») */
+    analizando,
     fotos,
     camara,
     grabacion,

@@ -2,6 +2,7 @@
 // useArduino.ts — Hooks de React para usar el Arduino en las pantallas.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { ondaEn } from '../componentes/base/ondaBotones';
 import { arduino, type MensajeArduino } from './arduino';
 
 /** Estado de la conexión: { estado, luz, vibrando, error, registro, soportado }. */
@@ -38,6 +39,9 @@ export function useBotonesFisicos(botones: { correcto?: ConfigBoton; repetir?: C
   useMensajesArduino((mensaje) => {
     if (mensaje.tipo !== 'BOTON') return;
     const boton = { CORRECTO: botones.correcto, REPETIR: botones.repetir, PISTA: botones.pista }[mensaje.boton];
-    if (boton?.habilitado) boton.alPulsar();
+    if (!boton?.habilitado) return;
+    // Se ve en pantalla: el botón equivalente hace la onda naranja, como si lo hubieran tocado
+    ondaEn(document.querySelector<HTMLElement>(`button[aria-label="${mensaje.boton.toLowerCase()}"]`));
+    boton.alPulsar();
   });
 }

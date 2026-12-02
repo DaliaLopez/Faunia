@@ -15,11 +15,11 @@
 import { BAUDIOS_ARDUINO, TECLAS_SIMULACION } from '../config';
 
 /** Comandos que la página puede enviarle al Arduino. */
-export const COMANDOS = ['BIEN', 'MAL', 'REPETIR', 'PISTA', 'APAGAR', 'PING'] as const;
+export const COMANDOS = ['BIEN', 'MAL', 'REPETIR', 'PISTA', 'ERROR', 'APAGAR', 'PING'] as const;
 export type Comando = (typeof COMANDOS)[number];
 
 export type Boton = 'CORRECTO' | 'REPETIR' | 'PISTA';
-export type ColorLuz = 'verde' | 'roja' | 'amarilla' | 'azul' | 'apagada';
+export type ColorLuz = 'verde' | 'naranja' | 'amarilla' | 'azul' | 'blanca' | 'apagada';
 export type EstadoConexion = 'simulado' | 'conectando' | 'conectado';
 /** Quién produjo un mensaje del registro. */
 export type Origen = 'arduino' | 'simulado' | 'pagina';
@@ -29,6 +29,7 @@ export type MensajeInterpretado =
   | { tipo: 'CARTA'; letra: string }
   | { tipo: 'DESCONOCIDA'; uid: string }
   | { tipo: 'BOTON'; boton: Boton }
+  | { tipo: 'ERROR'; detalle: string }
   | { tipo: 'LISTO' | 'PONG' | 'PALABRA_COMPLETA' | 'OTRO' };
 
 export type MensajeArduino = MensajeInterpretado & { texto: string; origen: Origen; hora: number };
@@ -52,12 +53,22 @@ export interface EstadoArduino {
 
 /** Color de la tira LED que deja cada comando (se usa para mostrarla en pantalla). */
 const LUZ_POR_COMANDO: Partial<Record<Comando, ColorLuz>> = {
-  BIEN: 'verde',
-  MAL: 'roja',
-  REPETIR: 'amarilla',
+  BIEN: 'verde', // carta correcta / seña aprobada
+  MAL: 'naranja', // carta incorrecta, seña mal hecha o no reconocida (+ vibración)
+  REPETIR: 'amarilla', // (+ vibración)
   PISTA: 'azul',
+  ERROR: 'blanca', // falla de lectura
   APAGAR: 'apagada',
 };
+
+/** Luz que enciende el propio Arduino al presionar cada botón físico. */
+const LUZ_POR_BOTON: Record<Boton, ColorLuz> = { CORRECTO: 'verde', REPETIR: 'amarilla', PISTA: 'azul' };
+
+/** Cada cuánto se le pregunta al Arduino si sigue ahí (PING → PONG). */
+const MS_LATIDO = 2000;
+/** Sin PONG durante este tiempo = el Arduino no responde. (El Arduino, a los 5 s sin PING, se pone blanco.) */
+const MS_SIN_RESPUESTA = 6500;
+const ERROR_SIN_RESPUESTA = 'El Arduino no responde: revisa el cable USB.';
 
 const MAX_REGISTRO = 60; // cuántos mensajes recordar en el registro
 
@@ -77,6 +88,8 @@ export function interpretarMensaje(linea: string): MensajeInterpretado {
       return { tipo, letra: valor.normalize('NFC').toUpperCase() };
     case 'DESCONOCIDA':
       return { tipo, uid: valor };
+    case 'ERROR':
+      return { tipo, detalle: valor };
     case 'BOTON': {
       const boton = valor.toUpperCase();
       if (boton === 'CORRECTO' || boton === 'REPETIR' || boton === 'PISTA') return { tipo, boton };
@@ -107,6 +120,8 @@ class ConexionArduino {
   private error: string | null = null;
   private registro: LineaRegistro[] = [];
   private temporizadorVibracion: ReturnType<typeof setTimeout> | undefined;
+  private latido: ReturnType<typeof setInterval> | undefined;
+  private ultimoPong = 0;
 
   private oyentesMensaje = new Set<(mensaje: MensajeArduino) => void>(); // cada mensaje del Arduino
   private oyentesCambio = new Set<() => void>(); // cambios de estado (para React)
@@ -164,12 +179,13 @@ class ConexionArduino {
 
   /** Envía un comando (BIEN, MAL, REPETIR, PISTA, APAGAR, PING). */
   async enviar(comando: Comando) {
-    this.anotar({ texto: comando, origen: 'pagina', hora: Date.now() });
+    // El PING del latido no se anota (llenaría el registro)
+    if (comando !== 'PING') this.anotar({ texto: comando, origen: 'pagina', hora: Date.now() });
 
     // Mostramos en pantalla lo que debería hacer la tira LED / el motor.
     const luz = LUZ_POR_COMANDO[comando];
     if (luz) this.luz = luz;
-    if (comando === 'MAL') this.vibrar();
+    if (comando === 'MAL' || comando === 'REPETIR') this.vibrar();
 
     if (this.estado === 'conectado' && this.escritor) {
       try {
@@ -290,7 +306,26 @@ class ConexionArduino {
 
   private recibir(linea: string, origen: Origen) {
     const mensaje: MensajeArduino = { ...interpretarMensaje(linea), texto: linea, origen, hora: Date.now() };
+
+    if (mensaje.tipo === 'PONG') {
+      this.ultimoPong = Date.now();
+      if (this.error === ERROR_SIN_RESPUESTA) {
+        this.error = null;
+        this.luz = 'apagada';
+      }
+      this.avisarCambio();
+      return; // el latido no se anota
+    }
     this.anotar(mensaje);
+
+    // Reflejar en pantalla lo que hace el Arduino por su cuenta
+    if (mensaje.tipo === 'BOTON') {
+      this.luz = LUZ_POR_BOTON[mensaje.boton];
+      if (mensaje.boton === 'REPETIR') this.vibrar();
+    }
+    if (mensaje.tipo === 'CARTA') this.vibrar();
+    if (mensaje.tipo === 'DESCONOCIDA' || mensaje.tipo === 'ERROR') this.luz = 'blanca';
+
     for (const oyente of this.oyentesMensaje) oyente(mensaje);
     this.avisarCambio();
   }
@@ -333,7 +368,31 @@ class ConexionArduino {
   private cambiarEstado(estado: EstadoConexion) {
     this.estado = estado;
     if (estado === 'simulado') this.luz = 'apagada';
+    if (estado === 'conectado') this.empezarLatido();
+    else this.pararLatido();
     this.avisarCambio();
+  }
+
+  /**
+   * Latido: cada 2 s se manda PING. El Arduino responde PONG; si no recibe
+   * PING en 5 s, pone la tira en BLANCO (sin comunicación). Si aquí no llega
+   * PONG, se avisa en pantalla.
+   */
+  private empezarLatido() {
+    this.pararLatido();
+    this.ultimoPong = Date.now();
+    this.latido = setInterval(() => {
+      void this.enviar('PING');
+      if (Date.now() - this.ultimoPong > MS_SIN_RESPUESTA && this.error !== ERROR_SIN_RESPUESTA) {
+        this.luz = 'blanca';
+        this.ponerError(ERROR_SIN_RESPUESTA);
+      }
+    }, MS_LATIDO);
+  }
+
+  private pararLatido() {
+    clearInterval(this.latido);
+    this.latido = undefined;
   }
 
   private actualizarInstantanea() {

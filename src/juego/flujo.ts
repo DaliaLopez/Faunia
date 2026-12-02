@@ -10,6 +10,8 @@ import { ANIMALES, MUNDOS, type IdMundo } from '../data/animales';
 
 export type IdHistoria =
   | 'ohNo' // G-006
+  | 'empecemosDeletrear' // G-009 · Empecemos a deletrear (antes de conocer el deletreo)
+  | 'ahoraSena' // G-009 · Ahora hagamos la seña (antes de conocer la seña)
   | 'rescatemos' // G-009 / G-093
   | 'botonAzul' // G-009-2 (antes de cada animal)
   | 'calificarPadre' // G-010 / G-094
@@ -30,8 +32,8 @@ export type Paso =
   | { tipo: 'elegirMundo'; final?: boolean }
   | { tipo: 'proximamente' }
   | { tipo: 'mapa'; variante: VarianteMapa; mundo: IdMundo; animal?: string; ronda?: number }
-  | { tipo: 'historia'; id: IdHistoria; animal?: string; ronda?: number }
-  | { tipo: 'conocer'; animal: string }
+  | { tipo: 'historia'; id: IdHistoria; animal?: string; ronda?: number; turno?: 'adulto' | 'nino' }
+  | { tipo: 'conocer'; animal: string; modo: 'deletreo' | 'sena' }
   | { tipo: 'equipo'; turno: 'adulto' | 'nino' | 'juntos'; ronda?: number }
   | { tipo: 'deletreo'; animal: string }
   | { tipo: 'sena'; animal: string }
@@ -43,32 +45,50 @@ export type Paso =
   | { tipo: 'minirretoUnir'; animales: string[]; ronda: number }
   | { tipo: 'minirretoCompletar'; animales: string[]; ronda: number };
 
-/** Pasos de un animal (vaca con tutorial; los demás siguen el flujo del pato). */
+/**
+ * Pasos de un animal (vaca con tutorial; los demás siguen el flujo del pato).
+ * El deletreo y la seña completa van en dos bloques separados, cada uno con
+ * su pantalla puente y su «conocer». Antes de cada actividad:
+ * «Somos un equipo» → explicación del botón azul (pista) → «califica».
+ */
 function pasosAnimal(id: string, esPrimero: boolean, mundo: IdMundo): Paso[] {
   const animal = ANIMALES[id];
   const pasos: Paso[] = [];
   if (!esPrimero) pasos.push({ tipo: 'mapa', variante: 'buscar', mundo, animal: id }); // G-091
+  // ── Bloque A: deletreo ──
   pasos.push(
-    { tipo: 'conocer', animal: id }, // G-008 / G-092
+    { tipo: 'historia', id: 'empecemosDeletrear', animal: id }, // G-009 · Empecemos a deletrear
+    { tipo: 'conocer', animal: id, modo: 'deletreo' }, // G-008 · Conocer · Deletreo
     { tipo: 'historia', id: 'rescatemos', animal: id }, // G-009 / G-093
+    { tipo: 'equipo', turno: 'adulto' }, // G-011 / G-095
     { tipo: 'historia', id: 'botonAzul', animal: id }, // G-009-2
     { tipo: 'historia', id: 'calificarPadre', animal: id }, // G-010 / G-094
-    { tipo: 'equipo', turno: 'adulto' }, // G-011 / G-095
     { tipo: 'deletreo', animal: id }, // G-012…G-036
     { tipo: 'logro', id: 'excelenteDeletreo', animal: id }, // G-037
     { tipo: 'celebracion', id: 'loHicimos', animal: id }, // G-038
   );
+  // ── Bloque B: seña completa (el sello se gana al terminarla) ──
   if (animal.tieneSena) {
     pasos.push(
-      { tipo: 'historia', id: 'sigueCalificando', animal: id }, // G-039
+      { tipo: 'historia', id: 'ahoraSena', animal: id }, // G-009 · Ahora hagamos la seña
+      { tipo: 'conocer', animal: id, modo: 'sena' }, // G-008 · Conocer · Seña
+      { tipo: 'historia', id: 'rescatemos', animal: id }, // G-009 (se repite en Figma)
+      { tipo: 'equipo', turno: 'adulto' }, // G-011
+      { tipo: 'historia', id: 'botonAzul', animal: id }, // G-009-2
+      { tipo: 'historia', id: 'sigueCalificando', animal: id }, // G-039 / G-123
       { tipo: 'sena', animal: id }, // G-040…G-054
       { tipo: 'logro', id: 'senaPerfecta', animal: id }, // G-055
-      { tipo: 'celebracion', id: 'selloCooperacion', animal: id }, // G-056
+      { tipo: 'celebracion', id: 'selloCooperacion', animal: id }, // G-056 · Recompensa · Sello
     );
   } else {
     pasos.push({ tipo: 'sinSena', animal: id }); // modal: la palabra no tiene seña propia
   }
-  pasos.push({ tipo: 'equipo', turno: 'nino' }, { tipo: 'historia', id: 'calificarNino', animal: id }); // G-057, G-058
+  // ── Turno del niño ──
+  pasos.push(
+    { tipo: 'equipo', turno: 'nino' }, // G-057
+    { tipo: 'historia', id: 'botonAzul', animal: id, turno: 'nino' }, // G-009-2 (pista del niño)
+    { tipo: 'historia', id: 'calificarNino', animal: id }, // G-058
+  );
   if (animal.tutorial) {
     pasos.push(
       { tipo: 'historia', id: 'verTutorial', animal: id }, // G-059

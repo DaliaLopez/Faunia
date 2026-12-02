@@ -21,17 +21,22 @@ interface BaseBoton {
 
 // ───────────── Botón acción ─────────────
 
+/**
+ * `guiado`: la mano indicadora lo señala → se ve como "hover" mientras la mano
+ * toca (3 veces) y luego queda con un resplandor suave hasta que lo presionen.
+ */
 export function BotonAccion({
   color = 'azul',
   texto,
   onClick,
   desactivado,
+  guiado = false,
   className = '',
   style,
-}: BaseBoton & { color?: 'azul' | 'verde'; texto: string }) {
+}: BaseBoton & { color?: 'azul' | 'verde'; texto: string; guiado?: boolean }) {
   return (
     <button
-      className={`boton-accion boton-accion--${color} ${className}`}
+      className={`boton-accion boton-accion--${color} ${guiado ? 'guiado' : ''} ${className}`}
       onClick={onClick}
       disabled={desactivado}
       style={style}
@@ -194,7 +199,8 @@ export function BotonCircular({
   const trazo = variante === 'volver' ? 10 : 8;
   return (
     <button className={`boton-circular boton-circular--${variante} borde-dentro ${className}`} onClick={onClick} style={style} aria-label={tipo}>
-      <svg className="boton-circular__icono" viewBox="0 0 133 133" aria-hidden>
+      {/* El estilo del trazo va en el propio SVG (antes era un <style> que afectaba a todos los íconos de la página) */}
+      <svg className="boton-circular__icono" viewBox="0 0 133 133" aria-hidden fill="none" stroke="var(--texto-tema)" strokeWidth={trazo} strokeLinecap="round" strokeLinejoin="round">
         {tipo === 'cerrar' ? (
           <path d="M46.5 46.5L86.5 86.5M86.5 46.5L46.5 86.5" />
         ) : (
@@ -203,7 +209,6 @@ export function BotonCircular({
             transform={tipo === 'adelante' ? 'rotate(180 66.5 66.5)' : undefined}
           />
         )}
-        <style>{`path{fill:none;stroke:var(--texto-tema);stroke-width:${trazo};stroke-linecap:round;stroke-linejoin:round}`}</style>
       </svg>
     </button>
   );

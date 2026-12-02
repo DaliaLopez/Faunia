@@ -27,6 +27,7 @@ const BOTONES_FISICOS: { id: Boton; simbolo: string; clase: string; tecla: strin
 const CLASE_COMANDO: Record<Comando, string> = {
   BIEN: 'verde',
   MAL: 'rojo',
+  ERROR: 'gris',
   REPETIR: 'amarillo',
   PISTA: 'azul',
   APAGAR: 'gris',

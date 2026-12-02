@@ -1,9 +1,18 @@
 // ─────────────────────────────────────────────────────────────
 // estado.ts — Progreso del juego, guardado en el navegador (localStorage):
 // nombres de los participantes, en qué pantalla van, animales rescatados,
-// puntos, sellos y si la Selva ya está desbloqueada.
+// sellos ganados, si la Selva ya está desbloqueada y los ajustes.
+// (Ya no hay monedas: el único premio son los sellos del álbum.)
 // ─────────────────────────────────────────────────────────────
 import { useSyncExternalStore } from 'react';
+
+/** Opciones de accesibilidad (pantalla de Ajustes) */
+export interface Ajustes {
+  /** Colores más fuertes y bordes más marcados */
+  altoContraste: boolean;
+  /** Quita las animaciones (saltos, mano, sello que vuela…) */
+  menosAnimaciones: boolean;
+}
 
 export interface EstadoJuego {
   nombres: { adulto: string; nino: string };
@@ -14,9 +23,10 @@ export interface EstadoJuego {
   rescatados: string[];
   /** Minirretos terminados (para la barra de progreso del mapa) */
   minirretos: number;
-  puntos: number;
-  sellos: number;
+  /** Sellos del álbum ya ganados (ids de data/sellos.ts) */
+  sellosGanados: string[];
   selvaDesbloqueada: boolean;
+  ajustes: Ajustes;
   /** Premios ya entregados (para no sumar dos veces si vuelven atrás) */
   premiados: string[];
 }
@@ -29,16 +39,19 @@ const INICIAL: EstadoJuego = {
   pasoMaximo: 0,
   rescatados: [],
   minirretos: 0,
-  puntos: 0,
-  sellos: 0,
+  sellosGanados: [],
   selvaDesbloqueada: false,
+  ajustes: { altoContraste: false, menosAnimaciones: false },
   premiados: [],
 };
 
 function leer(): EstadoJuego {
   try {
     const texto = localStorage.getItem(CLAVE);
-    return texto ? { ...INICIAL, ...JSON.parse(texto) } : INICIAL;
+    if (!texto) return INICIAL;
+    // Lo guardado por versiones anteriores (puntos, sellos…) se ignora
+    const { puntos: _p, sellos: _s, ...guardado } = JSON.parse(texto);
+    return { ...INICIAL, ...guardado, ajustes: { ...INICIAL.ajustes, ...guardado.ajustes } };
   } catch {
     return INICIAL;
   }
@@ -63,9 +76,9 @@ export const juego = {
     estado = { ...estado, ...parcial };
     guardar();
   },
-  /** Empezar de cero (conserva la Selva desbloqueada) */
+  /** Empezar de cero (conserva la Selva desbloqueada y los ajustes) */
   reiniciar() {
-    estado = { ...INICIAL, selvaDesbloqueada: estado.selvaDesbloqueada };
+    estado = { ...INICIAL, selvaDesbloqueada: estado.selvaDesbloqueada, ajustes: estado.ajustes };
     guardar();
   },
   suscribir(funcion: () => void) {

@@ -4,9 +4,9 @@
 //   Seña      G-040…G-054 (la seña completa, cámara horizontal)
 // El niño califica con ✓ / ↻ (en pantalla o con los botones físicos).
 // ─────────────────────────────────────────────────────────────
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Hand } from 'lucide-react';
 import {
-  BarraProgreso,
   BotonAccion,
   BotonValidacion,
   CamaraJugador,
@@ -17,6 +17,7 @@ import {
   EtiquetaInstruccion,
   FondoGranja,
   Icono,
+  InsigniaTocar,
   TarjetaAnimal,
   VideoInterpreteLSC,
   Zorro,
@@ -26,8 +27,9 @@ import {
   type PoseZorro,
 } from '../../componentes';
 import { ANIMALES, fotoLetra, videoLetra } from '../../data/animales';
+import { PAUSA_RECONOCIMIENTO } from '../../config';
 import { capturas } from '../../juego/capturas';
-import { BotonVolver, DialogoAbajo } from '../base/Comunes';
+import { BotonVolver, DialogoAbajo, ProgresoNivel, VIDEO_ESTA_BIEN, VisorAmpliado, type Ampliado } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { Imagen, PanelMadera, Pantalla, type Caja } from '../base/Escena';
 import { Vector } from '../base/Vectores';
@@ -68,7 +70,11 @@ export function BotonPista({ x, y, estado, onClick }: { x: number; y: number; es
   return <BotonValidacion tipo="pista" estado={estado} onClick={onClick} style={{ position: 'absolute', left: x, top: y, zIndex: 2 }} />;
 }
 
-/** Panel derecho "¿Está bien?": referencia (foto de la letra / video de la seña) y ✓ ↻ */
+/**
+ * Panel derecho "¿Está bien?": la intérprete preguntando «¿Está bien?»
+ * (videos/historia/esta-bien.mp4) y los botones ✓ ↻. Mientras ese video no
+ * exista se muestra la referencia (video o foto de la letra / seña).
+ */
 export function PanelEstaBien({
   x,
   y = 234,
@@ -93,13 +99,26 @@ export function PanelEstaBien({
   return (
     <>
       <PanelMadera caja={[x, y, 400, 561]} recortar={false}>
-        <VideoInterpreteLSC video={referencia.video} imagen={referencia.imagen} style={{ position: 'absolute', left: 39, top: 107 }} />
+        <VideoInterpreteLSC video={referencia.video ? [VIDEO_ESTA_BIEN, referencia.video] : VIDEO_ESTA_BIEN} imagen={referencia.imagen} style={{ position: 'absolute', left: 39, top: 107 }} />
         <BotonValidacion tipo="correcto" estado={correcto} onClick={alAprobar} style={{ position: 'absolute', left: 50, top: botonesY }} />
         <BotonValidacion tipo="repetir" estado={repetir} onClick={alRepetir} style={{ position: 'absolute', left: 219, top: botonesY }} />
         {children}
       </PanelMadera>
       <EncabezadoPanel icono="ojo" titulo="¿Está bien?" style={{ position: 'absolute', left: x + 17, top: y - 51, width: 365, height: 100 }} />
     </>
+  );
+}
+
+/** Círculo que se llena durante la pausa antes de registrar la seña (PAUSA_RECONOCIMIENTO) */
+export function Analizando({ caja }: { caja: Caja }) {
+  return (
+    <div className="analizando" style={{ left: caja[0], top: caja[1], width: caja[2], height: caja[3] }} role="status">
+      <svg viewBox="0 0 120 120" width={120} height={120} aria-hidden>
+        <circle cx="60" cy="60" r="50" className="analizando__fondo" />
+        <circle cx="60" cy="60" r="50" className="analizando__avance" style={{ animationDuration: `${PAUSA_RECONOCIMIENTO}ms` }} />
+      </svg>
+      <span>Analizando…</span>
+    </div>
   );
 }
 
@@ -196,7 +215,10 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
       if (!sena) fotos.forEach((f, i) => f && capturas.guardar(animal, i, f));
     },
   });
-  const { fase, indice, reconocida, fotos, camara, acciones } = s;
+  const { fase, indice, reconocida, fotos, camara, acciones, analizando } = s;
+  const [ampliado, setAmpliado] = useState<Ampliado>(null);
+  const letraActual = letras[Math.min(indice, letras.length - 1)];
+  const conPista = fase === 'pista' || fase === 'listo';
 
   // ── Estado de los botones ✓ ↻ ──
   // La vaca es el tutorial: ahí el ✓ se sugiere con el brillo naranja y la mano guía.
@@ -237,7 +259,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
     <Pantalla>
       <FondoGranja escena="campo" />
       <BotonVolver x={60} y={857} onClick={retroceder} />
-      <BarraProgreso progreso={sena ? 1 : 0} style={{ position: 'absolute', left: sena ? 656 : 669, top: sena ? 50 : 46 }} />
+      <ProgresoNivel x={sena ? 656 : 669} y={sena ? 50 : 46} mundo={a.mundo} />
 
       {/* ── Izquierda ── */}
       {sena ? (
@@ -250,6 +272,15 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
           <PanelMadera caja={[81, 234, 400, 561]} />
           <Imagen src={rutaAnimal(a.imagen)} caja={caja(137, 103, 311, 317)} />
           <CamaraJugador formato="vertical" estado={estadoCamara} videoRef={camara.videoRef} cargando={camara.estado === 'cargando'} canvasRef={camara.canvasRef} style={{ position: 'absolute', left: 103, top: 341 }} />
+          {/* Solo en el deletreo (en la seña algunos animales usan las dos manos) */}
+          {camara.estado === 'activa' && fase === 'haz' && !analizando && (
+            // Arriba de la cámara, bajo «Cámara activa» (abajo lo tapa el zorro)
+            <p className="aviso-una-mano" style={{ left: 103, top: 341 + 58, width: 355 }}>
+              <Hand size={30} strokeWidth={2.4} aria-hidden />
+              <span>Usa una sola mano y retira la otra de la cámara para una mejor detección</span>
+            </p>
+          )}
+          {analizando && <Analizando caja={[103, 341, 355, 408]} />}
         </>
       )}
 
@@ -262,7 +293,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
             videoRef={camara.videoRef} cargando={camara.estado === 'cargando'}
             canvasRef={camara.canvasRef}
             resultado={reconocida ? 'correcto' : 'error'}
-            pista={fase === 'pista' || fase === 'listo' ? a.videoSena : undefined}
+            pista={conPista ? a.videoSena : undefined}
             style={{ position: 'absolute', left: 49, top: 77 }}
           />
         ) : (
@@ -271,13 +302,27 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
             const actual = i === indice && (fase === 'haz' || fase === 'pista' || fase === 'listo' || fase === 'repetir');
             return (
               <Escalar key={i} className={actual ? 'casilla-actual' : undefined} ancho={130} alto={222} escala={164 / 130} style={{ position: 'absolute', left: 35 + i * 188, top: 107 }}>
-                <CasillaLetra estado={c.estado} letra={letra} foto={c.foto} />
+                {c.estado === 'pista' ? (
+                  // La pista (foto de la profesora) se toca para verla en grande
+                  <button className="boton-ampliar" onClick={() => setAmpliado({ letra })} aria-label={`Ver la letra ${letra} más grande`}>
+                    <CasillaLetra estado={c.estado} letra={letra} foto={c.foto} />
+                  </button>
+                ) : (
+                  <CasillaLetra estado={c.estado} letra={letra} foto={c.foto} />
+                )}
               </Escalar>
             );
           })
         )}
         {camara.error && <p className="aviso-camara">{camara.error}</p>}
       </PanelMadera>
+      {/* Seña: la pista en video también se puede ampliar (lupa arriba a la derecha) */}
+      {sena && conPista && (
+        <button className="boton-ampliar" onClick={() => setAmpliado({ video: a.videoSena })} aria-label="Ver la seña más grande" style={{ position: 'absolute', left: 561 + 49 + 700 - 70, top: 234 + 77 + 14, zIndex: 3 }}>
+          <InsigniaTocar />
+        </button>
+      )}
+      {sena && analizando && <Analizando caja={[561 + 49, 234 + 77, 700, 310]} />}
       <BotonPista x={900} y={639} estado={pista} onClick={acciones.pedirPista} />
       {sena ? (
         <EtiquetaInstruccion icono="sena" texto="Haz la seña en LSC" style={{ position: 'absolute', left: 703, top: 187, width: 514, height: 96 }} />
@@ -288,7 +333,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
       {/* ── Derecha: ¿Está bien? ── */}
       <PanelEstaBien
         x={1439}
-        referencia={{ video: sena ? a.videoSena : videoLetra(letras[Math.min(indice, letras.length - 1)]) }}
+        referencia={sena ? { video: a.videoSena } : { video: videoLetra(letraActual), imagen: fotoLetra(letraActual) }}
         correcto={correcto}
         repetir={repetir}
         alAprobar={acciones.aprobar}
@@ -301,19 +346,20 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
       {dialogo && <DialogoAbajo alto={112}>{dialogo}</DialogoAbajo>}
       {fase === 'inicio' && (
         <>
-          <BotonAccion color="verde" texto="Comenzar" onClick={acciones.comenzar} style={{ left: sena ? 769 : 748, top: sena ? 850 : 855, width: 424, zIndex: 5 }} />
+          <BotonAccion color="verde" texto="Comenzar" onClick={acciones.comenzar} guiado={guia} style={{ left: sena ? 769 : 748, top: sena ? 850 : 855, width: 424, zIndex: 5 }} />
           <ManoSiGuia x={1053} y={sena ? 941 : 944} />
         </>
       )}
       {fase === 'repetir' && <BotonAccion color="verde" texto="Repite la seña" onClick={acciones.otraVez} style={{ left: 702, top: sena ? 850 : 839, width: 516, zIndex: 5 }} />}
       {fase === 'listo' && (
         <>
-          <BotonAccion color="verde" texto="¡Estoy listo!" onClick={acciones.listo} style={{ left: 740, top: 852, width: 441, zIndex: 5 }} />
+          <BotonAccion color="verde" texto="¡Estoy listo!" onClick={acciones.listo} guiado={guia} style={{ left: 740, top: 852, width: 441, zIndex: 5 }} />
           <ManoSiGuia x={1104} y={894} />
         </>
       )}
       {((fase === 'revisa' && reconocida) || fase === 'decide') && <ManoSiGuia x={1535} y={669} />}
       {fase === 'completa' && <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 743, top: sena ? 859 : 848, width: 434, zIndex: 5 }} />}
+      <VisorAmpliado que={ampliado} alCerrar={() => setAmpliado(null)} />
     </Pantalla>
   );
 }

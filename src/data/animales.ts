@@ -52,6 +52,8 @@ export interface Animal {
   icono: string;
   /** Video de la seña completa de la palabra */
   videoSena: string;
+  /** Sello que ganan al terminar la seña del adulto (data/sellos.ts) */
+  sello: string;
   /** Imagen dentro de la tarjeta de "conocer el animal" (relativa a la tarjeta 400×561) */
   cajaTarjeta: Caja;
   /** Celebración "¡Lo lograron!" (G-089 / G-173): animal saltando y X de los zorros */
@@ -100,6 +102,7 @@ export const ANIMALES: Record<string, Animal> = {
     imagen: 'vaca-1',
     icono: '/assets/animales/vaca-icono.png',
     videoSena: '/videos/senas/vaca.mp4',
+    sello: 'cooperacion',
     cajaTarjeta: [49, 102, 311, 317],
     festejo: { imagen: '/assets/animales/vaca-celebrando.png', caja: [718, 213, 498, 575], adultoX: 278, ninoX: 1248 },
     mini: { imagen: 'vaca-1', caja: [87, 35, 207, 210] },
@@ -131,6 +134,7 @@ export const ANIMALES: Record<string, Animal> = {
     imagen: 'pato-2',
     icono: '/assets/animales/pato-icono.png',
     videoSena: '/videos/senas/pato.mp4',
+    sello: 'guardianes-granja',
     cajaTarjeta: [58, 102, 289, 318],
     festejo: { imagen: '/assets/animales/pato-celebrando.png', caja: [714, 219, 582, 582], adultoX: 278, ninoX: 1248 },
     mini: { imagen: 'pato-1', caja: [99, 40, 182, 200] },
@@ -162,6 +166,7 @@ export const ANIMALES: Record<string, Animal> = {
     imagen: 'pavo-1',
     icono: '/assets/animales/pavo-icono.png',
     videoSena: '/videos/senas/pavo.mp4',
+    sello: 'grandes-aventureros',
     cajaTarjeta: [35, 116, 329, 330],
     festejo: { imagen: '/assets/animales/pavo-celebrando.png', caja: [694, 201, 573, 598], adultoX: 246, ninoX: 1270 },
     mini: { imagen: 'pavo-1', caja: [85, 35, 210, 211] },
@@ -193,6 +198,7 @@ export const ANIMALES: Record<string, Animal> = {
     imagen: 'gato-1',
     icono: '/assets/animales/gato-icono.png',
     videoSena: '/videos/senas/gato.mp4',
+    sello: 'juntos-logramos',
     cajaTarjeta: [15, 169, 338, 210],
     festejo: { imagen: '/assets/animales/gato-celebrando.png', caja: [668, 205, 623, 614], adultoX: 246, ninoX: 1270 },
     mini: { imagen: 'gato-1', caja: [45, 50, 290, 181] },

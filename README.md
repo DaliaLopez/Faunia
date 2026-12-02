@@ -22,6 +22,173 @@ y solo en `localhost`).
 | `npm run build` | Revisa tipos y genera la versión final en `dist/` |
 | `npm run letras` | Regenera las fotos livianas del abecedario |
 | `npm run mediapipe` | Vuelve a copiar/descargar los archivos de MediaPipe |
+| `npm run dataset` | Prepara la carpeta `Abecedario Faunia` para entrenar las señas (ver más abajo) |
+
+## Estado del proyecto (diciembre de 2026)
+
+Resumen corto: **el nivel de la Granja se puede jugar completo** de principio a fin.
+Lo que falta es sobre todo **material** (videos y fotos que hay que convertir o
+elegir) y **probar con el Arduino real**.
+
+### ✅ Lo que ya está hecho
+
+**Pantallas (iguales al prototipo de Figma "Screens 2 GRANJA")**
+- Inicio: portada, bienvenida, participantes (nombres), elegir mundo (los mundos
+  «Pronto…» muestran su ilustración: polar y bosque). Navbar: Practicar · Álbum · Ajustes.
+- Mapa de la granja (es el "home"): animales perdidos (con botón «Continuar»), buscar
+  el siguiente animal, mapa actualizado (barra de progreso + ícono del álbum),
+  anuncios de los minirretos y final del nivel.
+  - El botón atrás del mapa lleva a los mundos (la Selva sigue bloqueada hasta terminar).
+  - Los animales ya rescatados se pueden tocar para volver a jugarlos.
+- Por cada animal (vaca, pato, pavo y gato), en dos bloques (ver «Flujo de cada animal»):
+  deletreo (pantalla puente, conocer el deletreo, cámara) y seña (pantalla puente,
+  conocer la seña, cámara, **sello**), y luego el turno del niño con las cartas.
+- **Sellos y álbum** (`#/album`): cada animal da un sello al terminar la seña del adulto
+  (vaca → Cooperación, pato → Guardianes de la granja, pavo → Grandes aventureros,
+  gato → Juntos lo logramos). Al reclamarlo, una copia vuela al ícono del álbum.
+  En el álbum los no ganados son siluetas con «?» (los 6 de la Selva ya tienen su lugar).
+- **Ya no hay monedas ni tienda.**
+- **Ajustes** (`#/ajustes`): nombres, alto contraste, menos animaciones, empezar de cero.
+- Tutorial del lector de cartas (solo con la vaca).
+- Minirretos: unir cada animal con su seña y completar la palabra.
+- Al terminar la Granja se desbloquea la Selva (queda guardado) y dice "Próximamente".
+- El progreso, los sellos, los nombres y los ajustes se guardan en el navegador.
+- Barra de progreso en % (25 % por animal en la Granja), solo en el mapa y en las
+  actividades (deletreo, seña, cartas y minirretos).
+- Videos: se reproducen una vez y queda el botón ▶ (madera y durazno) para repetirlos.
+  Las imágenes ampliables tienen una lupa (un solo clic), también las pistas.
+- Animaciones: la mano guía toca 3 veces y se desvanece (el botón queda iluminado),
+  los botones crecen al pasar el cursor y se achican al presionarlos, y el zorro al
+  que le toca da dos saltitos cuando cambia el turno.
+- IA: antes de «¡Seña registrada!» hay una pausa de 1,5 s con un círculo «Analizando…»
+  (`PAUSA_RECONOCIMIENTO`). En el deletreo se avisa «Usa una sola mano…».
+- Cursor con la mano del tutorial y onda naranja al presionar cualquier botón.
+- Las manos guía y el brillo naranja de sugerencia solo salen con la vaca (es el tutorial).
+- En el turno del niño **no se escribe el nombre del animal** ni las letras de las casillas
+  (sería darle la respuesta). Su pista es la foto de la seña de la letra, no la letra.
+- El video de la seña en el turno del niño se ve quieto y se reproduce una vez al tocarlo.
+
+**Reconocimiento de señas con la cámara (MediaPipe)**
+- Funciona sin internet, comparando contra señas grabadas (`public/senas.json`).
+- Letras quietas: se reconocen en vivo; apenas el modelo reconoce la letra dice
+  «¡Seña registrada!», la imagen se queda quieta y luego «¡Muy bien!» o
+  «No reconocimos la seña». Probado: con la foto de la V la reconoce.
+- Letras con movimiento (G, J, Ñ, S, X, Z) y señas de los animales: se graba un
+  pedacito de video y se compara por secuencia.
+- `senas.json` tiene **496 ejemplos** (1 de diciembre): fotos del abecedario de Mónica
+  Carmona, grabaciones de cámara, las **296 fotos** de "Abecedario Faunia" (incluidas
+  las HEIC del iPhone), **30 videos** de G, J, Ñ, S, X, Z y **45 videos** de los 9 animales
+  (4 por animal de dos personas + el de la profe).
+- **Cuánto reconoce** (medido con ejemplos que el modelo no había visto):
+  | | Antes | Ahora |
+  |---|---|---|
+  | Letras quietas, cámara | 78 de 84 | 78 de 84 |
+  | G, J, Ñ, S, X, Z, cámara | 5 de 16 | 11 de 16 |
+  | Señas de animales, persona nueva | 0 de 36 | 17 de 36 |
+  | Fotos HEIC (sin cara visible) | 19 de 95 | 44 de 95 |
+  Siguen fallando PAVO, MONO, SAPO, la Z y M con N (ver pendientes).
+- Las plantillas de los animales de antes **estaban dañadas** (eran el primer cuadro del
+  video repetido: el servidor no dejaba adelantar los videos). Ya está corregido.
+
+**Videos de la intérprete**
+- Señas de los 9 animales en `public/videos/senas/`.
+- 12 diálogos puestos en sus pantallas (ver la tabla de abajo).
+- Los videos cuadrados de fondo azul se ven completos, sin cortar las manos.
+- Donde todavía no hay video, el recuadro dice qué archivo falta.
+
+**Arduino (`faunia_lector_cartas.ino`)**
+- Lee la **letra escrita en la carta** (texto NDEF) y la envía a la página.
+  Antes solo leía el número de la carta y por eso ninguna funcionaba.
+- Botones: amarillo (pin 2) repetir, verde (pin 3) correcto, azul (pin 4) pista.
+  Cada uno enciende su color y la página lo recibe (el botón de la pantalla hace la onda).
+- Luces: verde = bien · naranja = mal o no reconocida · amarillo = repetir ·
+  azul = pista · **blanco = falla de lectura o sin comunicación con la página**.
+- Vibra más fuerte: al pasar una carta, cuando algo está mal y al repetir.
+- Ya no usa `delay()`, así que no se pierden botones ni mensajes.
+- El sketch anterior quedó guardado en `respaldos/faunia_lector_cartas.original.ino`.
+
+**Diálogos ya puestos**
+
+| Pantalla | Video |
+|---|---|
+| ¡Oh, no! (los animales desaparecieron) | "¡Oh, no! Los animales…" |
+| ¿Cómo encontramos al primer animal? | "¿Cómo encontramos al primer animal" |
+| Encontremos al siguiente animal (pato, pavo, gato) | "¡Encontremos al siguiente animal!" |
+| ¡Tienen una pista! (botón azul) | "Si no saben qué hacer…" |
+| ¡Ahora tú calificarás! (al adulto) | "¡Tú serás el juez!…" |
+| Calificar al niño | "¿La palabra que armó el niño…" |
+| ¡Es tu turno! (tutorial) | "¡Ahora es tu turno!…" |
+| Instrucción de unir | "Une cada animal con su seña…" |
+| Instrucción de completar | "¡Completa la palabra! Escribe…" |
+| Anuncio del reto | "Para encontrar a los demás animales…" |
+| ¡Excelente deletreo! | "¡Muy bien! Deletreaste…" |
+| ¡Seña perfecta! | "¡Muy bien! Hiciste correctamente…" |
+
+### ⏳ Lo que falta
+
+**1. Probar el Arduino de verdad** (no se ha probado con la placa)
+- Subir `faunia_lector_cartas.ino` desde el Arduino IDE (necesita las librerías
+  *MFRC522* y *Adafruit NeoPixel*).
+- Cerrar el Monitor Serie (si está abierto, Chrome no puede usar el puerto).
+- En el juego, tocar la pastilla de arriba a la izquierda y elegir el puerto: debe
+  decir **"Conectado"** (no "Simulado").
+- En `#/dev` → "Prueba del Arduino" se ve cada mensaje que llega. Al pasar la carta V
+  debe aparecer `CARTA:V`. Si aparece `DESCONOCIDA:…`, la carta no tiene la letra
+  guardada como texto: avisar con qué app se escribieron las cartas.
+- Recordar: en el turno del niño **solo cuentan las cartas que se pasan después de
+  presionar «Comenzar»**.
+
+**2. Grabar más ejemplos con la cámara, en distintos computadores** (lo que más ayuda)
+- Los archivos del iPhone ya están convertidos y en `senas.json` ✅.
+- Faltan sobre todo: **PAVO, PATO, VACA, MONO, SAPO, Z, M y N**. 5 o más de cada una.
+- Lo que importa no es el fondo (el modelo solo ve puntos de las manos, nariz y hombros)
+  sino variar **personas, computadores, luz, distancia y ángulo**, siempre con **la cara
+  y los hombros a la vista** (sin cara, el modelo no sabe dónde está la mano).
+- Cómo juntar lo de varios computadores: en cada uno, `/grabar.html` → grabar →
+  **⬇ Descargar**. En el computador del proyecto: **Cargar…** → *Cancelar* (= agregar).
+  Los ejemplos repetidos se saltan solos. Luego **💾 Guardar en el proyecto**.
+- Falta la carpeta de la **E** en "Abecedario Faunia" (la necesitará TIGRE).
+- El video de la G que sale en "Conocer el animal" (`public/videos/letras/g.mp4`) es
+  `G-10`, donde la mano se ve pequeña: se puede cambiar por G-7 o G-8.
+
+**3. Elegir los videos de estas pantallas** (todavía no tienen)
+- **¿Está bien?** (panel de calificar): `public/videos/historia/esta-bien.mp4`. No hay uno
+  en los diálogos de la profe; mientras tanto se ve la referencia de la letra o la seña.
+- **Empecemos a deletrear**: `G-009-deletrear.mp4` · **Ahora hagamos la seña**: `G-009-sena.mp4`
+  (cada animal puede tener el suyo: `G-009-sena-pato.mp4`…)
+- Bienvenida (G-002)
+- ¡Rescatemos nuestro primer / siguiente animal! (G-009 vaca / G-093 pato)
+- ¡Sigue calificando! (G-039)
+- ¡Excelente! del turno del niño (G-088)
+- ¡Unión perfecta! (G-190) y ¡Palabras perfectas! (G-203)
+- Anuncio del último reto (G-206)
+- ¡Consiguieron todos los animales! (G-238)
+
+Videos que todavía no se usan (para escoger): Turno del adulto / del niño,
+¡Es hora de recuperar nuestro primer animal!, Ya conocen cómo se escribe y se hace…,
+¡Ya conocen cómo se dice…!, ¡Vamos a empezar!, ¡Vamos a encontrarlos!, ¡Juguemos!,
+¡Somos un equipo! ¡Empecemos!, Ahora, haz la seña de la vaca…, El adulto ya terminó…,
+Te daremos la pista…, Vuelve a hacer la letra…, Uniremos el dibujo del animal…,
+Usa tus cartas físicas…, ¡Han recuperado a su primer animal!, ¡Intentémoslo de nuevo!…,
+¡Lo hicimos excelente!, ¡Lo lograron!, ¡Muy bien!, Avanzar al siguiente nivel,
+Selecciona la casilla…, ¿Qué letra quedó mal?…, y los de botones (Continuar,
+Comenzar, Volver, Volver a la granja, Enviar pista, Finalizar).
+Para poner uno: copiarlo a `public/videos/historia/` con el código de la pantalla
+(por ejemplo `G-002.mp4`).
+
+**4. Otras cosas por decidir o mejorar**
+- Videos de las letras para el panel "¿Está bien?" del deletreo
+  (`public/videos/letras/v.mp4`, `a.mp4`…): hoy dice "Falta el video".
+- Que el modelo ignore la posición de la mano cuando no se ve la cara: medido, las fotos
+  HEIC pasarían de 44 a 77 de 95, pero las letras con movimiento con cámara empeoran
+  (de 11 a 9 de 16). Decidirlo después de grabar más ejemplos.
+- Si al hacer una letra de una mano se ve la otra mano en la cámara, el modelo puede
+  no reconocerla. Se puede ajustar para que ignore la mano que sobra (falta decidirlo).
+- El mundo de la Selva (nivel 2) todavía no se construye; solo están sus datos y videos.
+- Pantallas inventadas porque no estaban en Figma (revisar si gustan): "Próximamente",
+  el aviso de la danta (no tiene seña propia) y "No pudimos leer la carta".
+- La tarjeta del participante 2 dice "Rol oyente" como en Figma (¿debería decir otra cosa?).
+- La pregunta de cuál foto de la P usar (P.jpg o P-2.jpg) sigue abierta.
 
 ## Páginas
 
@@ -33,6 +200,8 @@ y solo en `localhost`).
 | `#/prueba-arduino` | Conectar el Arduino, ver mensajes en vivo, enviar comandos |
 | `#/prueba-mediapipe` | Cámara con los puntos de las manos y reconocimiento en vivo |
 | `/grabar.html` | **Grabar las señas modelo** y descargar `senas.json` |
+| `#/album` | Álbum de sellos |
+| `#/ajustes` | Ajustes: nombres y accesibilidad |
 | `#/componentes` | **Catálogo**: todos los componentes de Figma con sus estados |
 
 ## El juego (Granja)
@@ -43,14 +212,26 @@ minirreto 2 → fin). Agregar un animal = agregar sus datos y sus archivos.
 
 | Archivo | Qué hace |
 |---|---|
-| `src/data/animales.ts` | Mundos y animales: palabra, imágenes, video de la seña, si tiene tutorial o seña propia, letra que falta en el minirreto y sus posiciones en el mapa |
+| `src/data/animales.ts` | Mundos y animales: palabra, imágenes, video de la seña, sello que entrega, si tiene tutorial o seña propia, letra que falta en el minirreto y sus posiciones en el mapa |
+| `src/data/sellos.ts` | Los 10 sellos del álbum y la silueta de cada uno |
 | `src/juego/flujo.ts` | Arma la lista de pasos (`G-001`…`G-238` de Figma) |
-| `src/juego/estado.ts` | Progreso guardado en `localStorage` (`faunia-estado`): nombres, paso, rescatados, puntos, sellos, Selva desbloqueada |
+| `src/juego/estado.ts` | Progreso guardado en `localStorage` (`faunia-estado`): nombres, paso, rescatados, sellos ganados, Selva desbloqueada, ajustes |
 | `src/juego/MotorJuego.tsx` | Muestra la pantalla de cada paso (avanzar / retroceder) |
-| `src/pantallas/…` | `intro/`, `mapa/`, `historia/`, `conocer/`, `equipo/`, `actividades/` (deletreo, seña, cartas, tutorial), `minirretos/`, `logros/` |
+| `src/pantallas/…` | `intro/`, `mapa/`, `historia/`, `conocer/`, `equipo/`, `actividades/` (deletreo, seña, cartas, tutorial), `minirretos/`, `logros/`, `album/`, `ajustes/` |
 
-Puntos: +100 por animal, +200 por cada parte del minirreto. Al terminar la Granja se
-desbloquea la Selva (queda guardado) y al tocarla dice "Próximamente".
+**Flujo de cada animal** (`flujo.ts`; los demás animales igual que la vaca, sin tutorial):
+
+1. Buscar el animal en el mapa (desde el segundo)
+2. **Deletreo:** *¡Empecemos por deletrear!* → Conocer · Deletreo → ¡Rescatemos…! →
+   Somos un equipo (adulto) → ¡Tienes una pista! → ¡Ahora tú calificarás! →
+   deletreo con cámara → ¡Excelente deletreo! → ¡Lo hicimos excelente!
+3. **Seña:** *¡Ahora, hagamos la seña!* → Conocer · Seña → ¡Rescatemos…! →
+   Somos un equipo (adulto) → ¡Tienes una pista! → ¡Sigue calificando! →
+   seña con cámara → ¡Seña perfecta! → **Recompensa · Sello** (Reclamar)
+4. **Niño:** Somos un equipo (niño) → ¡Tienes una pista! → Calificar al niño →
+   (tutorial, solo la vaca) → cartas → ¡Excelente! → ¡Lo lograron! → mapa actualizado
+
+Al terminar la Granja se desbloquea la Selva (queda guardado) y al tocarla dice "Próximamente".
 
 **Videos de la intérprete**: mientras no existan, cada recuadro dice qué archivo falta.
 - Señas: `public/videos/senas/<palabra>.mp4` (vaca, pato, pavo, gato).
@@ -69,9 +250,8 @@ jugarlos; al terminar se vuelve al último mapa al que habían llegado.
 letra pedida (`CUADROS_SEGUIDOS_LETRA` cuadros seguidos) dice «¡Seña registrada!», la
 imagen queda quieta y ~2 s después «¡Muy bien!». Si en `TIEMPO_MAXIMO_LETRA` (5 s) con las
 manos a la vista no la reconoce, registra y dice «No reconocimos la seña». La seña
-completa (VACA, PATO…) graba 3 s y compara con las plantillas de palabras: **hay que
-grabarlas en `/grabar.html`** (todavía no hay ninguna, así que por ahora siempre dirá
-«No reconocimos»).
+completa (VACA, PATO…) graba 3 s y compara con las plantillas de palabras (los 45
+videos de los animales; hay que grabar más en `/grabar.html`).
 
 Las manos guía y el brillo naranja de sugerencia solo salen con la vaca (tutorial).
 
@@ -99,7 +279,7 @@ import { BotonAccion, BarraProgreso, EtiquetaTurno, Zorro } from '../componentes
 | `paneles/` | `EtiquetaInstruccion`, `EncabezadoPanel`, `LetreroTitulo`, `Dialogo`, `BurbujaDialogo`, `PanelCompleto`, `ModalBilingue`, `PestanaPanel`, `EtiquetaGif`, `VideoInterpreteGrande`, `GifCalificar` |
 | `juego/` | `CasillaLetra`, `CasillaPalabra`, `InsigniaEstado`, `EtiquetaTurno`, `IndicadorJugador`, `BarraProgreso`, `InsigniaTocar`, `EtiquetaAnimal`, `TarjetaAnimal`, `TarjetaLetraSena`, `TarjetaSena`, `TarjetaVideoSena`, `IlustracionLector`, `ManoGuia`, `LineaUnion`, `ResaltadoTarjeta` |
 | `camara/` | `MarcoCaptura`, `EstadoGrabacion`, `CamaraJugador`, `VideoInterpreteLSC` |
-| `recompensas/` | `Sello`, `Monedas`, `Destellos`, `Confeti`, `RayosDeLuz`, `EtiquetaPuntos` |
+| `recompensas/` | `Sello`, `IconoAlbum`, `SelloVolador`, `Destellos`, `Confeti`, `RayosDeLuz` |
 | `personajes/` | `Zorro`, `IlustracionZorros`, `Animal`, `FondoGranja`, `Gallinero` |
 
 ### Bordes de madera / piedra
@@ -118,6 +298,40 @@ transparente desde la exportación SVG:
 node scripts/figma-a-png.ts <url-del-svg> "<inicio del nombre de la capa>" public/assets/…/archivo.png 2
 node scripts/limpiar-svg.ts archivo.svg "<inicio del nombre de la capa>"   # si se quiere dejar en SVG
 ```
+
+## Arduino (`faunia_lector_cartas.ino`)
+
+Arduino Uno + lector RC522 + 3 botones + motor de vibración + tira WS2812B.
+La **página decide** (si la letra está bien, si la seña se reconoció); el Arduino
+solo avisa y obedece. Nada usa `delay()`: no se pierden botones ni comandos.
+
+| Pin | Qué |
+|---|---|
+| 2 / 3 / 4 | botón amarillo (Repetir) / verde (Correcto) / azul (Pista) |
+| 6 | tira LED (Din) · 8 motor (IN) · 9–13 lector RC522 |
+
+| Arduino → página | Cuándo |
+|---|---|
+| `LISTO` | al encender |
+| `CARTA:A` | leyó el **texto NDEF** de la carta (NTAG21x o MIFARE Classic con NDEF) |
+| `DESCONOCIDA:<uid>` / `ERROR:LECTURA` | la carta no tiene texto / falló la lectura (luz blanca) |
+| `BOTON:REPETIR` · `BOTON:CORRECTO` · `BOTON:PISTA` | botón presionado (enciende su color; Repetir también vibra) |
+| `PONG` | respuesta al `PING` |
+
+| Página → Arduino | Efecto |
+|---|---|
+| `BIEN` | verde (carta correcta, seña reconocida o aprobada) |
+| `MAL` | **naranja** fijo + vibración (carta incorrecta, seña mal hecha o no reconocida) |
+| `REPETIR` | amarillo + vibración (↻ en pantalla o físico) |
+| `PISTA` | azul |
+| `ERROR` | blanco |
+| `APAGAR` | apaga |
+| `PING` | la página lo manda cada 2 s; **sin PING durante 5 s el Arduino queda en blanco** |
+
+- Los botones verde y amarillo solo **califican**: la página los usa únicamente
+  cuando hay algo que calificar (y el botón de la pantalla hace la onda naranja).
+- Una carta que no se pudo leer no cuenta como error: la pantalla pide pasarla otra vez.
+- La copia del sketch anterior quedó en `respaldos/faunia_lector_cartas.original.ino`.
 
 ## Modo sin Arduino (teclado)
 
@@ -159,6 +373,9 @@ segunda foto de la P), para que el juego tenga IA desde el principio. Para mejor
 
 Lo que se graba también queda guardado solo en el navegador (respaldo por si se recarga
 la página), pero **el juego no lo lee** hasta que se pulsa "Guardar en el proyecto".
+Si `senas.json` cambió desde la última vez (otro computador, otra persona…), al abrir
+se usa `senas.json` y las grabaciones de cámara del navegador que no estén ahí se
+ofrecen para **Recuperarlas** o **Descartarlas** (no se mezclan solas).
 
 Una seña se considera reconocida si:
 1. se parece al menos `UMBRAL_PARECIDO` (60 %) a la seña pedida, **y**
@@ -173,11 +390,34 @@ Cómo compara (`src/ia/`):
 
 Valores para calibrar en [`src/config.ts`](src/config.ts):
 - `UMBRAL_PARECIDO` (60 %): desde cuánto se considera reconocida.
-- `DISTANCIA_CERO_LETRA` / `DISTANCIA_CERO_PALABRA`: si señas bien hechas salen con
-  % bajo, **súbelos**; si señas distintas salen con % alto, **bájalos**.
+- `DISTANCIA_CERO_LETRA` (letras quietas, 0.9) / `DISTANCIA_CERO_LETRA_MOVIMIENTO`
+  (G, J, Ñ, S, X, Z, 1.5) / `DISTANCIA_CERO_PALABRA` (animales, 2.3): la distancia a la que
+  el parecido llega a 0 %. Si señas bien hechas salen con % bajo, **súbelos**; si señas
+  distintas salen con % alto, **bájalos**. Los dos últimos se calibraron el 1 de diciembre
+  (antes eran 1.1 y casi nada pasaba el 60 %).
 
 `senas.json` guarda los puntos **sin normalizar**, así que si cambia la forma de comparar
 no hay que volver a grabar.
+
+### Dataset «Abecedario Faunia» (fotos y videos)
+
+La carpeta `Abecedario Faunia/` (no se sube a git) trae fotos de las letras quietas,
+videos de las letras con movimiento (**G, J, Ñ, S, X, Z**) y videos de los animales
+(`GRANJA/`, `SELVA/` y `DIÁLOGOS 1/… PROFE`).
+
+1. `npm run dataset` prepara todo en `Abecedario Faunia/.procesado/` y avisa qué quedó pendiente.
+2. En `/grabar.html` → **📦 Procesar Abecedario Faunia** y luego **💾 Guardar en el proyecto**.
+   - Las letras quietas **suman** las fotos nuevas a las que ya había.
+   - Las grabaciones de cámara de G, J, Ñ, S, X y Z **se conservan** (con solo los
+     videos del iPhone, esas letras hechas frente a la cámara no se reconocían).
+   - Volver a procesar no duplica nada.
+
+Las fotos **HEIC** y los videos **.MOV (HEVC)** del iPhone se convierten solos con
+`npm run dataset` (usa `heic-decode` y `ffmpeg-static`, que se instalan con `npm install`).
+Si en otro computador avisa que falta ffmpeg: `node node_modules/ffmpeg-static/install.js`.
+
+Las letras con movimiento se graban ~2,5 s en el juego y se comparan por secuencia (DTW),
+contra las otras letras con movimiento y contra las quietas (así la Ñ no pasa por N).
 
 ## Estructura
 

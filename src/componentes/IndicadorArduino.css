@@ -47,7 +47,8 @@
 /* Colores de la luz (se reutilizan en la página de prueba) */
 .luz--apagada { background: #3b3b3b; }
 .luz--verde { background: #2ee65a; box-shadow: 0 0 12px #2ee65a; }
-.luz--roja { background: #ff3b30; box-shadow: 0 0 12px #ff3b30; }
+.luz--naranja { background: #ff7a1a; box-shadow: 0 0 12px #ff7a1a; }
+.luz--blanca { background: #f4f4f4; box-shadow: 0 0 12px #ffffff; }
 .luz--amarilla { background: #ffd21a; box-shadow: 0 0 12px #ffd21a; }
 .luz--azul { background: #1e8fff; box-shadow: 0 0 12px #1e8fff; }
 

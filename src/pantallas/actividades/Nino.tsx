@@ -7,7 +7,6 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  BarraProgreso,
   BotonAccion,
   CasillaLetra,
   Escalar,
@@ -20,12 +19,12 @@ import {
   type EstadoCasillaLetra,
   type PoseZorro,
 } from '../../componentes';
-import { ANIMALES, videoLetra } from '../../data/animales';
+import { ANIMALES, fotoLetra, videoLetra } from '../../data/animales';
 import { arduino } from '../../hardware/arduino';
 import { useBotonesFisicos, useMensajesArduino } from '../../hardware/useArduino';
-import { BotonVolver, DialogoAbajo } from '../base/Comunes';
+import { BotonVolver, DialogoAbajo, ProgresoNivel, VisorAmpliado, type Ampliado } from '../base/Comunes';
 import { DECOR } from '../base/decor';
-import { Imagen, PanelMadera, Pantalla, Texto } from '../base/Escena';
+import { Imagen, PanelMadera, Pantalla } from '../base/Escena';
 import { Vector } from '../base/Vectores';
 import type { PropsPantalla } from '../tipos';
 import { BotonPista, Mano, PanelEstaBien, SinMano } from './Adulto';
@@ -45,15 +44,36 @@ function ZorroEn({ pose, x, y, ancho }: { pose: PoseZorro; x: number; y: number;
   );
 }
 
-/** Casillas del panel central (130×222 agrandadas a 164×279) */
-function Casillas({ letras, estado, actual }: { letras: string[]; estado: (i: number) => { estado: EstadoCasillaLetra; grande?: string }; actual?: number }) {
+/**
+ * Casillas del panel central (130×222 agrandadas a 164×279). Es el turno del
+ * niño: abajo NO se escribe la letra. La pista muestra la foto de la seña
+ * (no la letra escrita) y se puede tocar para verla en grande.
+ */
+function Casillas({
+  letras,
+  estado,
+  actual,
+  alAmpliar,
+}: {
+  letras: string[];
+  estado: (i: number) => { estado: EstadoCasillaLetra; grande?: string; foto?: string };
+  actual?: number;
+  alAmpliar?: (letra: string) => void;
+}) {
   return (
     <>
       {letras.map((letra, i) => {
         const c = estado(i);
+        const casilla = <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} foto={c.foto} ocultarLetra />;
         return (
           <Escalar key={i} className={i === actual ? 'casilla-actual casilla-actual--nino' : undefined} ancho={130} alto={222} escala={164 / 130} style={{ position: 'absolute', left: 35 + i * 188, top: 115 }}>
-            <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} />
+            {c.estado === 'pista' && alAmpliar ? (
+              <button className="boton-ampliar" onClick={() => alAmpliar(letra)} aria-label="Ver la seña de la letra más grande">
+                {casilla}
+              </button>
+            ) : (
+              casilla
+            )}
           </Escalar>
         );
       })}
@@ -62,27 +82,27 @@ function Casillas({ letras, estado, actual }: { letras: string[]; estado: (i: nu
 }
 
 /** Grupo derecho: animal, palabra y su seña */
+/**
+ * Grupo derecho: el dibujo del animal y su seña. Es el turno del niño, así
+ * que NO se escribe el nombre del animal (sería darle la respuesta).
+ */
 function PanelPalabra({ animal }: { animal: string }) {
   const a = ANIMALES[animal];
   return (
     <>
-      <PanelMadera caja={[1439, 234, 400, 561]}>
-        <Texto caja={[40, 482, 320, 64]} tamano={64} peso={800} color="var(--texto-tema)" alinear="center" alto={1}>
-          {a.palabra.split('').join(' ')}
-        </Texto>
-      </PanelMadera>
+      <PanelMadera caja={[1439, 234, 400, 561]} />
       <Imagen src={rutaAnimal(a.imagen)} caja={[1496, 94, 311, 317]} z={1} />
-      <TarjetaSena video={a.videoSena} style={{ position: 'absolute', left: 1471, top: 331, zIndex: 2 }} />
+      <TarjetaSena video={a.videoSena} reproducirAlTocar style={{ position: 'absolute', left: 1471, top: 331, zIndex: 2 }} />
     </>
   );
 }
 
-function Base({ animal, children, retroceder, progreso }: { animal: string; children: ReactNode; retroceder: () => void; progreso?: number }) {
+function Base({ animal, children, retroceder, conProgreso = false }: { animal: string; children: ReactNode; retroceder: () => void; conProgreso?: boolean }) {
   return (
     <Pantalla>
       <FondoGranja escena="campo" />
       <BotonVolver x={60} y={857} onClick={retroceder} />
-      {progreso !== undefined && <BarraProgreso progreso={progreso} style={{ position: 'absolute', left: 670, top: 48 }} />}
+      {conProgreso && <ProgresoNivel x={670} y={48} mundo={ANIMALES[animal].mundo} />}
       <PanelPalabra animal={animal} />
       {children}
       <EtiquetaInstruccion icono="abc" texto="Completa la palabra" style={{ position: 'absolute', left: 675, top: 183, width: 571, height: 100, zIndex: 2 }} />
@@ -99,14 +119,23 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
   const [indice, setIndice] = useState(0);
   const [puestas, setPuestas] = useState<string[]>([]); // letra que leyó el lector en cada casilla
   const [correcta, setCorrecta] = useState(false);
+  const [ampliado, setAmpliado] = useState<Ampliado>(null);
   const faseRef = useRef(fase);
   faseRef.current = fase;
 
   // Carta leída por el lector (o tecla A–Z en modo simulado)
+  const [avisoLectura, setAvisoLectura] = useState(false);
   useMensajesArduino((m) => {
+    // Solo cuentan las cartas que se pasan después de pulsar «Comenzar»
     if (faseRef.current !== 'pon') return;
-    if (m.tipo !== 'CARTA' && m.tipo !== 'DESCONOCIDA') return;
-    const letra = m.tipo === 'CARTA' ? m.letra.toUpperCase() : '?';
+    // La carta no se pudo leer (el Arduino pone la luz blanca): no cuenta como error, se pasa otra vez
+    if (m.tipo === 'DESCONOCIDA' || m.tipo === 'ERROR') {
+      setAvisoLectura(true);
+      return;
+    }
+    if (m.tipo !== 'CARTA') return;
+    setAvisoLectura(false);
+    const letra = m.letra.toUpperCase();
     setPuestas((p) => Object.assign([...p], { [indice]: letra }));
     setCorrecta(letra === letras[indice]);
     setFase('registrada');
@@ -157,12 +186,13 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
     pista: { habilitado: fase === 'pon', alPulsar: pedirPista },
   });
 
-  const estadoCasilla = (i: number): { estado: EstadoCasillaLetra; grande?: string } => {
+  const estadoCasilla = (i: number): { estado: EstadoCasillaLetra; grande?: string; foto?: string } => {
     if (i < indice || fase === 'completa') return { estado: 'vacia', grande: puestas[i] ?? letras[i] };
     if (i > indice) return { estado: 'vacia' };
     if (fase === 'registrada' || fase === 'aprobada' || (fase === 'revisa' && correcta)) return { estado: 'vacia', grande: puestas[i] };
     if (fase === 'revisa' || fase === 'decide' || fase === 'repetir') return { estado: 'error', grande: puestas[i] };
-    if (fase === 'pista') return { estado: 'vacia', grande: letras[i] };
+    // Pista del niño: la seña de la letra en LSC (foto de la profesora), no la letra escrita
+    if (fase === 'pista' || fase === 'listo') return { estado: 'pista', foto: fotoLetra(letras[i]) };
     return { estado: 'vacia' };
   };
 
@@ -231,11 +261,11 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
     );
 
   return (
-    <Base animal={animal} retroceder={retroceder} progreso={fase === 'inicio' ? undefined : 1}>
+    <Base animal={animal} retroceder={retroceder} conProgreso>
       <PanelEstaBien
         x={81}
         y={235}
-        referencia={{ video: videoLetra(letras[Math.min(indice, letras.length - 1)]) }}
+        referencia={{ video: videoLetra(letras[Math.min(indice, letras.length - 1)]), imagen: fotoLetra(letras[Math.min(indice, letras.length - 1)]) }}
         correcto={correctoBtn}
         repetir={repetirBtn}
         botonesY={correctoBtn === 'bloqueado' ? 412 : 405}
@@ -243,15 +273,31 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
         alRepetir={repetir}
       />
       <PanelMadera caja={[561, 234, 798, 561]}>
-        <Casillas letras={letras} estado={estadoCasilla} actual={fase === 'pon' || fase === 'pista' || fase === 'listo' || fase === 'repetir' ? indice : undefined} />
+        <Casillas
+          letras={letras}
+          estado={estadoCasilla}
+          actual={fase === 'pon' || fase === 'pista' || fase === 'listo' || fase === 'repetir' ? indice : undefined}
+          alAmpliar={(letra) => setAmpliado({ letra, ocultarLetra: true })}
+        />
       </PanelMadera>
       <BotonPista x={900} y={649} estado={pista} onClick={pedirPista} />
       {zorros}
 
-      {dialogo && <DialogoAbajo alto={112}>{dialogo}</DialogoAbajo>}
+      {dialogo && (
+        <DialogoAbajo alto={112}>
+          {fase === 'pon' && avisoLectura ? (
+            <>
+              <span>No pudimos leer la carta.</span>
+              <span>¡Pásala otra vez!</span>
+            </>
+          ) : (
+            dialogo
+          )}
+        </DialogoAbajo>
+      )}
       {fase === 'inicio' && (
         <>
-          <BotonAccion color="verde" texto="Comenzar" onClick={() => setFase('pon')} style={{ left: 748, top: 855, width: 424, zIndex: 5 }} />
+          <BotonAccion color="verde" texto="Comenzar" onClick={() => setFase('pon')} guiado={guia} style={{ left: 748, top: 855, width: 424, zIndex: 5 }} />
           <ManoSiGuia x={923} y={919} ancho={131} alto={144} />
         </>
       )}
@@ -259,17 +305,18 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
       {fase === 'decide' && <ManoSiGuia x={348} y={668} />}
       {fase === 'repetir' && (
         <>
-          <BotonAccion color="verde" texto="Repite la letra" onClick={() => setFase('pon')} style={{ left: 760, top: 851, width: 530, zIndex: 5 }} />
+          <BotonAccion color="verde" texto="Repite la letra" onClick={() => setFase('pon')} guiado={guia} style={{ left: 760, top: 851, width: 530, zIndex: 5 }} />
           <ManoSiGuia x={1219} y={912} />
         </>
       )}
       {fase === 'listo' && (
         <>
-          <BotonAccion color="verde" texto="¡Estoy listo!" onClick={() => setFase('pon')} style={{ left: 740, top: 853, width: 441, zIndex: 5 }} />
+          <BotonAccion color="verde" texto="¡Estoy listo!" onClick={() => setFase('pon')} guiado={guia} style={{ left: 740, top: 853, width: 441, zIndex: 5 }} />
           <ManoSiGuia x={1104} y={895} />
         </>
       )}
       {fase === 'completa' && <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 743, top: 850, width: 434, zIndex: 5 }} />}
+      <VisorAmpliado que={ampliado} alCerrar={() => setAmpliado(null)} />
     </Base>
   );
 }

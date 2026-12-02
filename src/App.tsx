@@ -5,6 +5,8 @@
 //   http://localhost:5173/#/dev              → menú de desarrollo
 //   http://localhost:5173/#/prueba-arduino   → prueba del Arduino
 //   http://localhost:5173/#/prueba-mediapipe → prueba de cámara + MediaPipe
+//   http://localhost:5173/#/album            → álbum de sellos
+//   http://localhost:5173/#/ajustes          → ajustes (nombres y accesibilidad)
 //   http://localhost:5173/#/componentes      → catálogo de componentes
 //   http://localhost:5173/grabar.html        → grabar señas modelo (otra página)
 // ─────────────────────────────────────────────────────────────
@@ -18,11 +20,16 @@ import PruebaMediapipe from './pantallas/dev/PruebaMediapipe';
 import Catalogo from './pantallas/dev/Catalogo';
 import MotorJuego from './juego/MotorJuego';
 import { instalarOndaBotones } from './componentes/base/ondaBotones';
+import { useEstadoJuego } from './juego/estado';
+import Album from './pantallas/album/Album';
+import Ajustes from './pantallas/ajustes/Ajustes';
 
 const PAGINAS: Record<string, ComponentType> = {
   dev: MenuDesarrollo,
   'prueba-arduino': PruebaArduino,
   'prueba-mediapipe': PruebaMediapipe,
+  album: Album,
+  ajustes: Ajustes,
 };
 
 /** Lee la parte de la dirección que va después de "#/". */
@@ -32,6 +39,14 @@ function leerRuta() {
 
 export default function App() {
   const [ruta, setRuta] = useState(leerRuta);
+  const { ajustes } = useEstadoJuego();
+
+  // Ajustes de accesibilidad: se aplican en <html> y los usa global.css
+  useEffect(() => {
+    const raiz = document.documentElement;
+    raiz.toggleAttribute('data-alto-contraste', ajustes.altoContraste);
+    raiz.toggleAttribute('data-menos-animaciones', ajustes.menosAnimaciones);
+  }, [ajustes.altoContraste, ajustes.menosAnimaciones]);
 
   useEffect(() => {
     const alCambiarRuta = () => setRuta(leerRuta());

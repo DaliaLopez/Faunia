@@ -3,11 +3,11 @@
 // (sección "Juego" del tablero de Figma).
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties, ReactNode } from 'react';
+import { Hand, Pencil, ZoomIn } from 'lucide-react';
 import { BotonReproducir } from '../botones/Botones';
 import BordeTrazo from '../base/BordeTrazo';
-import Escalar from '../base/Escalar';
 import Icono from '../base/Icono';
-import VideoLSC from '../base/VideoLSC';
+import VideoLSC, { type FuenteVideo } from '../base/VideoLSC';
 import './juego.css';
 
 const UI = '/assets/ui';
@@ -46,15 +46,17 @@ const TRAZO_CASILLA: Record<Exclude<EstadoCasillaLetra, 'oculta'>, { grosor: num
  * Casilla de una letra.
  *  · foto: foto capturada del adulto (deletreo) o foto de la letra (pista)
  *  · letraGrande: letra de la carta que leyó el lector (turno del niño), en azul
+ *  · ocultarLetra: no escribe la letra abajo (turno del niño: sería la respuesta)
  */
 export function CasillaLetra({
   estado,
   letra,
   foto,
   letraGrande,
+  ocultarLetra = false,
   className = '',
   style,
-}: Base & { estado: EstadoCasillaLetra; letra: string; foto?: string; letraGrande?: string }) {
+}: Base & { estado: EstadoCasillaLetra; letra: string; foto?: string; letraGrande?: string; ocultarLetra?: boolean }) {
   if (estado === 'oculta') {
     return (
       <div className={`casilla-letra casilla-letra--oculta ${className}`} style={style}>
@@ -76,7 +78,7 @@ export function CasillaLetra({
         )}
         {estado === 'pista' && <InsigniaTocar className="casilla-letra__tocar" />}
       </div>
-      <div className="casilla-letra__etiqueta">{letra}</div>
+      <div className="casilla-letra__etiqueta">{ocultarLetra ? '' : letra}</div>
       {(estado === 'correcta' || estado === 'error') && (
         <InsigniaEstado tipo={estado === 'correcta' ? 'correcto' : 'error'} tamano={40} style={{ position: 'absolute', left: 84, top: 6 }} />
       )}
@@ -112,46 +114,62 @@ export function EtiquetaTurno({ nombre, rol, activo = true, className = '', styl
   );
 }
 
-// ───────────── Indicador de jugador (oyente / sordo) ─────────────
+// ───────────── Indicador de jugador (adulto / niño) ─────────────
 
+/**
+ * Lo que hace cada jugador: el adulto (oyente) hace las señas con la MANO y
+ * el niño (sordo) ESCRIBE la palabra con las cartas (lápiz).
+ */
 export function IndicadorJugador({ tipo, style }: { tipo: 'oyente' | 'sordo'; style?: CSSProperties }) {
+  const Simbolo = tipo === 'oyente' ? Hand : Pencil;
   return (
-    <span className="indicador-jugador" style={style}>
-      <Icono nombre={tipo === 'oyente' ? 'oido' : 'oido-tachado'} tamano={62} color="#fff" />
+    <span className="indicador-jugador" style={style} aria-label={tipo === 'oyente' ? 'Adulto: hace las señas' : 'Niño: escribe la palabra'}>
+      <Simbolo size={58} color="#fff" strokeWidth={2.4} aria-hidden />
     </span>
   );
 }
 
-// ───────────── Barra de progreso (0 a 6 pasos) ─────────────
+// ───────────── Barra de progreso del nivel ─────────────
 
-const ANCHO_RELLENO = [0, 78, 155, 233, 310, 388, 465]; // exacto de Figma
+const ANCHO_PISTA = 465; // exacto de Figma
 
-export function BarraProgreso({ progreso, className = '', style }: Base & { progreso: number }) {
-  const paso = Math.max(0, Math.min(6, Math.round(progreso)));
-  const ancho = ANCHO_RELLENO[paso];
+/**
+ * `fraccion`: cuánto llevan del nivel, de 0 a 1 (con 4 animales: 0,25 por
+ * cada uno rescatado). `etiqueta`: lo que se lee al pasar el cursor
+ * (p. ej. "Progreso de la Granja").
+ */
+export function BarraProgreso({ fraccion, etiqueta = 'Progreso del nivel', className = '', style }: Base & { fraccion: number; etiqueta?: string }) {
+  const valor = Math.max(0, Math.min(1, fraccion));
+  const porcentaje = Math.round(valor * 100);
+  const ancho = Math.round(ANCHO_PISTA * valor);
+  const texto = `${etiqueta}: ${porcentaje} %`;
   return (
-    <div className={`barra-progreso borde-fuera ${className}`} style={style}>
+    <div className={`barra-progreso borde-fuera ${className}`} style={style} role="progressbar" aria-valuenow={porcentaje} aria-valuemin={0} aria-valuemax={100} aria-label={texto} title={texto}>
       <span className="barra-progreso__insignia">
         <img src={`${UI}/granero.png`} alt="" />
       </span>
       <span className="barra-progreso__pista">
         {ancho > 0 && (
-          <span className="barra-progreso__relleno" style={{ width: ancho }}>
-            <span className="barra-progreso__brillo" style={{ width: ancho - 24 }} />
+          <span className="barra-progreso__relleno" style={{ width: Math.max(ancho, 30) }}>
+            <span className="barra-progreso__brillo" style={{ width: Math.max(ancho - 24, 6) }} />
           </span>
         )}
+        <span className="barra-progreso__porcentaje">{porcentaje} %</span>
       </span>
     </div>
   );
 }
 
-// ───────────── Insignia "tocar ×2" ─────────────
+// ───────────── Insignia "se puede ampliar" (lupa) ─────────────
 
+/**
+ * Antes decía "×2", que en el computador parecía pedir doble clic. Ahora es
+ * una lupa: con un solo clic (o toque) la imagen o el video se amplía.
+ */
 export function InsigniaTocar({ style, className = '' }: Base) {
   return (
-    <span className={`insignia-tocar ${className}`} style={style}>
-      <img src={`${UI}/icono-tocar.svg`} alt="" />
-      ×2
+    <span className={`insignia-tocar ${className}`} style={style} aria-hidden>
+      <ZoomIn size={30} color="#fff" strokeWidth={3} />
     </span>
   );
 }
@@ -196,25 +214,43 @@ export function TarjetaAnimal({
 
 // ───────────── Tarjeta de letra con seña (foto + letra, se toca para ampliar) ─────────────
 
-export function TarjetaLetraSena({ letra, foto, className = '', style, onClick }: Base & { letra: string; foto: string; onClick?: () => void }) {
+/**
+ * `video`: para las letras con movimiento (G, J, Ñ, S, X, Z) se muestra el
+ * video; mientras no exista el archivo, se ve la foto.
+ */
+export function TarjetaLetraSena({ letra, foto, video, className = '', style, onClick }: Base & { letra: string; foto: string; video?: FuenteVideo; onClick?: () => void }) {
   return (
     <button className={`tarjeta-letra-sena ${className}`} style={style} onClick={onClick}>
-      <img className="tarjeta-letra-sena__foto" src={foto} alt="" />
+      {video ? (
+        <VideoLSC src={video} imagen={foto} ajuste="cover" className="tarjeta-letra-sena__foto tarjeta-letra-sena__video" />
+      ) : (
+        <img className="tarjeta-letra-sena__foto" src={foto} alt="" />
+      )}
       <span className="tarjeta-letra-sena__letra">{letra}</span>
-      <Escalar ancho={92} alto={49} escala={101.2 / 92} style={{ position: 'absolute', left: 46.1, top: 205.1 }}>
-        <InsigniaTocar />
-      </Escalar>
+      <InsigniaTocar style={{ position: 'absolute', right: 10, top: 206 }} />
     </button>
   );
 }
 
 // ───────────── Tarjeta de seña (video de la seña completa) ─────────────
 
-export function TarjetaSena({ video, imagen, className = '', style, onClick }: Base & { video?: string; imagen?: string; onClick?: () => void }) {
+/**
+ * reproducirAlTocar: el video queda quieto en el primer cuadro y se reproduce
+ * una vez al tocarlo, sin agrandarse (turno del niño). Si no, se repite solo
+ * y la insignia ×2 invita a ampliarlo (pantalla "Conocer").
+ */
+export function TarjetaSena({
+  video,
+  imagen,
+  reproducirAlTocar = false,
+  className = '',
+  style,
+  onClick,
+}: Base & { video?: FuenteVideo; imagen?: string; reproducirAlTocar?: boolean; onClick?: () => void }) {
   return (
     <button className={`tarjeta-sena ${className}`} style={style} onClick={onClick}>
-      <VideoLSC src={video} imagen={imagen} className="tarjeta-sena__medio" />
-      <InsigniaTocar style={{ position: 'absolute', left: 204, top: 293 }} />
+      <VideoLSC src={video} imagen={imagen} alTocar={reproducirAlTocar} className="tarjeta-sena__medio" />
+      {!reproducirAlTocar && <InsigniaTocar style={{ position: 'absolute', left: 204, top: 293 }} />}
       <BordeTrazo grosor={20} color="var(--arena-claro)" radio={32} />
     </button>
   );
@@ -229,16 +265,19 @@ export function TarjetaVideoSena({
   alReproducir,
   className = '',
   style,
-}: Base & { video?: string; imagen?: string; conFoto?: boolean; alReproducir?: () => void }) {
+}: Base & { video?: FuenteVideo; imagen?: string; conFoto?: boolean; alReproducir?: () => void }) {
   return (
     <div className={`tarjeta-video-sena borde-fuera ${className}`} style={style}>
       <div className="tarjeta-video-sena__marco">
         {conFoto && imagen ? (
-          <img className="tarjeta-video-sena__foto" src={imagen} alt="" />
+          <>
+            <img className="tarjeta-video-sena__foto" src={imagen} alt="" />
+            <BotonReproducir onClick={alReproducir} style={{ position: 'absolute', left: 20, top: 212 }} />
+          </>
         ) : (
+          // El video trae su propio botón ▶ para repetirlo (VideoLSC)
           <VideoLSC src={video} imagen={imagen} className="tarjeta-video-sena__medio" />
         )}
-        <BotonReproducir onClick={alReproducir} style={{ position: 'absolute', left: 20, top: 212 }} />
       </div>
     </div>
   );

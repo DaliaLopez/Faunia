@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// Recompensas.tsx — Sellos, monedas, destellos, confeti, rayos de luz
-// y etiqueta de puntos (sección "Recompensas" del tablero de Figma).
+// Recompensas.tsx — Sellos, ícono del álbum, destellos, confeti y rayos de luz
+// (sección "Recompensas" del tablero de Figma). Ya no hay monedas.
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties } from 'react';
 import './recompensas.css';
@@ -12,21 +12,47 @@ interface Base {
   className?: string;
 }
 
-export function Sello({ tipo, style, className = '' }: Base & { tipo: 'cooperacion' | 'guardianes-granja' }) {
-  const medidas = tipo === 'cooperacion' ? { width: 617, height: 560 } : { width: 554, height: 560 };
-  return <img className={`sello ${className}`} src={`${R}/sello-${tipo}.png`} alt="" style={{ ...medidas, ...style }} />;
+/** Un sello del álbum (SVG de public/assets/sellos/). `id`: ver data/sellos.ts */
+export function Sello({ id, style, className = '' }: Base & { id: string }) {
+  return <img className={`sello ${className}`} src={`/assets/sellos/${id}.svg`} alt="" style={{ width: 560, height: 560, objectFit: 'contain', ...style }} />;
 }
 
-/** Pila de monedas con la cantidad ("+200 monedas"). 599×450. */
-export function Monedas({ cantidad, style, className = '' }: Base & { cantidad: number }) {
+/**
+ * Ícono circular del álbum (borde de madera y libreta con estampilla).
+ * Solo va en los mundos, en el mapa de cada nivel (a la derecha de la barra
+ * de progreso) y en «Recompensa · Sello». Al tocarlo abre el álbum.
+ * `recibiendo`: hace un pulso con destello (cuando le llega un sello).
+ */
+export function IconoAlbum({ x, y, tamano = 124, recibiendo = false }: { x: number; y: number; tamano?: number; recibiendo?: boolean }) {
   return (
-    <div className={`monedas ${className}`} style={style}>
-      <img className="monedas__pila" src={`${R}/monedas-pila.svg`} alt="" />
-      <div className="monedas__cantidad">
-        <span className="monedas__numero">+{cantidad}</span>
-        <span className="monedas__unidad">monedas</span>
-      </div>
-    </div>
+    <a
+      href="#/album"
+      className={`icono-album ${recibiendo ? 'icono-album--recibe' : ''}`}
+      style={{ left: x, top: y, width: tamano, height: tamano }}
+      aria-label="Abrir el álbum de sellos"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <img src="/assets/ui/icono-album.png" alt="" />
+    </a>
+  );
+}
+
+/**
+ * Copia de un sello que vuela desde `desde` hasta `hasta` (cajas [x, y, ancho, alto]
+ * en el lienzo) y se encoge hasta el tamaño del ícono del álbum. El sello grande
+ * se queda donde estaba: esta es solo la estela.
+ */
+export function SelloVolador({ id, desde, hasta }: { id: string; desde: [number, number, number, number]; hasta: [number, number, number, number] }) {
+  const [x, y, w, h] = desde;
+  const dx = hasta[0] + hasta[2] / 2 - (x + w / 2);
+  const dy = hasta[1] + hasta[3] / 2 - (y + h / 2);
+  return (
+    <img
+      className="sello-volador"
+      src={`/assets/sellos/${id}.svg`}
+      alt=""
+      style={{ left: x, top: y, width: w, height: h, '--dx': `${dx}px`, '--dy': `${dy}px`, '--escala': hasta[2] / w } as CSSProperties}
+    />
   );
 }
 
@@ -42,13 +68,4 @@ export function Confeti({ tamano = 'mediano', style, className = '' }: Base & { 
 /** Rayos de luz detrás de las recompensas (giran lentamente). */
 export function RayosDeLuz({ style, className = '' }: Base) {
   return <img className={`rayos ${className}`} src={`${R}/rayos-de-luz.png`} alt="" style={style} />;
-}
-
-/** Etiqueta "+200" con borde de madera (225×84.7). */
-export function EtiquetaPuntos({ puntos, style, className = '' }: Base & { puntos: number }) {
-  return (
-    <div className={`etiqueta-puntos borde-fuera ${className}`} style={style}>
-      +{puntos}
-    </div>
-  );
 }

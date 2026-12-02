@@ -10,10 +10,12 @@
     "preview": "vite preview",
     "tipos": "tsc -p .",
     "letras": "node scripts/optimizar-letras.ts",
-    "mediapipe": "node scripts/preparar-mediapipe.ts"
+    "mediapipe": "node scripts/preparar-mediapipe.ts",
+    "dataset": "node scripts/preparar-dataset.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",
+    "lucide-react": "^1.85.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -23,6 +25,8 @@
     "@types/react-dom": "^19.3.0",
     "@types/w3c-web-serial": "^1.0.9",
     "@vitejs/plugin-react": "^6.3.0",
+    "ffmpeg-static": "^5.3.0",
+    "heic-decode": "^2.1.0",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

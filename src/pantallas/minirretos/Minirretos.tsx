@@ -7,11 +7,11 @@
 // En los minirretos no hay mano guía (solo en el tutorial de la vaca).
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BarraProgreso, BotonAccion, CasillaPalabra, FondoGranja, InsigniaEstado, TarjetaVideoSena, Zorro, rutaAnimal, type EstadoCasillaPalabra } from '../../componentes';
+import { BotonAccion, CasillaPalabra, FondoGranja, InsigniaEstado, TarjetaVideoSena, Zorro, rutaAnimal, type EstadoCasillaPalabra } from '../../componentes';
 import { ANIMALES, type Animal } from '../../data/animales';
 import { arduino } from '../../hardware/arduino';
 import { useMensajesArduino } from '../../hardware/useArduino';
-import { BotonVolver, DialogoAbajo } from '../base/Comunes';
+import { BotonVolver, DialogoAbajo, ProgresoNivel } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { Imagen, PanelMadera, Pantalla, type Caja } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
@@ -40,7 +40,7 @@ function Base({ children, retroceder }: { children: ReactNode; retroceder: () =>
     <Pantalla>
       <FondoGranja escena="establo" />
       <BotonVolver x={100} y={857} onClick={retroceder} circular />
-      <BarraProgreso progreso={2} style={{ position: 'absolute', left: 670, top: 44 }} />
+      <ProgresoNivel x={670} y={44} />
       {children}
     </Pantalla>
   );
@@ -247,10 +247,18 @@ export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPanta
   const actual = lista[palabra];
   const esperada = actual ? actual.palabra[actual.faltante] : '';
 
+  const [avisoLectura, setAvisoLectura] = useState(false);
   useMensajesArduino((m) => {
+    // Solo cuentan las cartas que se pasan después de pulsar «Comenzar»
     if (faseRef.current !== 'pasar') return;
-    if (m.tipo !== 'CARTA' && m.tipo !== 'DESCONOCIDA') return;
-    setCarta(m.tipo === 'CARTA' ? m.letra.toUpperCase() : '?');
+    // Carta sin leer (luz blanca en el Arduino): no cuenta como error
+    if (m.tipo === 'DESCONOCIDA' || m.tipo === 'ERROR') {
+      setAvisoLectura(true);
+      return;
+    }
+    if (m.tipo !== 'CARTA') return;
+    setAvisoLectura(false);
+    setCarta(m.letra.toUpperCase());
     setFase('registrada');
   });
 
@@ -353,7 +361,7 @@ export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPanta
         );
       })}
       {zorros}
-      {dialogo && <DialogoAbajo ancho={fase === 'pasar' ? 520 : undefined}>{dialogo}</DialogoAbajo>}
+      {dialogo && <DialogoAbajo ancho={fase === 'pasar' ? 520 : undefined}>{fase === 'pasar' && avisoLectura ? 'No pudimos leer la carta. ¡Pásala otra vez!' : dialogo}</DialogoAbajo>}
       {fase === 'inicio' && (
         <>
           <BotonAccion color="verde" texto="Comenzar" onClick={() => setFase('pasar')} style={{ left: 748, top: 857, width: 424, zIndex: 5 }} />

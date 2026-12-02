@@ -7,10 +7,10 @@ import { useState, type ReactNode } from 'react';
 import {
   Animal, BarraProgreso, Boton, BotonAccion, BotonCircular, BotonReproducir, BotonValidacion, BurbujaDialogo,
   CamaraJugador, Candado, CasillaLetra, CasillaPalabra, Confeti, Destellos, Dialogo, EncabezadoPanel,
-  EstadoGrabacion, EtiquetaAnimal, EtiquetaGif, EtiquetaInstruccion, EtiquetaPuntos, EtiquetaTurno,
+  EstadoGrabacion, EtiquetaAnimal, EtiquetaGif, EtiquetaInstruccion, EtiquetaTurno,
   FondoGranja, Gallinero, GifCalificar, Icono, IlustracionLector, IlustracionZorros, IndicadorJugador,
   InsigniaEstado, InsigniaTocar, LetreroTitulo, LineaUnion, ManoGuia, MarcoCaptura, ModalBilingue,
-  Monedas, PanelCompleto, PestanaPanel, RayosDeLuz, ResaltadoTarjeta, Sello, TarjetaAnimal,
+  PanelCompleto, PestanaPanel, RayosDeLuz, ResaltadoTarjeta, Sello, TarjetaAnimal,
   TarjetaLetraSena, TarjetaSena, TarjetaVideoSena, VideoInterpreteGrande, VideoInterpreteLSC, Zorro,
   rutaAnimal, type NombreIcono, type PoseZorro,
 } from '../../componentes';
@@ -162,13 +162,13 @@ export default function Catalogo() {
           <IndicadorJugador tipo="sordo" />
         </Grupo>
         <Grupo columna>
-          {[0, 1, 2, 3, 4, 5, 6].map((p) => (
-            <BarraProgreso key={p} progreso={p} />
+          {[0, 1, 2, 3, 4].map((p) => (
+            <BarraProgreso key={p} fraccion={p / 4} etiqueta="Progreso de la Granja" />
           ))}
           <label className="catalogo__control">
-            Probar: <input type="range" min={0} max={6} value={progreso} onChange={(e) => setProgreso(+e.target.value)} />
+            Probar: <input type="range" min={0} max={4} value={progreso} onChange={(e) => setProgreso(+e.target.value)} />
           </label>
-          <BarraProgreso progreso={progreso} />
+          <BarraProgreso fraccion={progreso / 4} etiqueta="Progreso de la Granja" />
         </Grupo>
         <InsigniaTocar />
         <Grupo>
@@ -229,19 +229,19 @@ export default function Catalogo() {
         </Grupo>
       </Seccion>
 
-      <Seccion titulo="Recompensas" descripcion="Insignias, monedas y efectos de celebración.">
+      <Seccion titulo="Recompensas" descripcion="Sellos, ícono del álbum y efectos de celebración.">
         <Grupo>
-          <Sello tipo="cooperacion" />
-          <Sello tipo="guardianes-granja" />
+          <Sello id="cooperacion" style={{ width: 280, height: 280 }} />
+          <Sello id="guardianes-granja" style={{ width: 280, height: 280 }} />
+          <Sello id="grandes-aventureros" style={{ width: 280, height: 280 }} />
+          <Sello id="juntos-logramos" style={{ width: 280, height: 280 }} />
         </Grupo>
-        <Monedas cantidad={200} />
         <Destellos />
         <Grupo>
           <Confeti tamano="mediano" />
           <Confeti tamano="grande" />
         </Grupo>
         <RayosDeLuz />
-        <EtiquetaPuntos puntos={200} />
       </Seccion>
 
       <Seccion titulo="Personajes" descripcion="Zorros de la granja (adulto oyente / niño sordo) y escenas ilustradas.">

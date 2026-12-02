@@ -271,6 +271,19 @@
   transition: width 0.5s ease;
 }
 
+.barra-progreso__porcentaje {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: var(--cafe-texto);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+}
+
 .barra-progreso__brillo {
   position: absolute;
   left: 12px;
@@ -282,23 +295,15 @@
 
 /* ── Insignia "tocar ×2" (92×49) ── */
 .insignia-tocar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px 6px 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
   border: 3px solid #fff;
-  border-radius: 24px;
+  border-radius: 50%;
   background: var(--naranja);
   filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
-  color: #fff;
-  font-size: 22px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.insignia-tocar img {
-  width: 28px;
-  height: 28px;
+  pointer-events: none;
 }
 
 /* ── Etiqueta de animal (200×100, baldosa más pequeña: 453×330) ── */
@@ -458,4 +463,9 @@
 /* La pista del deletreo muestra la foto de la letra: correrla para que se vea la mano */
 .casilla-letra--pista .casilla-letra__foto img {
   object-position: 66% center;
+}
+
+/* Letra con movimiento: el video ocupa el lugar de la foto */
+.tarjeta-letra-sena__video {
+  overflow: hidden;
 }

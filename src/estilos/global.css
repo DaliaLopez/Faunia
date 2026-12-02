@@ -4,6 +4,7 @@
    (página "Screens 2 GRANJA" → "Tablero de componentes").
    ───────────────────────────────────────────────────────────── */
 @import './bordes.css';
+@import './animaciones.css';
 
 :root {
   /* Fondos de paneles */
@@ -135,5 +136,71 @@ textarea {
   100% {
     transform: scale(1.35);
     opacity: 0;
+  }
+}
+
+/* Envoltorio invisible para que algo (p. ej. la casilla con la pista) se pueda tocar y ampliar */
+.boton-ampliar {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Botón ▶ encima de los videos (cuando están quietos): borde de madera,
+   fondo durazno y el ícono Play de lucide, como los demás botones */
+.video-lsc__repetir {
+  --grosor: 8px;
+  --radio: 100px;
+  --relleno: var(--arena-claro);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  padding-left: 6px; /* el triángulo se ve centrado */
+  color: var(--texto-tema);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.video-lsc__repetir:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.video-lsc__repetir:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+
+/* ───────────── Ajustes de accesibilidad (pantalla de Ajustes) ───────────── */
+
+/* Alto contraste: colores más fuertes en todo el lienzo (imágenes incluidas) */
+[data-alto-contraste] .lienzo {
+  filter: contrast(1.25) saturate(1.2);
+}
+
+/* Menos animaciones: se quitan movimientos y transiciones (también si el
+   computador tiene activada la opción "reducir movimiento") */
+[data-menos-animaciones] *,
+[data-menos-animaciones] *::before,
+[data-menos-animaciones] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

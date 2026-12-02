@@ -157,9 +157,12 @@ function TarjetaMundo({ x, imagen, nombre, bloqueado, destacado, alElegir }: { x
   );
 }
 
-function TarjetaPronto({ x }: { x: number }) {
+/** Mundo que todavía no existe: su ilustración apagada, el candado y «Pronto...» */
+function TarjetaPronto({ x, imagen }: { x: number; imagen: string }) {
   return (
     <div className="mundo mundo--pronto" style={{ left: x }}>
+      <img className="mundo__imagen" src={imagen} alt="" />
+      <span className="mundo__velo" />
       <span className="mundo__candado">
         <img src={`${I}/candado-grande.svg`} alt="" />
       </span>
@@ -169,7 +172,7 @@ function TarjetaPronto({ x }: { x: number }) {
 }
 
 export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGranja }: PropsPantalla & { final?: boolean; alElegirSelva?: () => void; alElegirGranja?: () => void }) {
-  const { selvaDesbloqueada, puntos } = useEstadoJuego();
+  const { selvaDesbloqueada } = useEstadoJuego();
   const selvaAbierta = final || selvaDesbloqueada;
   return (
     <Pantalla>
@@ -180,11 +183,6 @@ export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGra
         ¡Explora los mundos de Faunia!
       </Texto>
 
-      {/* Monedas y avatar */}
-      <div className="contador-intro" style={{ left: selvaAbierta ? 1400 : 1479 }}>
-        <img src="/assets/recompensas/moneda.png" alt="" />
-        <span>{puntos.toLocaleString('es-CO')}</span>
-      </div>
       <div className="avatar-intro">
         <img src={`${I}/avatar-adulto.png`} alt="" style={{ left: -19, top: 9, width: 125 }} />
         <img src={`${I}/avatar-nino.png`} alt="" style={{ left: 79, top: 47, width: 100 }} />
@@ -192,24 +190,25 @@ export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGra
 
       <TarjetaMundo x={99} imagen={`${I}/mundo-granja.png`} nombre="Granja" bloqueado={false} destacado={false} alElegir={alElegirGranja ?? avanzar} />
       <TarjetaMundo x={589} imagen={`${I}/mundo-selva.png`} nombre="Selva" bloqueado={!selvaAbierta} destacado={selvaAbierta} alElegir={alElegirSelva ?? avanzar} />
-      <TarjetaPronto x={1079} />
-      <TarjetaPronto x={1569} />
+      <TarjetaPronto x={1079} imagen={`${I}/mundo-polar.webp`} />
+      <TarjetaPronto x={1569} imagen={`${I}/mundo-bosque.webp`} />
 
+      {/* Practicar todavía no tiene flujo: se deja como está (sin acción) */}
       <nav className="navbar-mundos">
         <span className="navbar-mundos__item">
           <img src={`${I}/icono-practicar.svg`} alt="" style={{ width: 87, height: 82, marginTop: -2, marginBottom: -10 }} />
           Practicar
         </span>
         <span className="navbar-mundos__linea" />
-        <span className="navbar-mundos__item">
-          <img src={`${I}/icono-tienda.svg`} alt="" style={{ width: 66.4, height: 70 }} />
-          Tienda
-        </span>
+        <a className="navbar-mundos__item navbar-mundos__item--enlace" href="#/album">
+          <img src={`${I}/icono-album.png`} alt="" style={{ width: 69, height: 72 }} />
+          Álbum
+        </a>
         <span className="navbar-mundos__linea" />
-        <span className="navbar-mundos__item">
+        <a className="navbar-mundos__item navbar-mundos__item--enlace" href="#/ajustes">
           <img src={`${I}/icono-ajustes.svg`} alt="" style={{ width: 71, height: 70 }} />
           Ajustes
-        </span>
+        </a>
       </nav>
     </Pantalla>
   );

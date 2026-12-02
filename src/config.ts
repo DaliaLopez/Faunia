@@ -39,8 +39,16 @@ export const MARGEN_EMPATE = 0.05;
  * (Las distancias se miden en "tamaños de mano" para la forma
  * y en "anchos de hombros" para la posición.)
  */
-export const DISTANCIA_CERO_LETRA = 0.9;
-export const DISTANCIA_CERO_PALABRA = 1.1;
+export const DISTANCIA_CERO_LETRA = 0.9; // letras quietas
+/**
+ * Calibrado el 2026-12-01 con los videos del iPhone y las grabaciones de cámara.
+ * Antes ambos eran 1.1 y casi nada pasaba el 60 %.
+ *  · 1.5 en G, J, Ñ, S, X, Z: 11 de 16 grabaciones bien y 1 de 80 equivocadas aceptadas.
+ *  · 2.3 en los animales: 17 de 36 videos de otra persona bien y 2 de 288 equivocadas aceptadas.
+ * Son pocas muestras: volver a revisarlo cuando haya más grabaciones.
+ */
+export const DISTANCIA_CERO_LETRA_MOVIMIENTO = 1.5;
+export const DISTANCIA_CERO_PALABRA = 2.3; // señas de los animales
 
 /**
  * Cuánto pesa DÓNDE está la mano (respecto a la nariz) frente a la FORMA de la mano.
@@ -60,9 +68,26 @@ export const CUADROS_SEGUIDOS_LETRA = 6;
 export const TIEMPO_MAXIMO_LETRA = 5000;
 export const DURACION_GRABACION_PALABRA = 3000;
 
+/**
+ * Pausa (ms) entre que el modelo decide y el juego dice «¡Seña registrada!».
+ * Aunque el modelo sea rápido, así el ritmo es más natural: se ve un círculo
+ * que se llena («Analizando…») en vez de un cambio brusco.
+ */
+export const PAUSA_RECONOCIMIENTO = 1500;
+
 /** Dirección interna que usa el botón «Guardar en el proyecto» de grabar.html (ver scripts/plugin-guardar-senas.ts). */
 export const RUTA_GUARDAR_SENAS = '/__faunia/guardar-senas';
 
 /** Etiquetas que se pueden grabar en grabar.html (se pueden agregar más ahí mismo). */
 export const ETIQUETAS_LETRAS = ['V', 'A', 'C', 'P', 'T', 'O', 'G'];
+
+/**
+ * Letras del abecedario LSC que tienen MOVIMIENTO. No se pueden reconocer con
+ * una sola imagen: se graban como secuencia (video) y se comparan con DTW,
+ * igual que las señas de los animales.
+ */
+export const LETRAS_CON_MOVIMIENTO = ['G', 'J', 'Ñ', 'S', 'X', 'Z'];
+
+/** En el juego, cuánto se graba una letra con movimiento desde que aparecen las manos (ms). */
+export const DURACION_GRABACION_LETRA_MOVIMIENTO = 2500;
 export const ETIQUETAS_PALABRAS = ['VACA', 'PATO', 'PAVO', 'GATO'];

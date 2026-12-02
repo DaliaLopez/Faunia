@@ -1,12 +1,13 @@
 // ─────────────────────────────────────────────────────────────
 // Historia.tsx — Pantallas de instrucciones: video de la intérprete
 // (829×560, madera 20) + panel de texto (585×560) a su derecha.
-//   ohNo G-006 · rescatemos G-009/G-093 · botonAzul G-009-2 ·
+//   ohNo G-006 · empecemosDeletrear G-009 · ahoraSena G-009 ·
+//   rescatemos G-009/G-093 · botonAzul G-009-2 (adulto o niño) ·
 //   calificarPadre G-010 · sigueCalificando G-039 · calificarNino G-058 ·
 //   verTutorial G-059 · uneInstruccion G-177 · completaInstruccion G-192
 // ─────────────────────────────────────────────────────────────
 import type { ReactNode } from 'react';
-import { BotonAccion, BotonValidacion, Escalar, EtiquetaAnimal, EtiquetaGif, FondoGranja, GifCalificar, PanelCompleto } from '../../componentes';
+import { BotonAccion, BotonValidacion, Escalar, EtiquetaAnimal, EtiquetaGif, FondoGranja, GifCalificar, PanelCompleto, type FuenteVideo } from '../../componentes';
 import { ANIMALES } from '../../data/animales';
 import type { IdHistoria } from '../../juego/flujo';
 import { BotonVolver, VideoMadera, videoAnimal, videoHistoria, videoMinirreto } from '../base/Comunes';
@@ -16,7 +17,7 @@ import { Vector } from '../base/Vectores';
 import type { PropsPantalla } from '../tipos';
 
 /** Video + panel de texto. El panel va 893 px a la derecha del video. */
-function Marco({ x0, y0, video, children, completo }: { x0: number; y0: number; video: string; children?: ReactNode; completo?: { titulo: string; subtitulo: string; parrafo: ReactNode } }) {
+function Marco({ x0, y0, video, children, completo }: { x0: number; y0: number; video: FuenteVideo; children?: ReactNode; completo?: { titulo: string; subtitulo: string; parrafo: ReactNode } }) {
   return (
     <>
       <VideoMadera caja={[x0, y0, 829, 560]} video={video} />
@@ -55,7 +56,11 @@ function GifPista() {
 
 const MANO = (x: number, y: number) => <Imagen src={DECOR.manoGuia} caja={[x, y, 111, 122]} />;
 
-export function Historia({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPantalla & { id: IdHistoria; animal?: string; ronda?: number }) {
+/** Video de una pantalla puente: el propio del animal y, si no existe, el general */
+const videoPuente = (nombre: string, animal?: string): FuenteVideo =>
+  animal && animal !== 'vaca' ? [`/videos/historia/${nombre}-${animal}.mp4`, `/videos/historia/${nombre}.mp4`] : `/videos/historia/${nombre}.mp4`;
+
+export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = 'adulto' }: PropsPantalla & { id: IdHistoria; animal?: string; ronda?: number; turno?: 'adulto' | 'nino' }) {
   const a = animal ? ANIMALES[animal] : undefined;
   const esVaca = !animal || animal === 'vaca';
   const continuar = (x = 1282) => <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: x, top: 850, width: 434, zIndex: 3 }} />;
@@ -77,6 +82,42 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPa
           <BotonAccion color="verde" texto="¡Vamos!" onClick={avanzar} style={{ left: 912, top: 828, width: 403, zIndex: 3 }} />
         </Pantalla>
       );
+
+    // ───── G-009 Pantallas puente: Empecemos a deletrear / Ahora hagamos la seña ─────
+    case 'empecemosDeletrear':
+    case 'ahoraSena': {
+      const deletrear = id === 'empecemosDeletrear';
+      const cual = esVaca ? 'primer' : 'siguiente';
+      return (
+        <Pantalla>
+          <FondoGranja escena="campo" />
+          <Marco x0={221} y0={236} video={videoPuente(deletrear ? 'G-009-deletrear' : 'G-009-sena', animal)}>
+            <Texto caja={[56, 112, 473, 96]} tamano={48} peso={700} alto={1}>
+              {deletrear ? '¡Empecemos por deletrear!' : '¡Ahora, hagamos la seña!'}
+            </Texto>
+            <Texto caja={[56, 236, 473, 200]} tamano={32} alto={1.1}>
+              {deletrear ? (
+                <>
+                  Para encontrar nuestro {cual} animal, debemos <b>deletrear su nombre en LSC</b>
+                </>
+              ) : (
+                <>
+                  Estamos cerca de encontrar nuestro {cual} animal, ahora debemos aprender cómo es su <b>seña en LSC</b>
+                </>
+              )}
+              <br />
+              <br />
+              <b style={{ fontSize: 40 }}>¡Vamos a aprender!</b>
+            </Texto>
+          </Marco>
+          <Pestana animal={animal} x={1325} y={186} />
+          <Imagen src={DECOR.adultoC} caja={[358, 563, 631, 813]} z={3} />
+          <Imagen src={DECOR.ninoB} caja={[914, 745, 351, 553]} z={3} />
+          {volver}
+          {continuar()}
+        </Pantalla>
+      );
+    }
 
     // ───── G-009 / G-093 ¡Rescatemos…! ─────
     case 'rescatemos':
@@ -107,26 +148,28 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPa
       return (
         <Pantalla>
           <FondoGranja escena="campo" />
-          <Marco x0={221} y0={236} video={animal && animal !== 'vaca' ? `/videos/historia/G-009-2-${animal}.mp4` : videoHistoria('G-009-2')}>
+          <Marco x0={221} y0={236} video={animal && animal !== 'vaca' ? [`/videos/historia/G-009-2-${animal}.mp4`, '/videos/historia/G-009-2.mp4'] : videoHistoria('G-009-2')}>
+            {/* En singular: la pista es para quien tiene el turno */}
             <Texto caja={[56, 94, 473, 48]} tamano={48} peso={700} alto={1}>
-              ¡Tienen una pista!
+              ¡Tienes una pista!
             </Texto>
             <Texto caja={[56, 158, 473, 64]} tamano={32} alto={1} alinear="center">
-              Si no saben cómo seguir, presionen el botón azul.
+              Si no sabes cómo seguir, presiona el botón azul.
             </Texto>
             <GifPista />
             {esVaca && MANO(297, 383)}
           </Marco>
           <Pestana animal={animal} x={1325} y={186} />
-          {esVaca ? (
-            <>
-              <Imagen src={DECOR.adultoE} caja={[359, 565, 557, 810]} z={3} />
-              <Vector nombre="ninoVector2" x={865} z={3} />
-            </>
-          ) : (
+          {/* Se resalta (con brillo) el zorro de quien tiene el turno: la pista es suya */}
+          {turno === 'adulto' ? (
             <>
               <Vector nombre="adultoVector1" x={324} z={3} />
               <Imagen src={DECOR.ninoB} caja={[921, 739, 340, 536]} z={3} />
+            </>
+          ) : (
+            <>
+              <Imagen src={DECOR.adultoE} caja={[359, 565, 557, 810]} z={3} />
+              <Vector nombre="ninoVector2" x={865} z={3} />
             </>
           )}
           {volver}
@@ -149,7 +192,7 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPa
       return (
         <Pantalla>
           <FondoGranja escena="campo" />
-          <Marco x0={221} y0={236} video={videoAnimal(numero, animal)}>
+          <Marco x0={221} y0={236} video={videoAnimal(numero, animal, id !== 'sigueCalificando')}>
             <Texto caja={[28, 88, 529, 48]} tamano={48} peso={700} alto={1} alinear={id === 'sigueCalificando' ? 'center' : 'left'}>
               {titulo}
             </Texto>

@@ -1,19 +1,18 @@
 // ─────────────────────────────────────────────────────────────
 // Mapa.tsx — Mapa de la granja en todas sus variantes:
-//   perdidos      G-005  animales perdidos (zorros buscando)
+//   perdidos      G-005  animales perdidos (zorros buscando) + «Continuar»
 //   buscar        G-007 / G-091  "¿Cómo encontramos…?" (tocar la silueta verde)
-//   actualizado   G-090 / G-174  animal recuperado, +puntos
+//   actualizado   G-090 / G-174  animal recuperado (barra del nivel + álbum)
 //   anuncioReto   G-175  "¡Un reto los espera…!"
 //   anuncioUltimo G-206  "¡Solo falta un reto…!"
-//   trasMinirreto G-205 / G-236  zorros chocando los cinco, +puntos
+//   trasMinirreto G-205 / G-236  zorros chocando los cinco (barra + álbum)
 //   consiguieron  G-238  "¡Consiguieron todos los animales!"
 // ─────────────────────────────────────────────────────────────
-import { useEffect } from 'react';
-import { BarraProgreso, BotonAccion, Gallinero, Zorro, rutaAnimal } from '../../componentes';
+import { BotonAccion, Gallinero, Zorro, rutaAnimal } from '../../componentes';
 import { ANIMALES, MUNDOS, type Animal, type EnMapa, type IdMundo } from '../../data/animales';
 import type { VarianteMapa } from '../../juego/flujo';
 import { useEstadoJuego } from '../../juego/estado';
-import { BotonVolver, ContadorPuntos, DialogoEn, VideoMadera, videoHistoria } from '../base/Comunes';
+import { BotonVolver, DialogoEn, ProgresoNivel, VideoMadera, videoHistoria } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { En, Imagen, Pantalla, type Caja } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
@@ -113,22 +112,16 @@ function Mano({ caja, espejo }: { caja: Caja; espejo?: boolean }) {
  * animales ya rescatados se pueden tocar para volver a jugarlos (alRepetir).
  */
 export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }: PropsPantalla & { variante: VarianteMapa; mundo: IdMundo; animal?: string; ronda?: number; alRepetir?: (animal: string) => void }) {
-  const { rescatados, puntos, minirretos } = useEstadoJuego();
+  const { rescatados } = useEstadoJuego();
   const datos: Animal | undefined = animal ? ANIMALES[animal] : undefined;
-  const progreso = rescatados.length + minirretos;
-
-  // G-005 no tiene botón: pasa sola (o al tocar la pantalla)
-  useEffect(() => {
-    if (variante !== 'perdidos') return;
-    const t = setTimeout(avanzar, 5000);
-    return () => clearTimeout(t);
-  }, [variante, avanzar]);
+  // Home del nivel: barra de progreso con el álbum a la derecha (centrados arriba)
+  const home = variante === 'actualizado' || variante === 'trasMinirreto';
 
   const familia: Familia = variante === 'actualizado' || variante === 'trasMinirreto' ? 'actualizado' : variante === 'consiguieron' || variante === 'anuncioUltimo' ? 'final' : 'buscar';
 
   return (
     <Pantalla>
-      <div onClick={variante === 'perdidos' ? avanzar : undefined} style={{ position: 'absolute', inset: 0 }}>
+      <div style={{ position: 'absolute', inset: 0 }}>
         <Escenario mundo={mundo} rescatados={rescatados} familia={familia} resaltado={variante === 'buscar' ? animal : undefined} alTocar={avanzar} alRepetir={alRepetir} />
 
         {variante === 'perdidos' && (
@@ -137,6 +130,9 @@ export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }
             <Frente>
               <Imagen src={`${M}/zorros-buscando-1.png`} caja={[609, 377, 438, 586]} />
               <Imagen src={`${M}/zorros-buscando-2.png`} caja={[932, 540, 323, 420]} />
+              {/* G-005: ya no avanza solo ni tocando el fondo, solo con este botón (es el inicio: lo señala la mano) */}
+              <BotonAccion color="azul" texto="Continuar" onClick={avanzar} guiado style={{ left: 743, top: 850, width: 434 }} />
+              <Mano caja={[1095, 912, 111, 122]} />
             </Frente>
           </>
         )}
@@ -150,8 +146,6 @@ export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }
               return <Imagen key={rol} src={DECOR[c.decor]} caja={c.caja} espejo={c.espejo} z={c.detras ? CAPA.casita - 1 : CAPA.encima} />;
             })}
             <Frente>
-              <BarraProgreso progreso={progreso} style={{ position: 'absolute', left: 496, top: 93 }} />
-              <ContadorPuntos x={1121} y={93} texto={`+${puntos}`} />
               <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 743, top: 862, width: 434 }} />
             </Frente>
           </>
@@ -161,8 +155,6 @@ export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }
 
         {variante === 'trasMinirreto' && (
           <Frente>
-            <BarraProgreso progreso={progreso} style={{ position: 'absolute', left: 496, top: 93 }} />
-            <ContadorPuntos x={1121} y={93} texto={`+${puntos}`} />
             <Imagen src={DECOR.zorrosChocaCinco} caja={[586, 297, 680, 638]} />
             <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 743, top: 862, width: 434 }} />
           </Frente>
@@ -180,6 +172,13 @@ export function Mapa({ avanzar, retroceder, variante, mundo, animal, alRepetir }
         <div style={{ position: 'absolute', zIndex: CAPA.frente + 1 }} onClick={(e) => e.stopPropagation()}>
           <BotonVolver x={68} y={68} onClick={retroceder} />
         </div>
+        {home && (
+          <div style={{ position: 'absolute', inset: 0, zIndex: CAPA.frente + 1, pointerEvents: 'none' }}>
+            <div style={{ pointerEvents: 'auto' }}>
+              <ProgresoNivel x={581} y={70} mundo={mundo} conAlbum />
+            </div>
+          </div>
+        )}
       </div>
     </Pantalla>
   );

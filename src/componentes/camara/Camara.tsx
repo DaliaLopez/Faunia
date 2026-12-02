@@ -8,7 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties, RefObject } from 'react';
 import BordeTrazo from '../base/BordeTrazo';
-import VideoLSC from '../base/VideoLSC';
+import VideoLSC, { type FuenteVideo } from '../base/VideoLSC';
 import { InsigniaEstado } from '../juego/Juego';
 import './camara.css';
 
@@ -121,7 +121,7 @@ export function CamaraJugador({
   /** En "validado": ✓ o ✗ */
   resultado?: 'correcto' | 'error';
   /** Video de la seña que se muestra encima de la cámara (pista, borde azul) */
-  pista?: string;
+  pista?: FuenteVideo;
   /** MediaPipe todavía está cargando (se muestra "Preparando la cámara…") */
   cargando?: boolean;
   videoRef?: RefObject<HTMLVideoElement | null>;
@@ -160,7 +160,7 @@ export function CamaraJugador({
 
 // ───────────── Video de la intérprete (322×279) ─────────────
 
-export function VideoInterpreteLSC({ video, imagen, style, className = '' }: { video?: string; imagen?: string; style?: CSSProperties; className?: string }) {
+export function VideoInterpreteLSC({ video, imagen, style, className = '' }: { video?: FuenteVideo; imagen?: string; style?: CSSProperties; className?: string }) {
   return (
     <div className={`video-interprete ${className}`} style={style}>
       <VideoLSC src={video} imagen={imagen} className="video-interprete__medio" />

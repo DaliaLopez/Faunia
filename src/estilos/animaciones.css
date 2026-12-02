@@ -1,0 +1,132 @@
+/* ─────────────────────────────────────────────────────────────
+   animaciones.css — Micro-interacciones reutilizables de Faunia.
+   Todas mueven con transform (translate / scale) y opacity: nunca
+   empujan otros elementos ni deforman a los personajes.
+   «Menos animaciones» (Ajustes) las apaga desde global.css.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Sello que vuela al álbum y pulso del ícono al recibirlo ── */
+@keyframes vuelo-sello {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--escala));
+    opacity: 0;
+  }
+}
+
+@keyframes pulso-album {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25));
+  }
+  40% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 22px #ffe066) drop-shadow(0 0 8px #fff);
+  }
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25));
+  }
+}
+
+/* ── Círculo «Analizando…» (la duración la pone el componente) ── */
+@keyframes llenar-circulo {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Mano indicadora: toca 3 veces (arriba → abajo) y se desvanece ── */
+.mano-guia-animada {
+  animation:
+    mano-toca 0.8s ease-in-out 3,
+    mano-desvanece 0.45s ease 2.4s forwards;
+}
+
+@keyframes mano-toca {
+  0%,
+  100% {
+    transform: translateY(-14px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes mano-desvanece {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Con «Menos animaciones» la mano se queda quieta y visible */
+[data-menos-animaciones] .mano-guia-animada {
+  animation: none !important;
+}
+
+/* ── Elemento que señala la mano ──
+   Mientras la mano toca (2,4 s): como si tuviera el cursor encima.
+   Después: resplandor suave hasta que lo presionen (al presionarlo la
+   pantalla cambia y el resplandor desaparece). */
+.guiado {
+  animation:
+    guiado-hover 2.4s ease both,
+    guiado-resplandor 1.8s ease-in-out 2.4s infinite;
+}
+
+@keyframes guiado-hover {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  12%,
+  88% {
+    transform: scale(1.05);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes guiado-resplandor {
+  0%,
+  100% {
+    box-shadow: var(--sombra), 0 0 14px 4px rgba(255, 214, 64, 0.55);
+  }
+  50% {
+    box-shadow: var(--sombra), 0 0 30px 12px rgba(255, 214, 64, 0.85);
+  }
+}
+
+/* Si pasan el cursor, el hover normal manda (independiente de la mano) */
+.boton-accion.guiado:hover:not(:disabled) {
+  animation: guiado-resplandor 1.8s ease-in-out infinite;
+}
+
+/* ── Zorros: dos saltitos cuando cambia el turno ── */
+.salto-turno {
+  animation: salto-turno 1.1s ease-out 0.3s both;
+}
+
+@keyframes salto-turno {
+  0%,
+  44%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-34px);
+  }
+  66% {
+    transform: translateY(-20px);
+  }
+  84% {
+    transform: translateY(0);
+  }
+}
