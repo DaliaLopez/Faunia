@@ -40,7 +40,7 @@ function Base({ children, retroceder }: { children: ReactNode; retroceder: () =>
     <Pantalla>
       <FondoGranja escena="establo" />
       <BotonVolver x={100} y={857} onClick={retroceder} circular />
-      <ProgresoNivel x={670} y={44} />
+      <ProgresoNivel />
       {children}
     </Pantalla>
   );
@@ -51,6 +51,9 @@ function Base({ children, retroceder }: { children: ReactNode; retroceder: () =>
 type FaseUnir = 'inicio' | 'eligiendo' | 'elegida' | 'correcta' | 'incorrecta';
 
 /** Colores de la línea y los puntos (Figma) */
+/** Pausa entre un video y el siguiente en la cola del minirreto «une» */
+const MS_ENTRE_VIDEOS = 900;
+
 const COLOR_LINEA = {
   uniendo: { linea: '#00e1ff', punto: '#02bbd4' },
   correcta: { linea: '#72ec00', punto: '#62c505' },
@@ -95,6 +98,45 @@ export function MinirretoUnir({ avanzar, retroceder, animales }: PropsPantalla &
   const [selIzq, setSelIzq] = useState<number | null>(null);
   const [selDer, setSelDer] = useState<number | null>(null);
   const [hechas, setHechas] = useState<string[]>([]); // ids ya unidos
+
+  // ── Cola de videos ──
+  // Al empezar, los videos de la intérprete se ven UNO POR UNO (de arriba hacia
+  // abajo), con una pausa corta entre cada uno, y la cola vuelve a empezar hasta
+  // que unan todas las parejas. Un clic en una tarjeta reproduce ese video.
+  const [senales, setSenales] = useState<number[]>(() => derecha.map(() => 0));
+  const enCola = useRef(-1); // índice del video que está sonando por la cola
+  const faseRef = useRef(fase);
+  faseRef.current = fase;
+  const hechasRef = useRef(hechas);
+  hechasRef.current = hechas;
+  const reproducirVideo = (i: number) => setSenales((s) => s.map((v, k) => (k === i ? v + 1 : v)));
+  const siguienteEnCola = () => {
+    const pendientes = derecha.map((d, i) => (hechasRef.current.includes(d.id) ? -1 : i)).filter((i) => i >= 0);
+    if (pendientes.length === 0) return;
+    const prox = pendientes.find((i) => i > enCola.current) ?? pendientes[0];
+    enCola.current = prox;
+    reproducirVideo(prox);
+  };
+  const alTerminarVideo = (i: number) => {
+    if (i !== enCola.current) return; // lo reprodujo un clic: la cola sigue sola
+    setTimeout(() => {
+      if (faseRef.current === 'eligiendo') siguienteEnCola();
+      else enCola.current = i; // retoma cuando vuelvan a elegir
+    }, MS_ENTRE_VIDEOS);
+  };
+  // Arranca (o retoma) la cola cada vez que vuelven a elegir
+  const colaActiva = useRef(false);
+  useEffect(() => {
+    if (fase !== 'eligiendo') {
+      colaActiva.current = false;
+      return;
+    }
+    if (colaActiva.current) return;
+    colaActiva.current = true;
+    const t = setTimeout(siguienteEnCola, MS_ENTRE_VIDEOS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fase]);
 
   // Al elegir los dos lados: «¡Listo! Ya eligieron una pareja» → resultado
   useEffect(() => {
@@ -141,7 +183,8 @@ export function MinirretoUnir({ avanzar, retroceder, animales }: PropsPantalla &
   const resaltado = (lado: 'izq' | 'der', i: number) => {
     const id = (lado === 'izq' ? izquierda : derecha)[i].id;
     if (hechas.includes(id)) return 'hecha';
-    if ((lado === 'izq' ? selIzq : selDer) === i) return fase === 'correcta' ? 'hecha' : 'elegida';
+    // Pareja equivocada: el resplandor pasa de azul a rojo
+    if ((lado === 'izq' ? selIzq : selDer) === i) return fase === 'correcta' ? 'hecha' : fase === 'incorrecta' ? 'incorrecta' : 'elegida';
     return '';
   };
 
@@ -186,9 +229,17 @@ export function MinirretoUnir({ avanzar, retroceder, animales }: PropsPantalla &
         </button>
       ))}
       {derecha.map((a, i) => (
-        <button key={a.id} className={`tarjeta-mini ${resaltado('der', i)}`} onClick={() => elegir('der', i)} style={{ left: cajaDer(i)[0], top: cajaDer(i)[1], width: ancho, height: alto }} aria-label={`Seña ${a.palabra}`}>
+        // Un clic reproduce el video; doble clic elige la tarjeta (insignia «x2»)
+        <button
+          key={a.id}
+          className={`tarjeta-mini ${resaltado('der', i)}`}
+          onClick={() => reproducirVideo(i)}
+          onDoubleClick={() => elegir('der', i)}
+          style={{ left: cajaDer(i)[0], top: cajaDer(i)[1], width: ancho, height: alto }}
+          aria-label={`Seña ${a.palabra}: un clic la reproduce, doble clic la elige`}
+        >
           <div style={{ transform: `scale(${escala})`, transformOrigin: '0 0' }}>
-            <TarjetaVideoSena video={a.videoSena} conFoto={i === 0} />
+            <TarjetaVideoSena video={a.videoSena} conFoto={i === 0} senal={senales[i]} alTerminar={() => alTerminarVideo(i)} dobleClic />
           </div>
         </button>
       ))}

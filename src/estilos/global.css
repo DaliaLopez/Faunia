@@ -47,6 +47,8 @@
 
   /* Sombras de Figma */
   --sombra: 0 6px 4px rgba(0, 0, 0, 0.25);
+  /* Resplandor azul del zorro que tiene el turno */
+  --destello-turno: drop-shadow(0 0 14px rgba(0, 225, 255, 0.85)) drop-shadow(0 0 30px rgba(0, 190, 255, 0.55));
 
   /* Solo para las páginas internas de prueba */
   --gris: #8a8a8a;
@@ -146,6 +148,16 @@ textarea {
   border: none;
   background: none;
   cursor: pointer;
+}
+
+/* Capa oscura sobre el video solo mientras está quieto con el botón ▶ encima */
+.video-lsc__velo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: aparecer 0.25s ease both;
 }
 
 /* Botón ▶ encima de los videos (cuando están quietos): borde de madera,

@@ -109,6 +109,58 @@
   animation: guiado-resplandor 1.8s ease-in-out infinite;
 }
 
+/* ── Botones ✓ / ↻: el que corresponde al resultado salta y brilla ── */
+.validacion.recomendado:not(:disabled) {
+  animation: salto-boton 1.6s ease-in-out infinite;
+}
+
+.validacion--correcto.recomendado:not(:disabled) {
+  filter: drop-shadow(0 0 14px rgba(6, 221, 67, 0.95)) drop-shadow(0 0 28px rgba(6, 221, 67, 0.6));
+}
+
+.validacion--repetir.recomendado:not(:disabled) {
+  filter: drop-shadow(0 0 14px rgba(255, 194, 26, 0.95)) drop-shadow(0 0 28px rgba(255, 194, 26, 0.6));
+}
+
+/* ── Botones principales: un saltito cada 3 s con resplandor debajo; al presionar se detiene ── */
+.boton-accion:not(:disabled) {
+  animation: salto-boton 3s ease-in-out infinite;
+  box-shadow: var(--sombra), 0 10px 24px -4px var(--resplandor-boton, rgba(9, 156, 254, 0.55));
+}
+
+.boton-accion--verde:not(:disabled) {
+  --resplandor-boton: rgba(0, 200, 60, 0.55);
+}
+
+.boton-accion:active:not(:disabled) {
+  animation: none;
+}
+
+/* Si además lo señala la mano: «hover» + resplandor (y sigue saltando) */
+.boton-accion.guiado:not(:disabled) {
+  animation:
+    guiado-hover 2.4s ease both,
+    guiado-resplandor 1.8s ease-in-out 2.4s infinite,
+    salto-boton 3s ease-in-out infinite;
+}
+
+@keyframes salto-boton {
+  0%,
+  78%,
+  100% {
+    translate: 0 0;
+  }
+  86% {
+    translate: 0 -12px;
+  }
+  93% {
+    translate: 0 0;
+  }
+  96% {
+    translate: 0 -4px;
+  }
+}
+
 /* ── Zorros: dos saltitos cuando cambia el turno ── */
 .salto-turno {
   animation: salto-turno 1.1s ease-out 0.3s both;
@@ -128,5 +180,20 @@
   }
   84% {
     transform: translateY(0);
+  }
+}
+
+/* ── Álbum: el libro se abre desde el lomo ── */
+@keyframes abrir-album {
+  0% {
+    transform: perspective(1600px) rotateX(18deg) scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(1600px) rotateX(0) scale(1);
+    opacity: 1;
   }
 }

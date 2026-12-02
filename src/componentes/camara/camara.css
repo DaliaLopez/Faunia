@@ -56,32 +56,91 @@
   position: absolute;
 }
 
+/* Mensaje propio en la cámara en espera (p. ej. «Usa una sola mano» en el deletreo) */
+.marco-captura__aviso {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 300px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.marco-captura__aviso strong {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.marco-captura__aviso > span:not(.aviso-una-mano__icono) {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* La instrucción de «Comenzar», separada con una línea fina */
+.marco-captura__aviso small {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 2px solid rgba(255, 255, 255, 0.45);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  opacity: 0.95;
+}
+
+.marco-captura__aviso small b {
+  font-weight: 800;
+}
+
+/* Ícono de la mano: círculo crema con borde dorado, como las insignias del juego */
+.aviso-una-mano__icono {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  margin-bottom: 2px;
+  border: 4px solid var(--amarillo);
+  border-radius: 50%;
+  background: var(--crema);
+  color: var(--cafe-texto);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Mensaje antes de prender la cámara: grande para que se lea bien */
 .marco-captura__texto {
   position: absolute;
   transform: translateX(-50%);
   color: #fff;
-  font-size: 22.186px;
-  font-weight: 500;
+  font-size: 30px;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .marco-captura__texto strong {
   display: block;
-  font-size: 27.6px;
-  font-weight: 700;
+  font-size: 36px;
+  font-weight: 800;
 }
 
 .marco-captura__texto--horizontal {
   left: 350px;
-  top: 192px;
-  width: 440px;
+  top: 186px;
+  width: 560px;
 }
 
 .marco-captura__texto--vertical {
-  left: 175.86px;
-  top: 204px;
-  width: 205.726px;
+  left: 177px;
+  top: 192px;
+  width: 300px;
 }
 
 .marco-captura__texto--vertical strong {

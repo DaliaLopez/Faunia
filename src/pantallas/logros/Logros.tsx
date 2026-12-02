@@ -3,8 +3,9 @@
 //   Modales:      excelenteDeletreo G-037 · senaPerfecta G-055 · excelenteCartas G-088 ·
 //                 unionPerfecta G-190 · palabrasPerfectas G-203 · sinSena (danta)
 //   Celebración:  loHicimos G-038 · selloCooperacion G-056 («Recompensa · Sello»:
-//                 el sello de cada animal) · loLograron G-089 ·
-//                 loHicieronBienUnir G-191 · loHicieronBienCompletar G-204
+//                 el sello de cada animal; «Guardar» → «¡Sello guardado!») · loLograron G-089 ·
+//                 loHicieronBienUnir G-191 «¡Unión perfecta!» ·
+//                 loHicieronBienCompletar G-204 «¡Palabras perfectas!»
 // Los premios (sello, animal rescatado, minirreto) se entregan UNA vez.
 // Ya no hay monedas: el único premio son los sellos del álbum.
 // ─────────────────────────────────────────────────────────────
@@ -26,9 +27,9 @@ import {
 import { ANIMALES, fotoLetra } from '../../data/animales';
 import { selloPorId } from '../../data/sellos';
 import { capturas } from '../../juego/capturas';
-import { premiar } from '../../juego/estado';
+import { juego, premiar } from '../../juego/estado';
 import type { IdCelebracion, IdLogro } from '../../juego/flujo';
-import { BotonVolver, videoAnimal, videoMinirreto } from '../base/Comunes';
+import { BARRA, BotonVolver, videoAnimal, videoMinirreto } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { Imagen, Pantalla } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
@@ -94,7 +95,7 @@ export function Logro({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPanta
         <>
           <Imagen src={DECOR.adultoA} caja={[487, 694, 447, 650]} />
           <Imagen src={DECOR.ninoA} caja={[920, 790, 337, 475]} />
-          <BotonVolver x={68} y={68} onClick={retroceder} />
+          <BotonVolver x={100} y={868} onClick={retroceder} circular />
         </>
       )}
     </Pantalla>
@@ -115,15 +116,20 @@ export function SinSena({ avanzar, retroceder, animal }: PropsPantalla & { anima
   );
 }
 
-/** Caja del sello grande en «Recompensa · Sello» y del ícono del álbum (arriba a la derecha) */
+/** Caja del sello grande en «Recompensa · Sello» y del ícono del álbum (arriba, a la izquierda de «Salir») */
 const CAJA_SELLO: [number, number, number, number] = [960 - 400, 150, 800, 800];
-const CAJA_ALBUM: [number, number, number, number] = [1736, 48, 124, 124];
+const CAJA_ALBUM: [number, number, number, number] = [BARRA.salirX - 32 - 124, BARRA.centroY - 62, 124, 124];
+/** Tiempo que tarda el sello en llegar al álbum (sello-volador en recompensas.css) */
+const MS_VUELO = 900;
 
 export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave }: PropsPantalla & { id: IdCelebracion; animal?: string; ronda?: number; clave: string }) {
   const a = animal ? ANIMALES[animal] : undefined;
   const sello = id === 'selloCooperacion' ? selloPorId(a?.sello ?? 'cooperacion') : undefined;
-  // «Recompensa · Sello»: primero «Reclamar» (el sello vuela al álbum), luego «Continuar»
-  const [fase, setFase] = useState<'reclamar' | 'volando' | 'reclamado'>('reclamar');
+  // «Recompensa · Sello»: primero «Guardar» (el sello vuela al álbum), luego «Continuar».
+  // Si el sello ya estaba guardado (p. ej. volvieron del álbum o repiten el animal), sale «Continuar».
+  const [fase, setFase] = useState<'reclamar' | 'volando' | 'reclamado'>(() =>
+    sello && juego.obtener().sellosGanados.includes(sello.id) ? 'reclamado' : 'reclamar',
+  );
 
   // Entregar el premio al llegar (una sola vez). El sello se entrega al reclamarlo.
   useEffect(() => {
@@ -131,17 +137,19 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
     if (id === 'loHicieronBienCompletar') premiar(clave, (e) => ({ minirretos: Math.max(e.minirretos, ronda) }));
   }, [id, animal, clave, ronda]);
 
-  const reclamar = () => {
+  const guardar = () => {
     if (!sello || fase !== 'reclamar') return;
-    premiar(clave, (e) => ({ sellosGanados: e.sellosGanados.includes(sello.id) ? e.sellosGanados : [...e.sellosGanados, sello.id] }));
     setFase('volando');
   };
-  // El sello llega al álbum (~0,9 s) → pulso del ícono y aparece «Continuar»
+  // El sello llega al álbum → se guarda (sube el número del ícono), pulso, «¡Sello guardado!» y «Continuar»
   useEffect(() => {
-    if (fase !== 'volando') return;
-    const t = setTimeout(() => setFase('reclamado'), 900);
+    if (fase !== 'volando' || !sello) return;
+    const t = setTimeout(() => {
+      premiar(clave, (e) => ({ sellosGanados: e.sellosGanados.includes(sello.id) ? e.sellosGanados : [...e.sellosGanados, sello.id] }));
+      setFase('reclamado');
+    }, MS_VUELO);
     return () => clearTimeout(t);
-  }, [fase]);
+  }, [fase, sello, clave]);
 
   const rayosGrandes = id === 'selloCooperacion' || id === 'loHicieronBienUnir' || id === 'loHicieronBienCompletar';
   const confeti: [number, number, number, number] =
@@ -150,7 +158,7 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
 
   let boton = <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 1384, top: 862, width: 434, zIndex: 2 }} />;
   if (id === 'loLograron') boton = <BotonAccion color="verde" texto="¡Vamos!" onClick={avanzar} style={{ left: 1415, top: 862, width: 403, zIndex: 2 }} />;
-  if (sello && fase !== 'reclamado') boton = <BotonAccion color="verde" texto="Reclamar" onClick={reclamar} desactivado={fase === 'volando'} style={{ left: 1384, top: 862, width: 434, zIndex: 2 }} />;
+  if (sello && fase !== 'reclamado') boton = <BotonAccion color="verde" texto="Guardar" onClick={guardar} desactivado={fase === 'volando'} style={{ left: 1384, top: 862, width: 434, zIndex: 2 }} />;
 
   return (
     <Pantalla>
@@ -174,6 +182,12 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
           <Imagen src={sello.imagen} caja={CAJA_SELLO} ajuste="contain" />
           <IconoAlbum x={CAJA_ALBUM[0]} y={CAJA_ALBUM[1]} tamano={CAJA_ALBUM[2]} recibiendo={fase === 'reclamado'} />
           {fase === 'volando' && <SelloVolador id={sello.id} desde={CAJA_SELLO} hasta={CAJA_ALBUM} />}
+          {fase === 'reclamado' && (
+            // position va en línea: .borde-fuera la cambiaría a relative
+            <span className="sello-guardado borde-fuera" style={{ position: 'absolute', right: 1920 - CAJA_ALBUM[0] + 28, top: BARRA.centroY - 36 }}>
+              ¡Sello guardado!
+            </span>
+          )}
         </>
       )}
 
@@ -188,12 +202,9 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
 
       {(id === 'loHicieronBienUnir' || id === 'loHicieronBienCompletar') && (
         <>
-          <LetreroTitulo texto="¡Lo hicieron bien!" style={{ position: 'absolute', left: 539, top: 104, width: 741, height: 157 }} />
-          {id === 'loHicieronBienUnir' ? (
-            <Imagen src={DECOR.zorrosChocaCinco} caja={[507, 256, 826, 774]} />
-          ) : (
-            <Imagen src={DECOR.zorrosColasUnidas} caja={[477, 176, 845, 845]} />
-          )}
+          {/* En Figma estas celebraciones reemplazaron a los modales de «¡Unión perfecta!» y «¡Palabras perfectas!» */}
+          <LetreroTitulo texto={id === 'loHicieronBienUnir' ? '¡Unión perfecta!' : '¡Palabras perfectas!'} style={{ position: 'absolute', left: 960, top: 90, height: 157, transform: 'translateX(-50%)' }} />
+          <Imagen src="/assets/recompensas/zorros-saltando.png" caja={[555, 250, 811, 800]} />
         </>
       )}
     </Pantalla>
