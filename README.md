@@ -156,34 +156,25 @@ elegir) y **probar con el Arduino real**.
 - El video de la G que sale en "Conocer el animal" (`public/videos/letras/g.mp4`) es
   `G-10`, donde la mano se ve pequeña: se puede cambiar por G-7 o G-8.
 
-**3. Elegir los videos de estas pantallas** (todavía no tienen)
-- **¿Está bien?** (panel de calificar): `public/videos/historia/esta-bien.mp4`. No hay uno
-  en los diálogos de la profe; mientras tanto el recuadro dice «Falta el video» (durante
-  la pista se ve la foto de la letra o la seña de referencia).
-  Al elegir «Bien» o «Repetir» la intérprete hace esa seña: `bien.mp4` y `repetir.mp4`.
-- Pantallas nuevas de Figma: **Empecemos/Sigamos deletreando** `G-009-deletrear.mp4` ·
-  **Ahora hagamos la seña** `G-009-sena.mp4` · **¡Hora de practicar!** `G-009-practicar.mp4` ·
-  **¡Vamos a intentarlo!** `G-009-intentarlo.mp4` (cada animal puede tener el suyo:
-  `G-009-sena-pato.mp4`…). «¡Aprendamos a escribir!» usa `G-059.mp4`.
-- Bienvenida (G-002)
-- ¡Rescatemos nuestro primer / siguiente animal! (G-009 vaca / G-093 pato)
-- ¡Sigue calificando! (G-039)
-- ¡Excelente! del turno del niño (G-088)
-- ¡Unión perfecta! (G-190) y ¡Palabras perfectas! (G-203)
-- Anuncio del último reto (G-206)
-- ¡Consiguieron todos los animales! (G-238)
+**3. Elegir los videos de estas pantallas** (todavía no tienen; se copian a
+`public/videos/historia/` con el nombre indicado)
 
-Videos que todavía no se usan (para escoger): Turno del adulto / del niño,
-¡Es hora de recuperar nuestro primer animal!, Ya conocen cómo se escribe y se hace…,
-¡Ya conocen cómo se dice…!, ¡Vamos a empezar!, ¡Vamos a encontrarlos!, ¡Juguemos!,
-¡Somos un equipo! ¡Empecemos!, Ahora, haz la seña de la vaca…, El adulto ya terminó…,
-Te daremos la pista…, Vuelve a hacer la letra…, Uniremos el dibujo del animal…,
-Usa tus cartas físicas…, ¡Han recuperado a su primer animal!, ¡Intentémoslo de nuevo!…,
-¡Lo hicimos excelente!, ¡Lo lograron!, ¡Muy bien!, Avanzar al siguiente nivel,
-Selecciona la casilla…, ¿Qué letra quedó mal?…, y los de botones (Continuar,
-Comenzar, Volver, Volver a la granja, Enviar pista, Finalizar).
-Para poner uno: copiarlo a `public/videos/historia/` con el código de la pantalla
-(por ejemplo `G-002.mp4`).
+| Pantalla | Archivo | Sugerencia (diálogos sin usar) |
+|---|---|---|
+| Bienvenida | `G-002.mp4` | «¡Juguemos!» |
+| ¡Empecemos por deletrear! (vaca) · ¡Sigamos deletreando! (los demás) | `G-009-deletrear.mp4` | «¡Es hora de recuperar nuestro primer animal!» (vaca) / «¡Vamos a empezar!» |
+| ¡Rescatemos nuestro primer / siguiente animal! | `G-009.mp4` (vaca) · `G-093.mp4` (los demás) | «Ya conocen cómo se escribe y se hace en lengua de…» |
+| ¡Ahora, hagamos la seña! | `G-009-sena.mp4` | «¡Ya conocen cómo se dice…! Recuerden que el primer…» |
+| ¡Hora de practicar! | `G-009-practicar.mp4` | «Ahora, haz la seña de la vaca. Presiona Comenzar…» (solo sirve para la vaca) |
+| ¡Vamos a intentarlo! | `G-009-intentarlo.mp4` | «Usa tus cartas físicas. Sigue los pasos para formar…» |
+| La intérprete hace «Bien» / «Repetir» (panel ¿Está bien?) | `bien.mp4` · `repetir.mp4` | «¡Muy bien!» / «¡Intentémoslo de nuevo! Recuerda el deletreo.» |
+| ¡Excelente! (al terminar las cartas) | `G-088.mp4` | «¡Lo lograron!» |
+| Anuncio del último reto | `G-206.mp4` | (ninguno encaja: grabarlo) |
+| ¡Consiguieron todos los animales! | `G-238.mp4` | «Avanzar al siguiente nivel.» |
+
+El panel **¿Está bien?** usa «El adulto ya terminó. Ahora, ¿cómo le fue? Elige un…»
+(`esta-bien.mp4`). Para pato, pavo y gato, si no hay un video propio
+(`G-093-pato.mp4`, `G-009-sena-pato.mp4`…) se usa el general.
 
 **4. Otras cosas por decidir o mejorar**
 - Videos de las letras para el panel "¿Está bien?" del deletreo
@@ -197,7 +188,6 @@ Para poner uno: copiarlo a `public/videos/historia/` con el código de la pantal
 - Pantallas inventadas porque no estaban en Figma (revisar si gustan): "Próximamente",
   el aviso de la danta (no tiene seña propia) y "No pudimos leer la carta".
 - La tarjeta del participante 2 dice "Rol oyente" como en Figma (¿debería decir otra cosa?).
-- La pregunta de cuál foto de la P usar (P.jpg o P-2.jpg) sigue abierta.
 
 ## Páginas
 
@@ -455,4 +445,5 @@ de Figma tal cual (x, y, ancho, alto en píxeles).
 ### Fotos del abecedario
 
 Las originales están en `../ABC Mónica Carmona/` (muy pesadas). Para regenerar las
-versiones web: `npm run letras`. La foto `P-1.jpg` se guarda como `P-2.jpg`.
+versiones web: `npm run letras`. La foto `P-1.jpg` se guarda como `P-2.jpg`, pero el juego
+usa solo `P.jpg`.

@@ -9,25 +9,89 @@
   animation: aparecer 0.25s ease both;
 }
 
-/* Título junto a la flecha de atrás: blanco con sombra suave (como en Figma) */
-.album__titulo {
-  position: absolute;
-  left: 236px;
-  top: 96px;
-  margin: 0;
-  color: #fff;
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+/* Al cerrar, el fondo se aclara poco a poco hasta volver a la pantalla */
+.album--cerrando {
+  animation: album-fondo-sale 0.75s ease both;
 }
 
-/* El libro se abre: entra girando desde el lomo (animaciones.css) */
+/* El libro se abre: entra desde el lomo (animaciones.css) */
 .album__libro {
   position: absolute;
   inset: 0;
   transform-origin: 50% 55%;
+  perspective: 2200px;
   animation: abrir-album 0.6s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+/* Cerrando: después de doblar la página, el libro cerrado se encoge y se va */
+.album--cerrando .album__libro {
+  animation: alejar-libro 0.35s ease-in 0.4s both;
+}
+
+/* Cada mitad ocupa todo el lienzo y se recorta en el lomo (x = 960) */
+.album__mitad {
+  position: absolute;
+  inset: 0;
+}
+
+.album__mitad--izquierda {
+  clip-path: inset(0 50% 0 0);
+}
+
+/* La mitad derecha gira sobre el lomo; adentro, la página (adelante) y la tapa (atrás) */
+.album__mitad--derecha {
+  transform-origin: 960px 50%;
+  transform-style: preserve-3d;
+}
+
+.album--cerrando .album__mitad--derecha {
+  animation: doblar-pagina 0.45s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+.album__pagina {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 50%);
+  backface-visibility: hidden;
+}
+
+/* Tapa de cuero (lado de atrás de la página derecha): mismo café del libro, con costura */
+.album__tapa {
+  position: absolute;
+  left: 960px;
+  top: 207px;
+  width: 712px;
+  height: 768px;
+  display: grid;
+  place-items: center;
+  border-radius: 0 44px 44px 0;
+  background: linear-gradient(135deg, #cf5a1e 0%, #b8460f 55%, #9c3a0c 100%);
+  box-shadow: inset 0 0 0 6px #8a320a, inset 0 0 40px rgba(0, 0, 0, 0.25);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+/* Costura punteada de la tapa */
+.album__tapa::before {
+  content: '';
+  position: absolute;
+  inset: 26px;
+  border: 5px dashed rgba(255, 236, 210, 0.85);
+  border-radius: 0 26px 26px 0;
+}
+
+.album__tapa-estrella {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  border: 10px solid #fff3dc;
+  border-radius: 24px;
+  background: #1f86e8;
+  color: var(--amarillo);
+  font-size: 96px;
+  line-height: 1;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* Sello ganado: un poco más grande que la silueta para tapar su borde punteado */

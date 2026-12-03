@@ -13,7 +13,7 @@ export const ABECEDARIO = [...'ABCDEFGHIJKLMN', 'Ñ', ...'OPQRSTUVWXYZ'];
 export const FOTOS_LETRAS: Record<string, string[]> = Object.fromEntries(
   ABECEDARIO.map((letra) => [letra, [`/assets/letras/${letra}.jpg`]]),
 );
-FOTOS_LETRAS['P'].push('/assets/letras/P-2.jpg'); // segunda foto de la P
+// La P usa solo P.jpg (decisión del equipo). P-2.jpg queda en la carpeta, pero ya no se usa.
 
 /** Foto principal de una letra (para tarjetas y pistas). */
 export function fotoLetra(letra: string) {
