@@ -87,9 +87,11 @@ export function videoPanel(
   pregunta: FuenteVideo = VIDEO_ESTA_BIEN,
   senal = 0,
 ): MedioPanel {
-  if (momento === 'pista') return referencia;
-  if (momento === 'aprobada') return { video: VIDEO_BIEN };
-  if (momento === 'repetir') return { video: VIDEO_REPETIR };
+  // `senal` va en TODOS los casos con el mismo valor: si se quitara (p. ej. mientras suena
+  // «Bien») y luego volviera, el video lo tomaría como una orden nueva y repetiría la pregunta
+  if (momento === 'pista') return { ...referencia, senal };
+  if (momento === 'aprobada') return { video: VIDEO_BIEN, senal };
+  if (momento === 'repetir') return { video: VIDEO_REPETIR, senal };
   // La pregunta suena cuando toca calificar (`senal` cambia al llegar a «revisa»), no al abrir
   // la pantalla; mientras tanto queda quieta con el botón ▶ para verla cuando quieran
   return { video: pregunta, autoReproducir: false, senal };
