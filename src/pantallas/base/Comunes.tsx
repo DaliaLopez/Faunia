@@ -42,10 +42,23 @@ export function DialogoEn({ caja, children, style }: { caja: Caja; children: Rea
 }
 
 /** Video de la intérprete con borde de madera por fuera (20 px, radio 32). `retraso`: espera antes de reproducirse (ms). */
-export function VideoMadera({ caja, video, grosor = 20, retraso }: { caja: Caja; video?: FuenteVideo; grosor?: number; retraso?: number }) {
+export function VideoMadera({
+  caja,
+  video,
+  grosor = 20,
+  retraso,
+  vacio = false,
+}: {
+  caja: Caja;
+  video?: FuenteVideo;
+  grosor?: number;
+  retraso?: number;
+  /** Marco en blanco a propósito (pantallas que el equipo decidió dejar sin video) */
+  vacio?: boolean;
+}) {
   return (
     <div className="borde-fuera" style={{ ...ubicar(caja), '--grosor': `${grosor}px`, '--radio': '32px', '--relleno': '#fff' } as CSSProperties}>
-      <VideoLSC src={video} retraso={retraso} style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }} />
+      {!vacio && <VideoLSC src={video} retraso={retraso} style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }} />}
     </div>
   );
 }
@@ -131,7 +144,9 @@ export function videoMinirreto(numeroPrimero: number, ronda = 1): FuenteVideo {
 }
 
 /** Videos del panel de calificar: la intérprete pregunta «¿Está bien o debe repetir?» y luego hace «Bien» o «Repetir» */
-export const VIDEO_ESTA_BIEN = `${RUTA_HISTORIA}esta-bien.mp4`;
+export const VIDEO_ESTA_BIEN = `${RUTA_HISTORIA}esta-bien.mp4`; // «El adulto ya terminó. Ahora, ¿cómo le fue?…»
+/** En el turno del niño califica el adulto: «¿La palabra que armó el niño corresponde al animal…?» */
+export const VIDEO_ESTA_BIEN_NINO = `${RUTA_HISTORIA}G-058.mp4`;
 export const VIDEO_BIEN = `${RUTA_HISTORIA}bien.mp4`;
 export const VIDEO_REPETIR = `${RUTA_HISTORIA}repetir.mp4`;
 

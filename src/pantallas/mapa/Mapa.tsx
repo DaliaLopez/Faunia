@@ -219,7 +219,8 @@ function AnuncioReto({ ultimo, avanzar }: { ultimo: boolean; avanzar: () => void
     <>
       <Velo />
       <Frente>
-        <VideoMadera caja={[1162 + dx, 423, 559, 355]} video={videoHistoria(ultimo ? 'G-206' : 'G-175')} />
+        {/* El anuncio del último reto (G-206) va sin video por decisión del equipo */}
+        <VideoMadera caja={[1162 + dx, 423, 559, 355]} video={videoHistoria('G-175')} vacio={ultimo} />
         <div style={{ position: 'absolute', left: 243 + dx, top: 263 }}>
           <Zorro pose="adulto-pensando" ancho={456} />
         </div>

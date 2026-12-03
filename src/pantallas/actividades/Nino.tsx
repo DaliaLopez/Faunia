@@ -22,7 +22,7 @@ import {
 import { ANIMALES, fotoLetra } from '../../data/animales';
 import { arduino } from '../../hardware/arduino';
 import { useBotonesFisicos, useMensajesArduino } from '../../hardware/useArduino';
-import { BotonVolver, DialogoAbajo, ProgresoNivel, VisorAmpliado, type Ampliado } from '../base/Comunes';
+import { BotonVolver, DialogoAbajo, ProgresoNivel, VIDEO_ESTA_BIEN_NINO, VisorAmpliado, type Ampliado } from '../base/Comunes';
 import { DECOR } from '../base/decor';
 import { Imagen, PanelMadera, Pantalla } from '../base/Escena';
 import { Vector } from '../base/Vectores';
@@ -268,7 +268,7 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
         x={81}
         y={235}
         // Solo durante la pista la intérprete se cambia por la foto de la letra (fondo verde)
-        medio={videoPanel(fase === 'pista' || fase === 'listo' ? 'pista' : fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', { imagen: fotoLetra(letras[Math.min(indice, letras.length - 1)]) })}
+        medio={videoPanel(fase === 'pista' || fase === 'listo' ? 'pista' : fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', { imagen: fotoLetra(letras[Math.min(indice, letras.length - 1)]) }, VIDEO_ESTA_BIEN_NINO)}
         correcto={correctoBtn}
         repetir={repetirBtn}
         recomendado={recomendado}

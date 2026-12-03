@@ -76,14 +76,19 @@ export function BotonPista({ x, y, estado, onClick }: { x: number; y: number; es
  *   · pista      → la referencia (foto de la letra con fondo verde o video de la seña)
  *   · aprobada   → la seña de «Bien»      (videos/historia/bien.mp4)
  *   · repetir    → la seña de «Repetir»   (videos/historia/repetir.mp4)
- *   · el resto   → pregunta «¿Está bien o debe repetir?» (videos/historia/esta-bien.mp4)
+ *   · el resto   → la pregunta: «El adulto ya terminó. Ahora, ¿cómo le fue?…» (esta-bien.mp4);
+ *                  en el turno del niño, «¿La palabra que armó el niño corresponde…?» (`pregunta`)
  * Mientras esos videos no existan se ve el aviso «Falta el video».
  */
-export function videoPanel(momento: 'pista' | 'aprobada' | 'repetir' | 'pregunta', referencia: { video?: string; imagen?: string }): { video?: FuenteVideo; imagen?: string } {
+export function videoPanel(
+  momento: 'pista' | 'aprobada' | 'repetir' | 'pregunta',
+  referencia: { video?: string; imagen?: string },
+  pregunta: FuenteVideo = VIDEO_ESTA_BIEN,
+): { video?: FuenteVideo; imagen?: string } {
   if (momento === 'pista') return referencia;
   if (momento === 'aprobada') return { video: VIDEO_BIEN };
   if (momento === 'repetir') return { video: VIDEO_REPETIR };
-  return { video: VIDEO_ESTA_BIEN };
+  return { video: pregunta };
 }
 
 /**

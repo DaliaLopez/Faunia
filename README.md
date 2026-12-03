@@ -156,25 +156,25 @@ elegir) y **probar con el Arduino real**.
 - El video de la G que sale en "Conocer el animal" (`public/videos/letras/g.mp4`) es
   `G-10`, donde la mano se ve pequeña: se puede cambiar por G-7 o G-8.
 
-**3. Elegir los videos de estas pantallas** (todavía no tienen; se copian a
-`public/videos/historia/` con el nombre indicado)
+**3. Videos de la historia** (en `public/videos/historia/`)
 
-| Pantalla | Archivo | Sugerencia (diálogos sin usar) |
+| Pantalla | Archivo | Diálogo |
 |---|---|---|
 | Bienvenida | `G-002.mp4` | «¡Juguemos!» |
-| ¡Empecemos por deletrear! (vaca) · ¡Sigamos deletreando! (los demás) | `G-009-deletrear.mp4` | «¡Es hora de recuperar nuestro primer animal!» (vaca) / «¡Vamos a empezar!» |
-| ¡Rescatemos nuestro primer / siguiente animal! | `G-009.mp4` (vaca) · `G-093.mp4` (los demás) | «Ya conocen cómo se escribe y se hace en lengua de…» |
-| ¡Ahora, hagamos la seña! | `G-009-sena.mp4` | «¡Ya conocen cómo se dice…! Recuerden que el primer…» |
-| ¡Hora de practicar! | `G-009-practicar.mp4` | «Ahora, haz la seña de la vaca. Presiona Comenzar…» (solo sirve para la vaca) |
-| ¡Vamos a intentarlo! | `G-009-intentarlo.mp4` | «Usa tus cartas físicas. Sigue los pasos para formar…» |
-| La intérprete hace «Bien» / «Repetir» (panel ¿Está bien?) | `bien.mp4` · `repetir.mp4` | «¡Muy bien!» / «¡Intentémoslo de nuevo! Recuerda el deletreo.» |
+| ¡Empecemos por deletrear! · ¡Sigamos deletreando! | `G-009-deletrear.mp4` | «¡Vamos a empezar!» |
+| ¡Rescatemos nuestro primer / siguiente animal! | `G-009.mp4` | «Ya conocen cómo se escribe y se hace en lengua de señas…» |
+| ¡Ahora, hagamos la seña! | `G-009-sena.mp4` | «¡Ya conocen cómo se dice…!» |
+| ¡Hora de practicar! | `G-009-practicar.mp4` | «¡Somos un equipo! ¡Empecemos!» |
+| ¡Vamos a intentarlo! | `G-009-intentarlo.mp4` | «Usa tus cartas físicas…» |
+| Panel ¿Está bien? (turnos del adulto) | `esta-bien.mp4` | «El adulto ya terminó. Ahora, ¿cómo le fue?…» |
+| Panel ¿Está bien? (turno del niño) | `G-058.mp4` | «¿La palabra que armó el niño corresponde al animal…?» |
+| La intérprete hace «Bien» / «Repetir» | `bien.mp4` · `repetir.mp4` | «¡Muy bien!» / «¡Intentémoslo de nuevo! Recuerda el deletreo.» |
 | ¡Excelente! (al terminar las cartas) | `G-088.mp4` | «¡Lo lograron!» |
-| Anuncio del último reto | `G-206.mp4` | (ninguno encaja: grabarlo) |
 | ¡Consiguieron todos los animales! | `G-238.mp4` | «Avanzar al siguiente nivel.» |
+| Anuncio del último reto | `G-206.mp4` | **Vacío a propósito** (el marco de madera queda en blanco) |
 
-El panel **¿Está bien?** usa «El adulto ya terminó. Ahora, ¿cómo le fue? Elige un…»
-(`esta-bien.mp4`). Para pato, pavo y gato, si no hay un video propio
-(`G-093-pato.mp4`, `G-009-sena-pato.mp4`…) se usa el general.
+Para pato, pavo y gato se usa el mismo video general; si algún día se graba uno propio
+basta con copiarlo con el nombre del animal (`G-009-sena-pato.mp4`, `G-009-deletrear-gato.mp4`…).
 
 **4. Otras cosas por decidir o mejorar**
 - Videos de las letras para el panel "¿Está bien?" del deletreo

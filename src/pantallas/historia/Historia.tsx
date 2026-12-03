@@ -206,7 +206,8 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
       return (
         <PantallaTexto
           {...comun}
-          video={videoAnimal(9, animal)}
+          // «Ya conocen cómo se escribe y se hace en lengua de señas»: sirve para todos los animales
+          video={videoAnimal(9, animal, true)}
           titulo={`¡Rescatemos nuestro ${cual} animal!`}
           parrafo={
             <>
