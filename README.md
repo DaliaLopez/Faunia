@@ -97,7 +97,7 @@ elegir) y **probar con el Arduino real**.
 
 **Videos de la intérprete**
 - Señas de los 9 animales en `public/videos/senas/`.
-- 12 diálogos puestos en sus pantallas (ver la tabla de abajo).
+- Diálogos puestos en sus pantallas (ver las tablas «Diálogos ya puestos» y «Videos de la historia»).
 - Los videos cuadrados de fondo azul se ven completos, sin cortar las manos.
 - Donde todavía no hay video, el recuadro dice qué archivo falta.
 
@@ -188,6 +188,82 @@ basta con copiarlo con el nombre del animal (`G-009-sena-pato.mp4`, `G-009-delet
 - Pantallas inventadas porque no estaban en Figma (revisar si gustan): "Próximamente",
   el aviso de la danta (no tiene seña propia) y "No pudimos leer la carta".
 - La tarjeta del participante 2 dice "Rol oyente" como en Figma (¿debería decir otra cosa?).
+
+## ⚠️ Para quien siga editando (personas o Claude)
+
+Lo que sigue son **decisiones del equipo** y **arreglos que ya se hicieron**. Antes de
+cambiar algo de esta lista, pregúntenle al equipo: casi todo se decidió revisando Figma
+y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
+
+### Reglas del proyecto
+- **Figma manda**: el prototipo "Screens 2 GRANJA" define el orden de las pantallas, los
+  textos y las posiciones. Las medidas van en píxeles de Figma sobre el lienzo de 1920×1080.
+- **No tocar sin probar con el equipo**: la lógica del Arduino (cartas NFC, botones físicos,
+  luces) y la de la cámara/IA.
+- **Practicar** (navbar) no se toca por ahora.
+- Los **sellos de la Selva** tienen su lugar en el álbum, pero todavía no se entregan.
+- **No subir a git** fotos o documentos con personas (p. ej. el documento de observaciones
+  de la granja) ni la carpeta `Abecedario Faunia/`.
+- Los commits van **sin** la línea `Co-Authored-By: Claude…` ni el pie "Generated with
+  Claude Code": no queremos a Claude como colaborador del proyecto.
+- Antes de subir: `npm run tipos` sin errores.
+
+### Flujo (ya arreglado, no cambiar)
+- El orden de cada animal es el de Figma (ver «Flujo de cada animal» más abajo). En
+  particular: *Somos un equipo* (adulto) → *¡Usa tus pistas!* (botón azul) → *¡Ahora tú
+  calificarás!* → deletreo con cámara.
+- El **sello** se entrega **después de que el adulto termina la seña** del animal, no al final.
+- El progreso es **25 % por animal rescatado** en la Granja.
+- **Salir de la partida** (esquina superior derecha) sale en todas las pantallas del nivel,
+  menos portada, bienvenida, participantes, elegir mundo y "Próximamente". Vuelve a Elegir
+  mundo y el progreso queda guardado.
+- Las manos guía y el brillo naranja de sugerencia **solo salen con la vaca** (tutorial).
+- En el turno del niño **no se escribe el nombre del animal** (sería darle la respuesta).
+- Ya no hay monedas ni tienda.
+
+### Videos de la intérprete
+- Se reproducen **una vez** y queda el botón ▶ para repetirlos. En las pantallas de
+  encuentro (buscar el animal) esperan **2,5 s** (`RETRASO_VIDEO_ENCUENTRO`). El video de
+  *Conocer · Seña* se repite **3 veces** (`REPETICIONES_SENA_CONOCER`).
+- Minirreto de unir: los videos suenan uno por uno en ciclo; **un clic reproduce, doble
+  clic elige**.
+- Panel **¿Está bien?**: mientras se califica suena «El adulto ya terminó…»
+  (`esta-bien.mp4`); en el turno del niño, «¿La palabra que armó el niño…?» (`G-058.mp4`).
+  Al elegir, la intérprete hace «Bien» o «Repetir». **No usar «¿Qué letra quedó mal?»**:
+  pide señalar una letra y el panel no tiene cómo hacerlo.
+- El **anuncio del último reto** (`G-206`) va **sin video a propósito** (marco en blanco,
+  `vacio` en `Mapa.tsx`).
+- Pato, pavo y gato usan los videos generales; uno propio se agrega con el nombre del
+  animal (`G-009-sena-pato.mp4`…) y el juego lo prefiere solo.
+- El modal con la intérprete ya no lleva el iconito de video.
+
+### Pantallas y detalles visuales
+- **Álbum**: se abre **encima** de la pantalla actual y al cerrar vuelve al mismo lugar.
+  No lleva título. Al cerrar, la página se dobla y el libro se aleja (con «Menos
+  animaciones» se cierra de una). `Esc` también lo cierra.
+- Los sellos no ganados son siluetas con «?». El ícono del álbum muestra cuántos hay.
+- **«Usa una sola mano»** va dentro del recuadro azul de la cámara **antes** de prenderla,
+  y **solo en el deletreo** (algunas señas de animales usan las dos manos).
+- Antes de «¡Seña registrada!» hay una pausa de 1,5 s con el círculo «Analizando…».
+- La onda naranja de los botones ✓ y ↻ del panel ¿Está bien? es **redonda**.
+- La **P** usa solo `P.jpg` (`P-2.jpg` sigue en la carpeta, pero no se usa).
+- Los zorros de las pantallas con intérprete son la versión pequeña de Figma, para no tapar
+  las manos de la intérprete.
+
+### Trampas técnicas (ya nos pasaron)
+- `.borde-fuera` (CSS global) **pisa el `position`** del componente: si algo con ese borde
+  necesita `position: absolute`, ponerlo en `style`.
+- No meter reglas globales de `stroke` para los íconos de `lucide-react`: deforman todos los
+  íconos. Los atributos van en el propio `<svg>`/ícono.
+- React corre en **StrictMode** (todo se monta dos veces en desarrollo): los inicializadores
+  de `useState` deben ser puros y los efectos van en `useEffect`.
+- `scripts/plugin-dataset.ts` responde con **HTTP Range**: sin eso Chrome no puede adelantar
+  los videos y las plantillas de la IA salen dañadas (todas con el primer cuadro). No quitarlo.
+- En Git Bash, las direcciones con `#/…` se dañan: usar `MSYS_NO_PATHCONV=1`.
+- Nombres con tildes (`DIÁLOGOS`) pueden venir en otra forma Unicode (NFD) desde el
+  iPhone/Mac: buscarlos con `find` o normalizando el texto.
+- El progreso se guarda en `localStorage` (`faunia-estado`). Para probar desde cero:
+  `#/dev` → "Empezar de cero", o `#/paso/N` para saltar a un paso.
 
 ## Páginas
 
