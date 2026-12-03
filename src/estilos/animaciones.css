@@ -66,6 +66,44 @@
   }
 }
 
+/* ── Mano que aparece, toca dos veces y desaparece, en bucle (¡Usa tus pistas!) ── */
+.mano-aparece {
+  animation: mano-aparece 3s ease-in-out infinite;
+}
+
+@keyframes mano-aparece {
+  0% {
+    opacity: 0;
+    transform: translate(18px, 8px);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(0, -12px);
+  }
+  24% {
+    transform: translate(0, 6px);
+  }
+  36% {
+    transform: translate(0, -12px);
+  }
+  48% {
+    transform: translate(0, 6px);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(0, -12px);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translate(18px, 8px);
+  }
+}
+
+[data-menos-animaciones] .mano-aparece {
+  animation: none !important;
+}
+
 /* Con «Menos animaciones» la mano se queda quieta y visible */
 [data-menos-animaciones] .mano-guia-animada {
   animation: none !important;

@@ -27,12 +27,24 @@
   --texto-tema: var(--cafe-texto);
 }
 
-/* Tema Selva (para el nivel 2) */
+/* Tema Selva (nivel 2, "Screens 3 SELVA"): bordes de piedra, paneles blancos y
+   texto verde oscuro. Se cambian los colores crema de la Granja por los de la Selva
+   para que los mismos componentes sirvan en los dos mundos. */
 [data-tema='selva'] {
   --textura: url('/assets/texturas/piedra-selva.jpg');
   --textura-clara: url('/assets/texturas/piedra-selva.jpg');
   --baldosa: 1051px 754px;
   --texto-tema: var(--verde-selva-texto);
+  --cafe-texto: var(--verde-selva-texto);
+  --crema: #fefffc;
+  --crema-claro: #fefffc;
+  --crema-dialogo: #fefffc;
+  --crema-titulo: #fefffc;
+  --blanco-hueso: #fefffc;
+  --arena-claro: #e4f5cf;
+  --arena: #c9e6a6;
+  --dorado: #9fc77a;
+  --cafe-claro: #8db866;
 }
 
 .textura-clara {

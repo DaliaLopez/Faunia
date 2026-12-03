@@ -2,20 +2,50 @@
 // Minirretos.tsx — Repaso en equipo cada N animales.
 //   Unir      G-178…G-189  une cada animal con el video de su seña
 //   Completar G-193…G-202  encuentra la letra que falta (carta en el lector)
-// Con 2 animales las tarjetas miden 380×280; con 4 (segundo minirreto)
-// se achican a 297×219 y se ponen en dos columnas por lado.
-// En los minirretos no hay mano guía (solo en el tutorial de la vaca).
+// Con 2 animales las tarjetas miden 380×280; con 3 (Selva) o 4 (segundo
+// minirreto de la Granja) se achican a 297×219 y se ponen en dos columnas por lado.
+// En los minirretos no hay mano guía (solo en el tutorial de la vaca / el mono).
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BotonAccion, CasillaPalabra, FondoGranja, InsigniaEstado, TarjetaVideoSena, Zorro, rutaAnimal, type EstadoCasillaPalabra } from '../../componentes';
-import { ANIMALES, type Animal } from '../../data/animales';
+import { ANIMALES, quitarTilde, type Animal } from '../../data/animales';
 import { arduino } from '../../hardware/arduino';
 import { useMensajesArduino } from '../../hardware/useArduino';
 import { BotonVolver, DialogoAbajo, ProgresoNivel } from '../base/Comunes';
-import { DECOR } from '../base/decor';
+import { DECOR, SELVA } from '../base/decor';
+import { ZorroSelva, type NombreZorroSelva } from '../base/Vectores';
+import { useMundo } from '../../juego/mundo';
 import { Imagen, PanelMadera, Pantalla, type Caja } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
 import './minirretos.css';
+
+/**
+ * Zorros de la Selva en los minirretos (Figma "Screens 3 SELVA", minirreto 1 y 2). Cada
+ * momento tiene su par de zorros: dibujos de cuerpo entero (`img`) o grupos de vectores que
+ * se salen por abajo (`vec`, ver Vectores.tsx), con la caja de Figma.
+ */
+type ZorroMini = { img: string; caja: Caja } | { vec: NombreZorroSelva; x: number };
+const MINI_SELVA: Record<string, [ZorroMini, ZorroMini]> = {
+  // Une
+  unirInicio: [{ img: SELVA.adultoSenala, caja: [280, 712, 436, 675] }, { img: SELVA.ninoSenala, caja: [1269, 779, 332, 530] }],
+  unirEligiendo: [{ img: SELVA.adultoSenala, caja: [260, 712, 436, 675] }, { img: SELVA.ninoSenala, caja: [1249, 779, 332, 530] }],
+  unirElegida: [{ vec: 'adultoLupaGuino', x: 275 }, { vec: 'ninoPensandoLupaB', x: 1290 }],
+  unirCorrecta: [{ img: SELVA.adultoSenala, caja: [292, 712, 436, 675] }, { img: SELVA.ninoSenala, caja: [1281, 779, 332, 530] }],
+  unirIncorrecta: [{ vec: 'adultoPreocupadoB', x: 256 }, { img: SELVA.ninoPensando, caja: [1274, 783, 288, 526] }],
+  // Completa
+  completarInicio: [{ img: SELVA.adultoSenala, caja: [288, 721, 405, 626] }, { img: SELVA.ninoSenala, caja: [1220, 807, 332, 530] }],
+  completarPasar: [{ img: SELVA.adultoSenala, caja: [305, 723, 379, 586] }, { img: SELVA.ninoNeutro, caja: [1302, 799, 291, 437] }],
+  completarRegistrada: [{ vec: 'adultoLupaGuinoB', x: 288 }, { vec: 'ninoPensandoLupaC', x: 1284 }],
+  completarCorrecta: [{ img: SELVA.adultoSenala, caja: [305, 723, 379, 586] }, { img: SELVA.ninoSenala, caja: [1273, 795, 308, 491] }],
+};
+
+function ZorrosMiniSelva({ momento }: { momento: keyof typeof MINI_SELVA }) {
+  return (
+    <>
+      {MINI_SELVA[momento].map((z, i) => ('vec' in z ? <ZorroSelva key={i} nombre={z.vec} x={z.x} /> : <Imagen key={i} src={z.img} caja={z.caja} z={3} />))}
+    </>
+  );
+}
 
 function ZorroEn({ x, y, ancho }: { x: number; y: number; ancho: number }) {
   return (
@@ -75,16 +105,24 @@ function Linea({ desde, hasta, tipo }: { desde: [number, number]; hasta: [number
 
 export function MinirretoUnir({ avanzar, retroceder, animales }: PropsPantalla & { animales: string[] }) {
   const lista = animales.map((id) => ANIMALES[id]).filter(Boolean);
+  const selva = useMundo() === 'selva';
   const cuatro = lista.length > 2;
+  const tres = lista.length === 3;
   const escala = cuatro ? 297 / 380 : 1;
   const [ancho, alto] = [380 * escala, 280 * escala];
 
-  // Izquierda: animales (el más reciente arriba); derecha: videos en otro orden
-  const izquierda = useMemo(() => [...lista].reverse(), [animales.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Izquierda: animales (Granja: el más reciente arriba; Selva: en el orden de Figma).
+  // Derecha: los videos en otro orden. Con 3 (Selva): el del animal de arriba a la izquierda va
+  // en medio, y los otros dos cruzados para que ninguno quede en la misma fila que su animal.
+  const izquierda = useMemo(() => (tres ? lista : [...lista].reverse()), [animales.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const derecha = lista;
 
-  const cajaIzq = (i: number): Caja => (cuatro ? [i % 2 === 0 ? 132 : 548, i < 2 ? 218 : 520, ancho, alto] : [364, i === 0 ? 175 : 525, ancho, alto]);
-  const cajaDer = (i: number): Caja => (cuatro ? [i % 2 === 0 ? 1074 : 1490, i < 2 ? 218 : 520, ancho, alto] : [1172, i === 0 ? 175 : 525, ancho, alto]);
+  // Con 3 (Selva): a cada lado una columna de dos y la otra tarjeta sola, en medio.
+  // Izquierda: arriba, abajo, en medio. Derecha: en medio, arriba, abajo.
+  const cajaIzq = (i: number): Caja =>
+    tres ? [i === 2 ? 548 : 132, i === 2 ? 369 : i === 1 ? 520 : 218, ancho, alto] : cuatro ? [i % 2 === 0 ? 132 : 548, i < 2 ? 218 : 520, ancho, alto] : [364, i === 0 ? 175 : 525, ancho, alto];
+  const cajaDer = (i: number): Caja =>
+    tres ? [i === 0 ? 1074 : 1490, i === 0 ? 369 : i === 1 ? 218 : 520, ancho, alto] : cuatro ? [i % 2 === 0 ? 1074 : 1490, i < 2 ? 218 : 520, ancho, alto] : [1172, i === 0 ? 175 : 525, ancho, alto];
   const puntoIzq = (i: number): [number, number] => {
     const [x, y] = cajaIzq(i);
     return [x + ancho + 10, y + 140 * escala];
@@ -189,7 +227,8 @@ export function MinirretoUnir({ avanzar, retroceder, animales }: PropsPantalla &
   };
 
   let zorros: ReactNode;
-  if (fase === 'elegida')
+  if (selva) zorros = <ZorrosMiniSelva momento={{ inicio: 'unirInicio', eligiendo: 'unirEligiendo', elegida: 'unirElegida', correcta: 'unirCorrecta', incorrecta: 'unirIncorrecta' }[fase]} />;
+  else if (fase === 'elegida')
     zorros = (
       <>
         <Imagen src={DECOR.adultoC} caja={[233, 736, 498, 642]} z={3} />
@@ -286,8 +325,10 @@ export function MinirretoUnir({ avanzar, retroceder, animales }: PropsPantalla &
 type FaseCompletar = 'inicio' | 'pasar' | 'registrada' | 'correcta' | 'incorrecta';
 
 export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPantalla & { animales: string[] }) {
-  // El animal más reciente va arriba (en Figma: PATO arriba, VACA abajo)
-  const lista = useMemo(() => animales.map((id) => ANIMALES[id]).filter(Boolean).reverse(), [animales.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Las palabras llegan ya en el orden de Figma, de arriba abajo (flujo.ts):
+  // Granja: el animal más reciente arriba (PATO, VACA); Selva: MONO, RANA / DANTA, TIGRE
+  const lista = useMemo(() => animales.map((id) => ANIMALES[id]).filter(Boolean), [animales.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const selva = useMundo() === 'selva';
   const [fase, setFase] = useState<FaseCompletar>('inicio');
   const [palabra, setPalabra] = useState(0); // índice de la palabra activa
   const [carta, setCarta] = useState('');
@@ -317,7 +358,7 @@ export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPanta
     let t: ReturnType<typeof setTimeout> | undefined;
     if (fase === 'registrada')
       t = setTimeout(() => {
-        const ok = carta === esperada;
+        const ok = carta === quitarTilde(esperada);
         arduino.enviar(ok ? 'BIEN' : 'MAL');
         setFase(ok ? 'correcta' : 'incorrecta');
       }, 1300);
@@ -354,7 +395,9 @@ export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPanta
   };
 
   let zorros: ReactNode;
-  if (fase === 'inicio')
+  if (selva)
+    zorros = <ZorrosMiniSelva momento={{ inicio: 'completarInicio', pasar: 'completarPasar', registrada: 'completarRegistrada', incorrecta: 'completarRegistrada', correcta: 'completarCorrecta' }[fase]} />;
+  else if (fase === 'inicio')
     zorros = (
       <>
         <Imagen src={DECOR.adultoD} caja={[258, 726, 477, 535]} z={3} />
@@ -403,9 +446,12 @@ export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPanta
           <div key={a.id}>
             <TarjetaMini animal={a} caja={[282, y, 380, 280]} escala={1} />
             <PanelMadera caja={[738, y, 900, 280]} grosor={20}>
-              {a.palabra.split('').map((_, i) => {
+              {a.palabra.split('').map((_, i, todas) => {
                 const c = estadoCasilla(p, i);
-                return <CasillaPalabra key={i} estado={c.estado} letra={c.letra} style={{ position: 'absolute', left: 102 + i * 182, top: 65, width: 150, height: 150 }} />;
+                // 4 letras: 150 px cada una (Granja). 5 letras (DANTA, TIGRE): 140 px y centradas en el panel
+                const [lado, paso] = todas.length <= 4 ? [150, 182] : [140, 162];
+                const x0 = (900 - ((todas.length - 1) * paso + lado)) / 2;
+                return <CasillaPalabra key={i} estado={c.estado} letra={c.letra} style={{ position: 'absolute', left: x0 + i * paso, top: 65 + (150 - lado) / 2, width: lado, height: lado }} />;
               })}
             </PanelMadera>
           </div>

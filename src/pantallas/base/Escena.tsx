@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties, ReactNode } from 'react';
 import { Zorro, type PoseZorro } from '../../componentes';
+import { useMundo } from '../../juego/mundo';
 import './escena.css';
 
 export type Caja = [number, number, number, number];
@@ -129,10 +130,11 @@ export function Texto({
   );
 }
 
-/** Contenedor de una pantalla completa (1920×1080). */
+/** Contenedor de una pantalla completa (1920×1080). `data-tema`: bordes de madera (Granja) o piedra (Selva). */
 export function Pantalla({ children, fondo, className = '' }: { children: ReactNode; fondo?: string; className?: string }) {
+  const mundo = useMundo();
   return (
-    <div className={`pantalla ${className}`} style={{ background: fondo }}>
+    <div className={`pantalla ${className}`} data-tema={mundo} style={{ background: fondo }}>
       {children}
     </div>
   );

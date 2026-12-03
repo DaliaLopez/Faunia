@@ -12,7 +12,9 @@ import { BotonAccion, BotonValidacion, Escalar, EtiquetaAnimal, EtiquetaGif, Fon
 import { ANIMALES } from '../../data/animales';
 import type { IdHistoria } from '../../juego/flujo';
 import { BotonVolver, VideoMadera, videoAnimal, videoHistoria, videoMinirreto } from '../base/Comunes';
-import { DECOR } from '../base/decor';
+import { DECOR, SELVA } from '../base/decor';
+import { ZorroSelva } from '../base/Vectores';
+import { useMundo } from '../../juego/mundo';
 import { Imagen, PanelMadera, Pantalla, Texto, type Caja } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
 
@@ -54,7 +56,10 @@ function GifPista() {
   );
 }
 
-const MANO = (x: number, y: number) => <Imagen src={DECOR.manoGuia} caja={[x, y, 111, 122]} />;
+/** Mano guía que aparece, toca el botón de pista dos veces y desaparece, una y otra vez */
+const MANO = (x: number, y: number) => (
+  <img className="mano-aparece" src={DECOR.manoGuia} alt="" style={{ position: 'absolute', left: x, top: y, width: 111, height: 122, pointerEvents: 'none' }} />
+);
 
 /** Video de una pantalla puente: el propio del animal y, si no existe, el general */
 const videoPuente = (nombre: string, animal?: string): FuenteVideo =>
@@ -73,8 +78,42 @@ const POSES = {
 };
 type Pose = keyof typeof POSES;
 
+/**
+ * Zorros de la Selva en estas pantallas (Figma "Screens 3 SELVA": S-002…S-006). Son grupos
+ * de vectores que se salen por abajo; los del turno traen el resplandor dibujado.
+ */
+function ZorrosSelva({ adulto, nino, destello }: { adulto: Pose; nino: Pose; destello?: 'adulto' | 'nino' }) {
+  // Turno del niño (S-055, S-058, S-006 del niño): el adulto neutro más alto y, según el caso,
+  // el niño con el puño y su resplandor o el niño explorador
+  if (adulto === 'adultoLupa')
+    return (
+      <>
+        <ZorroSelva nombre="adultoLupaBrillo" x={447} />
+        <Imagen src={SELVA.ninoExplorador} caja={[851, 696, 345, 577]} z={3} />
+      </>
+    );
+  if (destello === 'nino')
+    return (
+      <>
+        <ZorroSelva nombre="adultoNeutroAlto" x={428} />
+        <ZorroSelva nombre="ninoPunoBrillo" x={834} />
+      </>
+    );
+  let izq: ReactNode;
+  if (destello === 'adulto') izq = adulto === 'adultoPuno' ? <ZorroSelva nombre="adultoPunoBrillo" x={429} /> : <ZorroSelva nombre="adultoNeutroBrillo" x={411} />;
+  else izq = <ZorroSelva nombre="adultoNeutro" x={405} />;
+  const der = nino === 'ninoNeutro' ? <Imagen src={SELVA.ninoExplorador} caja={[885, 736, 373, 624]} z={3} /> : <ZorroSelva nombre="ninoLupaBrillo" x={865} />;
+  return (
+    <>
+      {izq}
+      {der}
+    </>
+  );
+}
+
 /** Los dos zorros. `destello`: el que tiene el turno lleva el resplandor azul. */
 function Zorros({ adulto, nino, destello }: { adulto: Pose; nino: Pose; destello?: 'adulto' | 'nino' }) {
+  if (useMundo() === 'selva') return <ZorrosSelva adulto={adulto} nino={nino} destello={destello} />;
   return (
     <>
       {([adulto, nino] as Pose[]).map((pose, i) => (
@@ -144,7 +183,9 @@ function PantallaTexto({
 
 export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = 'adulto' }: PropsPantalla & { id: IdHistoria; animal?: string; ronda?: number; turno?: 'adulto' | 'nino' }) {
   const a = animal ? ANIMALES[animal] : undefined;
-  const esVaca = !animal || animal === 'vaca';
+  const selva = useMundo() === 'selva';
+  // El primer animal de cada mundo (vaca, mono): «primer animal», manos guía y videos de la vaca
+  const esVaca = !a || a.tutorial;
   const cual = esVaca ? 'primer' : 'siguiente';
   const continuar = (x = 1282) => <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: x, top: 850, width: 434, zIndex: 3 }} />;
   const volver = <BotonVolver x={202} y={857} onClick={retroceder} />;
@@ -155,13 +196,34 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
     case 'ohNo':
       return (
         <Pantalla>
-          <Imagen src="/assets/fondos/mapa.jpg" caja={[0, 0, 1920, 1080]} />
-          <Imagen src="/assets/mapa/arbustos.png" caja={[0, 912, 579, 168]} />
-          <Imagen src="/assets/mapa/arbustos.png" caja={[1342, 912, 579, 168]} espejo />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(10, 72, 130, 0.2)' }} />
-          <Marco x0={221} y0={206} video={videoHistoria('G-006')} completo={{ titulo: '¡Oh, no!', subtitulo: 'Los animales\nhan desaparecido', parrafo: '¿Nos ayudan a encontrarlos?' }} />
-          <Imagen src={DECOR.zorrosPreocupados} caja={[24, 560, 561, 751]} z={3} />
-          <Imagen src="/assets/mapa/zorros-buscando-2.png" caja={[1418, 673, 428, 556]} espejo z={3} />
+          {selva ? (
+            // S-002: la selva con pasto (sin velo) y los zorros con lupa a los lados
+            <FondoGranja />
+          ) : (
+            <>
+              <Imagen src="/assets/fondos/mapa.jpg" caja={[0, 0, 1920, 1080]} />
+              <Imagen src="/assets/mapa/arbustos.png" caja={[0, 912, 579, 168]} />
+              <Imagen src="/assets/mapa/arbustos.png" caja={[1342, 912, 579, 168]} espejo />
+              <div style={{ position: 'absolute', inset: 0, background: 'rgba(10, 72, 130, 0.2)' }} />
+            </>
+          )}
+          <Marco
+            x0={221}
+            y0={206}
+            video={videoHistoria('G-006')}
+            completo={{ titulo: '¡Oh, no!', subtitulo: selva ? 'Los animales\nse han escondido' : 'Los animales\nhan desaparecido', parrafo: '¿Nos ayudan a encontrarlos?' }}
+          />
+          {selva ? (
+            <>
+              <Imagen src={SELVA.adultoLupa} caja={[88, 616, 493, 696]} z={3} />
+              <Imagen src={SELVA.ninoLupa} caja={[1417, 725, 365, 516]} z={3} />
+            </>
+          ) : (
+            <>
+              <Imagen src={DECOR.zorrosPreocupados} caja={[24, 560, 561, 751]} z={3} />
+              <Imagen src="/assets/mapa/zorros-buscando-2.png" caja={[1418, 673, 428, 556]} espejo z={3} />
+            </>
+          )}
           <BotonVolver x={657} y={828} onClick={retroceder} />
           <BotonAccion color="verde" texto="¡Vamos!" onClick={avanzar} style={{ left: 912, top: 828, width: 403, zIndex: 3 }} />
         </Pantalla>
@@ -180,7 +242,8 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
             </>
           }
           cierre="¡Vamos a aprender!"
-          zorros={<Zorros adulto="adultoNeutro" nino="ninoNeutro" />}
+          // Selva (S-003): el adulto ya levanta el puño
+          zorros={selva ? <ZorrosSelva adulto="adultoPuno" nino="ninoNeutro" destello="adulto" /> : <Zorros adulto="adultoNeutro" nino="ninoNeutro" />}
         />
       );
 
@@ -252,7 +315,16 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
             </>
           }
           cierre="¡Miremos juntos el tutorial!"
-          zorros={<Zorros adulto="adultoNeutro" nino="ninoNeutro" />}
+          zorros={
+            selva ? (
+              <>
+                <ZorroSelva nombre="adultoNeutroAlto" x={427} y={617} />
+                <Imagen src={SELVA.ninoExplorador} caja={[856, 683, 373, 624]} z={3} />
+              </>
+            ) : (
+              <Zorros adulto="adultoNeutro" nino="ninoNeutro" />
+            )
+          }
         />
       );
 
@@ -291,7 +363,17 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
           </Marco>
           <Pestana animal={animal} x={1325} y={186} />
           {/* El resplandor azul va en el zorro de quien tiene el turno: la pista es suya */}
-          {turno === 'adulto' ? <Zorros adulto="adultoNeutro" nino="ninoNeutro" destello="adulto" /> : <Zorros adulto="adultoNeutro" nino="ninoPuno" destello="nino" />}
+          {turno === 'adulto' ? (
+            <Zorros adulto="adultoNeutro" nino="ninoNeutro" destello="adulto" />
+          ) : selva ? (
+            // Selva, pista del niño (S-006 del niño): adulto neutro y el niño explorador
+            <>
+              <ZorroSelva nombre="adultoNeutroAlto" x={471} />
+              <Imagen src={SELVA.ninoExplorador} caja={[877, 670, 364, 609]} z={3} />
+            </>
+          ) : (
+            <Zorros adulto="adultoNeutro" nino="ninoPuno" destello="nino" />
+          )}
           {volver}
           {continuar()}
         </Pantalla>
@@ -347,7 +429,15 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
               <b style={{ fontSize: 40 }}>{une ? '¡Trabajen en equipo!' : '¿Listos para el reto?'}</b>
             </Texto>
           </Marco>
-          <Zorros adulto="adultoNeutro" nino="ninoNeutro" />
+          {selva ? (
+            // Selva: los dos con su resplandor (¡Trabajen en equipo!)
+            <>
+              <ZorroSelva nombre="adultoPunoBrilloB" x={une ? 430 : 411} y={une ? 633 : 647} />
+              <ZorroSelva nombre="ninoBrillo" x={une ? 939 : 920} y={une ? 732 : 746} />
+            </>
+          ) : (
+            <Zorros adulto="adultoNeutro" nino="ninoNeutro" />
+          )}
           {une ? volver : <BotonVolver x={100} y={857} onClick={retroceder} circular />}
           {continuar()}
         </Pantalla>

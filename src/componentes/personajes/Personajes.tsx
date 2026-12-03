@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Personajes.tsx — Zorros, animales, escenas y fondos de la granja.
+// Personajes.tsx — Zorros, animales, escenas y fondos (Granja y Selva).
 //
 // Las imágenes de los zorros "activo" incluyen el resplandor cian que
 // indica de quién es el turno. Ese resplandor se sale del recuadro del
@@ -8,6 +8,7 @@
 // donde está en Figma.
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties } from 'react';
+import { useMundo } from '../../juego/mundo';
 
 interface Base {
   style?: CSSProperties;
@@ -31,6 +32,25 @@ const ZORROS = {
   'nino-pensando': [348, 489, 0, 0, 0, 0],
   'nino-pensando-activo': [348, 489, 65, 75, 55, 45],
   'nino-saludo-activo': [370, 492, 48, 17, 42, 74],
+  // Selva (Figma "Screens 3 SELVA" → componente «Zorro»): /assets/zorros/selva/…
+  'selva/adulto-celebrando': [418, 700, 0, 0, 0, 0],
+  'selva/adulto-celebrando-activo': [418, 700, 42, 47, 37, 32],
+  'selva/adulto-de-pie': [453, 700, 0, 0, 0, 0],
+  'selva/adulto-de-pie-activo': [453, 700, 33, 37, 29, 25],
+  'selva/adulto-lupa-arriba': [435, 700, 0, 0, 0, 0],
+  'selva/adulto-lupa-arriba-activo': [435, 700, 65, 50, 57, 50],
+  'selva/adulto-pensando': [386, 700, 0, 0, 0, 0],
+  'selva/adulto-pensando-activo': [386, 700, 40, 44, 35, 30],
+  'selva/nino-de-pie': [380, 560, 0, 0, 0, 0],
+  'selva/nino-de-pie-activo': [380, 560, 35, 40, 31, 27],
+  'selva/nino-lupa': [433, 560, 0, 0, 0, 0],
+  'selva/nino-lupa-activo': [432, 560, 72, 79, 63, 55],
+  'selva/nino-lupa-arriba': [422, 560, 0, 0, 0, 0],
+  'selva/nino-lupa-arriba-activo': [422, 560, 27, 30, 24, 21],
+  'selva/nino-pensando': [369, 560, 0, 0, 0, 0],
+  'selva/nino-pensando-activo': [369, 560, 27, 31, 24, 21],
+  'selva/nino-saludo': [385, 560, 0, 0, 0, 0],
+  'selva/nino-saludo-activo': [385, 560, 29, 33, 26, 22],
 } as const;
 
 export type PoseZorro = keyof typeof ZORROS;
@@ -83,6 +103,19 @@ const ANIMALES = {
   'gato-silueta': [310, 193, 'svg'],
   'pavo-1': [290, 291, 'svg'],
   'pavo-silueta': [290, 291, 'svg'],
+  // Selva
+  'mono-1': [313, 292, 'svg'],
+  'mono-silueta': [313, 292, 'svg'],
+  'rana-1': [426, 408, 'svg'],
+  'rana-silueta': [426, 408, 'svg'],
+  'tucan-1': [506, 408, 'svg'],
+  'tucan-silueta': [506, 408, 'svg'],
+  'puma-1': [433, 408, 'svg'],
+  'puma-silueta': [433, 408, 'svg'],
+  'tigre-1': [374, 408, 'svg'],
+  'tigre-silueta': [374, 408, 'svg'],
+  'danta-1': [384, 408, 'svg'],
+  'danta-silueta': [384, 408, 'svg'],
 } as const;
 
 export type ImagenAnimal = keyof typeof ANIMALES;
@@ -101,10 +134,12 @@ export function Animal({ imagen, ancho, alto, style, className = '' }: Base & { 
 // ───────────── Fondos y escenario ─────────────
 
 /**
- * Fondo de la granja a pantalla completa (1920×1080). La imagen trae 10 px
+ * Fondo de la granja a pantalla completa (1920×1080). En la Selva, el de la selva. La imagen trae 10 px
  * extra por lado por el desenfoque de Figma; se compensan para que coincida.
  */
 export function FondoGranja({ escena = 'establo', style }: { escena?: 'establo' | 'campo'; style?: CSSProperties }) {
+  // En la Selva todas las pantallas usan el mismo fondo (selva con pasto)
+  if (useMundo() === 'selva') return <img src="/assets/fondos/selva.jpg" alt="" style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, maxWidth: 'none', ...style }} />;
   return (
     <img
       src={`/assets/fondos/granja-${escena}.jpg`}

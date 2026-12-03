@@ -29,13 +29,40 @@ import { selloPorId } from '../../data/sellos';
 import { capturas } from '../../juego/capturas';
 import { juego, premiar } from '../../juego/estado';
 import type { IdCelebracion, IdLogro } from '../../juego/flujo';
-import { BARRA, BotonVolver, videoAnimal, videoMinirreto } from '../base/Comunes';
-import { DECOR } from '../base/decor';
+import { BARRA, BotonVolver, filaCasillas, videoAnimal, videoMinirreto } from '../base/Comunes';
+import { DECOR, SELVA } from '../base/decor';
+import { ZorroSelva } from '../base/Vectores';
+import { useMundo } from '../../juego/mundo';
 import { Imagen, Pantalla } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
 
 const MX = 321; // esquina del modal bilingüe
 const MY = 205;
+
+/** Zorros debajo de los modales (Selva: S-033 «¡Excelente deletreo!») */
+function ZorrosModal({ cartas = false }: { cartas?: boolean }) {
+  if (useMundo() === 'selva' && cartas)
+    // «¡Excelente!» de las cartas (S-084)
+    return (
+      <>
+        <ZorroSelva nombre="modalAdulto" x={498} />
+        <ZorroSelva nombre="modalNino" x={885} />
+      </>
+    );
+  if (useMundo() === 'selva')
+    return (
+      <>
+        <ZorroSelva nombre="adultoNeutroBrillo" x={473} y={711} />
+        <Imagen src={SELVA.ninoNeutro} caja={[920, 801, 314, 472]} />
+      </>
+    );
+  return (
+    <>
+      <Imagen src={DECOR.adultoA} caja={[487, 694, 447, 650]} />
+      <Imagen src={DECOR.ninoA} caja={[920, 790, 337, 475]} />
+    </>
+  );
+}
 
 /** Modal bilingüe en su lugar (321, 205) */
 function Modal(props: { titulo: string; subtitulo?: string; textoBoton: string; video: FuenteVideo; alContinuar: () => void }) {
@@ -49,6 +76,9 @@ function Modal(props: { titulo: string; subtitulo?: string; textoBoton: string; 
 export function Logro({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPantalla & { id: IdLogro; animal?: string; ronda?: number }) {
   const a = animal ? ANIMALES[animal] : undefined;
   const letras = a ? a.palabra.split('') : [];
+  // Con 5 letras (TUCÁN, TIGRE, DANTA) las casillas se achican para caber en el modal
+  const filaAdulto = filaCasillas(letras.length, 130, 146, 222);
+  const filaNino = filaCasillas(letras.length, 128, 147, 218);
   // Los modales de los minirretos van en el establo (antes traían monedas)
   const minirreto = id === 'unionPerfecta' || id === 'palabrasPerfectas';
 
@@ -65,13 +95,19 @@ export function Logro({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPanta
       {/* Las letras que hizo el adulto (fotos de la cámara) */}
       {id === 'excelenteDeletreo' &&
         letras.map((letra, i) => (
-          <CasillaLetra key={i} estado="correcta" letra={letra} foto={capturas.de(a!.id)[i] ?? fotoLetra(letra)} style={{ position: 'absolute', left: MX + 594 + i * 146, top: MY + 189 }} />
+          <CasillaLetra
+            key={i}
+            estado="correcta"
+            letra={letra}
+            foto={capturas.de(a!.id)[i] ?? fotoLetra(letra)}
+            style={{ position: 'absolute', left: MX + 594 + filaAdulto.x(i), top: MY + 189 + filaAdulto.dy, transform: `scale(${filaAdulto.escala})`, transformOrigin: '0 0' }}
+          />
         ))}
 
       {/* Las letras que puso el niño con las cartas */}
       {id === 'excelenteCartas' &&
         letras.map((letra, i) => (
-          <div key={i} style={{ position: 'absolute', left: 915 + i * 147, top: 394, width: 128, height: 218 }}>
+          <div key={i} style={{ position: 'absolute', left: 915 + filaNino.x(i), top: 394 + filaNino.dy, width: 128, height: 218, transform: `scale(${filaNino.escala})`, transformOrigin: '0 0' }}>
             <CasillaLetra estado="vacia" letra={letra} letraGrande={letra} style={{ transform: `scale(${128 / 130}, ${218 / 222})`, transformOrigin: '0 0' }} />
             <InsigniaEstado tipo="correcto" tamano={30} style={{ position: 'absolute', left: 91, top: 6 }} />
           </div>
@@ -93,8 +129,7 @@ export function Logro({ avanzar, retroceder, id, animal, ronda = 1 }: PropsPanta
         </>
       ) : (
         <>
-          <Imagen src={DECOR.adultoA} caja={[487, 694, 447, 650]} />
-          <Imagen src={DECOR.ninoA} caja={[920, 790, 337, 475]} />
+          <ZorrosModal cartas={id === 'excelenteCartas'} />
           <BotonVolver x={100} y={868} onClick={retroceder} circular />
         </>
       )}
@@ -108,9 +143,8 @@ export function SinSena({ avanzar, retroceder, animal }: PropsPantalla & { anima
   return (
     <Pantalla>
       <FondoGranja escena="campo" />
-      <Modal titulo={`¡${a?.palabra ?? ''} no tiene seña propia!`} subtitulo="En LSC esta palabra se deletrea" textoBoton="Continuar" video={`/videos/historia/sin-sena-${animal}.mp4`} alContinuar={avanzar} />
-      <Imagen src={DECOR.adultoA} caja={[487, 694, 447, 650]} />
-      <Imagen src={DECOR.ninoA} caja={[920, 790, 337, 475]} />
+      <Modal titulo="¡Sin seña propia!" subtitulo={`En LSC la palabra ${a?.palabra ?? ''} se deletrea`} textoBoton="Continuar" video={`/videos/historia/sin-sena-${animal}.mp4`} alContinuar={avanzar} />
+      <ZorrosModal />
       <BotonVolver x={68} y={68} onClick={retroceder} />
     </Pantalla>
   );
@@ -124,6 +158,7 @@ const MS_VUELO = 900;
 
 export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave }: PropsPantalla & { id: IdCelebracion; animal?: string; ronda?: number; clave: string }) {
   const a = animal ? ANIMALES[animal] : undefined;
+  const selva = useMundo() === 'selva';
   const sello = id === 'selloCooperacion' ? selloPorId(a?.sello ?? 'cooperacion') : undefined;
   // «Recompensa · Sello»: primero «Guardar» (el sello vuela al álbum), luego «Continuar».
   // Si el sello ya estaba guardado (p. ej. volvieron del álbum o repiten el animal), sale «Continuar».
@@ -162,7 +197,7 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
 
   return (
     <Pantalla>
-      <Imagen src="/assets/fondos/mapa.jpg" caja={[0, 0, 1920, 1080]} />
+      {selva ? <FondoGranja /> : <Imagen src="/assets/fondos/mapa.jpg" caja={[0, 0, 1920, 1080]} />}
       <Destellos style={{ position: 'absolute', left: 428, top: 279, width: 526, height: 180 }} />
       <BotonVolver x={100} y={868} onClick={retroceder} circular />
       {boton}
@@ -172,7 +207,7 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
       {id === 'loHicimos' && (
         <>
           <LetreroTitulo texto="¡Lo hicimos excelente!" style={{ position: 'absolute', left: 488, top: 52, width: 883, height: 157 }} />
-          <Imagen src={DECOR.zorrosChocaCinco} caja={[507, 256, 826, 774]} />
+          {selva ? <Imagen src={SELVA.zorrosChocan} caja={[533, 256, 774, 774]} /> : <Imagen src={DECOR.zorrosChocaCinco} caja={[507, 256, 826, 774]} />}
         </>
       )}
 
@@ -194,8 +229,18 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
       {id === 'loLograron' && a && (
         <>
           <LetreroTitulo texto="¡Lo lograron!" style={{ position: 'absolute', left: 610, top: 104, width: 741, height: 157 }} />
-          <Imagen src={DECOR.adultoB} caja={[a.festejo.adultoX, 272, 429, 657]} />
-          <Imagen src={DECOR.ninoD} caja={[a.festejo.ninoX, 402, 341, 533]} />
+          {a.festejo.zorros ? (
+            // Selva: cada zorro con su dibujo y su caja de Figma (S-085)
+            (['adulto', 'nino'] as const).map((rol) => {
+              const z = a.festejo.zorros![rol];
+              return <Imagen key={rol} src={DECOR[z.decor]} caja={z.caja} espejo={z.espejo} />;
+            })
+          ) : (
+            <>
+              <Imagen src={DECOR.adultoB} caja={[a.festejo.adultoX, 272, 429, 657]} />
+              <Imagen src={DECOR.ninoD} caja={[a.festejo.ninoX, 402, 341, 533]} />
+            </>
+          )}
           <Imagen src={a.festejo.imagen} caja={a.festejo.caja} />
         </>
       )}
@@ -204,7 +249,12 @@ export function Celebracion({ avanzar, retroceder, id, animal, ronda = 1, clave 
         <>
           {/* En Figma estas celebraciones reemplazaron a los modales de «¡Unión perfecta!» y «¡Palabras perfectas!» */}
           <LetreroTitulo texto={id === 'loHicieronBienUnir' ? '¡Unión perfecta!' : '¡Palabras perfectas!'} style={{ position: 'absolute', left: 960, top: 90, height: 157, transform: 'translateX(-50%)' }} />
-          <Imagen src="/assets/recompensas/zorros-saltando.png" caja={[555, 250, 811, 800]} />
+          {selva ? (
+            // Selva: los zorros chocan la mano (unir) o saltan juntos (completar)
+            id === 'loHicieronBienUnir' ? <Imagen src={SELVA.zorrosUnion} caja={[387, 260, 961, 721]} /> : <Imagen src={SELVA.zorrosPalabras} caja={[382, 239, 1017, 763]} />
+          ) : (
+            <Imagen src="/assets/recompensas/zorros-saltando.png" caja={[555, 250, 811, 800]} />
+          )}
         </>
       )}
     </Pantalla>

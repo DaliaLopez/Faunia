@@ -9,10 +9,11 @@
 //   videoHistoria    nombre del video de la intérprete de cada pantalla
 // ─────────────────────────────────────────────────────────────
 import type { CSSProperties, ReactNode } from 'react';
-import { BarraProgreso, BotonCircular, IconoAlbum, VideoLSC, type FuenteVideo } from '../../componentes';
-import { MUNDOS, fotoLetra, videoLetra, type IdMundo } from '../../data/animales';
+import { BarraProgreso, BotonCircular, FOTO_SIN_VIDEO, IconoAlbum, VideoLSC, type FuenteVideo } from '../../componentes';
+import { ANIMALES, MUNDOS, fotoLetra, videoLetra, type IdMundo } from '../../data/animales';
 import { esLetraConMovimiento } from '../../ia/comparar';
 import { useEstadoJuego } from '../../juego/estado';
+import { useMundo } from '../../juego/mundo';
 import { ubicar, type Caja } from './Escena';
 
 /**
@@ -20,12 +21,14 @@ import { ubicar, type Caja } from './Escena';
  * Va centrado en la pantalla (x = 960) y arriba en `top` (867 en Figma).
  * `alto`: alto mínimo (112 en deletreo / seña / cartas; en los minirretos se ajusta solo).
  */
-export function DialogoAbajo({ children, top = 867, alto, ancho, style }: { children: ReactNode; top?: number; alto?: number; ancho?: number; style?: CSSProperties }) {
-  // Con `ancho` fijo (como en Figma) el texto puede pasar a dos líneas
+export function DialogoAbajo({ children, top = 867, alto, ancho, centro, style }: { children: ReactNode; top?: number; alto?: number; ancho?: number; centro?: number; style?: CSSProperties }) {
+  // Con `ancho` fijo (como en Figma) el texto puede pasar a dos líneas.
+  // `centro`: x del centro del diálogo (por defecto 960); sirve para correrlo al espacio libre
+  // entre los zorros cuando el zorro grande lo tapa.
   return (
     <div
       className="borde-fuera dialogo-abajo"
-      style={{ top, minHeight: alto, width: ancho, whiteSpace: ancho ? 'pre-line' : undefined, ...style }}
+      style={{ top, left: centro, minHeight: alto, width: ancho, whiteSpace: ancho ? 'pre-line' : undefined, ...style }}
     >
       {children}
     </div>
@@ -53,12 +56,16 @@ export function VideoMadera({
   video?: FuenteVideo;
   grosor?: number;
   retraso?: number;
-  /** Marco en blanco a propósito (pantallas que el equipo decidió dejar sin video) */
+  /** Pantalla sin video a propósito: se ve la foto de la intérprete de Figma */
   vacio?: boolean;
 }) {
   return (
     <div className="borde-fuera" style={{ ...ubicar(caja), '--grosor': `${grosor}px`, '--radio': '32px', '--relleno': '#fff' } as CSSProperties}>
-      {!vacio && <VideoLSC src={video} retraso={retraso} style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }} />}
+      {vacio ? (
+        <img src={FOTO_SIN_VIDEO} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 32 }} />
+      ) : (
+        <VideoLSC src={video} retraso={retraso} style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 32 }} />
+      )}
     </div>
   );
 }
@@ -83,8 +90,10 @@ export const BARRA = {
  * (deletreo, seña, cartas, minirretos); no en explicaciones ni transiciones.
  * `conAlbum`: el ícono del álbum a su derecha (solo en el mapa del nivel).
  */
-export function ProgresoNivel({ x = BARRA.x, y = BARRA.y, mundo = 'granja', conAlbum = false }: { x?: number; y?: number; mundo?: IdMundo; conAlbum?: boolean }) {
+export function ProgresoNivel({ x = BARRA.x, y = BARRA.y, mundo: deProps, conAlbum = false }: { x?: number; y?: number; mundo?: IdMundo; conAlbum?: boolean }) {
   const { rescatados } = useEstadoJuego();
+  const actual = useMundo();
+  const mundo = deProps ?? actual;
   const { animales, nombre } = MUNDOS[mundo];
   const hechos = animales.filter((a) => rescatados.includes(a)).length;
   return (
@@ -94,6 +103,18 @@ export function ProgresoNivel({ x = BARRA.x, y = BARRA.y, mundo = 'granja', conA
       {conAlbum && <IconoAlbum x={x + 605 + 28} y={y + 42 - 62} />}
     </>
   );
+}
+
+/**
+ * Casillas de una palabra en un espacio pensado para 4 letras (Granja). Con 5 letras
+ * (TUCÁN, TIGRE, DANTA) se achican para ocupar el mismo ancho, como en "Screens 3 SELVA".
+ * `ancho`: ancho de una casilla; `paso`: distancia entre el inicio de dos casillas.
+ * Devuelve la escala extra (1 con 4 letras o menos), la x de cada casilla y cuánto bajarlas
+ * para que queden centradas en el alto original (`alto`).
+ */
+export function filaCasillas(n: number, ancho: number, paso: number, alto: number) {
+  const e = n <= 4 ? 1 : (3 * paso + ancho) / ((n - 1) * paso + ancho);
+  return { escala: e, x: (i: number) => i * paso * e, dy: (alto * (1 - e)) / 2 };
 }
 
 export function BotonVolver({ x, y, onClick, circular = false }: { x: number; y: number; onClick?: () => void; circular?: boolean }) {
@@ -110,14 +131,19 @@ export function BotonVolver({ x, y, onClick, circular = false }: { x: number; y:
 const RUTA_HISTORIA = '/videos/historia/';
 const g = (n: number) => `G-${String(n).padStart(3, '0')}`;
 
+/** El primer animal de su mundo (vaca, mono): usa las pantallas (y los videos) de la vaca */
+const esPrimero = (animal?: string) => !animal || !!ANIMALES[animal]?.tutorial;
+
 /**
  * Video de la intérprete para una pantalla. Los códigos son los frames de
  * Figma (vaca / pato). Pavo y gato usan las pantallas del pato: primero se
  * busca su video propio (G-091-pavo.mp4) y si no existe, el del pato.
+ * El mono (primer animal de la Selva) busca el suyo (G-007-mono.mp4) y si no, el de la vaca.
  */
 export function videoHistoria(codigos: { vaca: string; pato?: string } | string, animal?: string): FuenteVideo {
   if (typeof codigos === 'string') return `${RUTA_HISTORIA}${codigos}.mp4`;
   if (!animal || animal === 'vaca') return `${RUTA_HISTORIA}${codigos.vaca}.mp4`;
+  if (esPrimero(animal)) return [`${RUTA_HISTORIA}${codigos.vaca}-${animal}.mp4`, `${RUTA_HISTORIA}${codigos.vaca}.mp4`];
   const pato = codigos.pato ?? codigos.vaca;
   if (animal === 'pato') return `${RUTA_HISTORIA}${pato}.mp4`;
   return [`${RUTA_HISTORIA}${pato}-${animal}.mp4`, `${RUTA_HISTORIA}${pato}.mp4`];
@@ -132,6 +158,7 @@ export function videoHistoria(codigos: { vaca: string; pato?: string } | string,
 export function videoAnimal(numeroVaca: number, animal?: string, generico = false): FuenteVideo {
   const vaca = `${RUTA_HISTORIA}${g(numeroVaca)}.mp4`;
   if (!animal || animal === 'vaca') return vaca;
+  if (esPrimero(animal)) return [`${RUTA_HISTORIA}${g(numeroVaca)}-${animal}.mp4`, vaca];
   const pato = `${RUTA_HISTORIA}${g(numeroVaca + 84)}.mp4`;
   const rutas = animal === 'pato' ? [pato] : [`${RUTA_HISTORIA}${g(numeroVaca + 84)}-${animal}.mp4`, pato];
   return generico ? [...rutas, vaca] : rutas;

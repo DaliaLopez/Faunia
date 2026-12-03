@@ -7,8 +7,8 @@
 //   completos (sin recortar las manos) sobre ese mismo azul.
 // · Se reproduce sola (con `retraso` y `repeticiones` opcionales); al quedar
 //   quieta se oscurece y aparece el botón ▶ encima para repetirla.
-// · Si ningún archivo existe, muestra un recuadro con el nombre del
-//   archivo esperado, para saber qué falta (como pide el documento).
+// · Si ningún archivo existe, muestra la foto de la intérprete de Figma
+//   (FOTO_SIN_VIDEO); el archivo que falta sale al pasar el mouse.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Play } from 'lucide-react';
@@ -18,6 +18,8 @@ export type FuenteVideo = string | string[];
 
 /** Azul de fondo de los videos de la profe (_1x1_fondo_azul.mp4) */
 export const AZUL_VIDEO_LSC = '#67aaf1';
+/** Foto de la intérprete (Figma) que se muestra mientras falta el video de una pantalla */
+export const FOTO_SIN_VIDEO = '/assets/ui/interprete-sin-video.jpg';
 
 interface Props {
   /** Ruta del video (o varias, en orden de preferencia), ej. /videos/senas/vaca.mp4 */
@@ -131,8 +133,10 @@ export default function VideoLSC({
 
   if (actual) {
     return (
-      <div className={className} style={{ background: AZUL_VIDEO_LSC, ...style }}>
-        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      // isolation + overflow: el velo oscuro de la pausa queda DENTRO de los bordes del video y
+      // en su propia capa (nunca por encima de los zorros ni de lo que esté afuera)
+      <div className={className} style={{ background: AZUL_VIDEO_LSC, isolation: 'isolate', ...style }}>
+        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', borderRadius: 'inherit' }}>
           <video
             key={actual}
             ref={video}
@@ -175,25 +179,11 @@ export default function VideoLSC({
       </div>
     );
   }
+  // Sin video: la intérprete de Figma (foto quieta). El archivo que falta queda en el
+  // texto de ayuda (al pasar el mouse) para saber qué video grabar.
   return (
-    <div
-      className={className}
-      style={{
-        display: 'grid',
-        placeItems: 'center',
-        padding: 12,
-        background: 'repeating-linear-gradient(45deg, #e9dfc9 0 14px, #f5edda 14px 28px)',
-        color: '#7a5a33',
-        fontSize: 18,
-        fontWeight: 700,
-        textAlign: 'center',
-        wordBreak: 'break-all',
-        ...style,
-      }}
-    >
-      🎬 Falta el video
-      <br />
-      {rutas[0] ?? 'sin archivo'}
+    <div className={className} style={{ background: '#fff', ...style }} title={`Falta el video: ${rutas[0] ?? 'sin archivo'}`}>
+      <img src={FOTO_SIN_VIDEO} alt="" style={{ ...estiloMedio, objectFit: 'cover' }} />
     </div>
   );
 }

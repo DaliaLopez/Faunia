@@ -254,7 +254,7 @@ export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGra
   );
 }
 
-// ───────────── Próximamente (la Selva aún no se construye) ─────────────
+// ───────────── Próximamente (ya no sale en el recorrido; queda para mundos futuros) ─────────────
 
 export function Proximamente({ retroceder }: PropsPantalla) {
   return (

@@ -27,13 +27,14 @@ import {
   type EstadoCasillaLetra,
   type PoseZorro,
 } from '../../componentes';
-import { ANIMALES, fotoLetra } from '../../data/animales';
+import { ANIMALES, fotoLetra, quitarTilde } from '../../data/animales';
 import { PAUSA_RECONOCIMIENTO } from '../../config';
 import { capturas } from '../../juego/capturas';
-import { BotonVolver, DialogoAbajo, ProgresoNivel, VIDEO_BIEN, VIDEO_ESTA_BIEN, VIDEO_REPETIR, VisorAmpliado, type Ampliado } from '../base/Comunes';
-import { DECOR } from '../base/decor';
+import { BotonVolver, DialogoAbajo, filaCasillas, ProgresoNivel, VIDEO_BIEN, VIDEO_ESTA_BIEN, VIDEO_REPETIR, VisorAmpliado, type Ampliado } from '../base/Comunes';
+import { DECOR, SELVA } from '../base/decor';
 import { Imagen, PanelMadera, Pantalla, type Caja } from '../base/Escena';
-import { Vector } from '../base/Vectores';
+import { Vector, ZorroSelva } from '../base/Vectores';
+import { useMundo } from '../../juego/mundo';
 import type { PropsPantalla } from '../tipos';
 import { useSenaAdulto, type FaseAdulto } from './useSenaAdulto';
 
@@ -191,9 +192,79 @@ function textoDialogo(fase: FaseAdulto, modo: Modo, reconocida: boolean): ReactN
   }
 }
 
+/**
+ * Zorros de la Selva en cada momento (Figma "Screens 3 SELVA", S-008…S-032 del mono).
+ * Son grupos de vectores que se salen por abajo (ver Vectores.tsx).
+ */
+function ZorrosSelva({ fase, reconocida }: { fase: FaseAdulto; reconocida: boolean }) {
+  switch (fase) {
+    case 'inicio': // Antes de comenzar
+      return (
+        <>
+          <ZorroSelva nombre="adultoPunoBrillo" x={231} y={679} />
+          <ZorroSelva nombre="ninoLupaArriba" x={1232} />
+        </>
+      );
+    case 'revisa':
+    case 'decide':
+      if (fase === 'revisa' && reconocida)
+        // Niño revisa
+        return (
+          <>
+            <ZorroSelva nombre="adultoPreocupado" x={265} />
+            <ZorroSelva nombre="ninoPensandoBrillo" x={1272} />
+          </>
+        );
+      // No reconocida / el niño decide
+      return (
+        <>
+          <Imagen src={SELVA.adultoPensando} caja={[255, 630, 402, 714]} espejo z={3} />
+          <ZorroSelva nombre="ninoPensandoBrillo" x={1322} espejo />
+        </>
+      );
+    case 'aprobada':
+      return (
+        <>
+          <ZorroSelva nombre="adultoPunoBrillo" x={193} y={679} />
+          <ZorroSelva nombre="ninoLupaArribaB" x={1497} />
+        </>
+      );
+    case 'completa':
+      return (
+        <>
+          <ZorroSelva nombre="adultoPunoBrillo" x={205} y={679} />
+          <ZorroSelva nombre="ninoLupaArribaB" x={1494} />
+        </>
+      );
+    case 'pista':
+      return (
+        <>
+          <ZorroSelva nombre="adultoPreocupadoBrillo" x={224} />
+          <ZorroSelva nombre="ninoPensandoLupa" x={1478} y={752} />
+        </>
+      );
+    case 'listo':
+      return (
+        <>
+          <ZorroSelva nombre="adultoNeutro" x={284} />
+          <ZorroSelva nombre="ninoLupaArribaB" x={1484} />
+        </>
+      );
+    default:
+      // haz la letra, registrada, repetir
+      return (
+        <>
+          <ZorroSelva nombre="adultoNeutro" x={233} />
+          <ZorroSelva nombre="ninoPensandoLupa" x={1460} />
+        </>
+      );
+  }
+}
+
 /** Posiciones de los zorros en cada momento (deletreo / seña difieren un poco en Figma) */
 function Zorros({ fase, modo, reconocida }: { fase: FaseAdulto; modo: Modo; reconocida: boolean }) {
   const sena = modo === 'sena';
+  if (useMundo() === 'selva') return <ZorrosSelva fase={fase} reconocida={reconocida} />;
   switch (fase) {
     case 'inicio':
       return (
@@ -249,7 +320,8 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
   const sena = modo === 'sena';
   const s = useSenaAdulto({
     tipo: sena ? 'palabra' : 'letra',
-    etiquetas: sena ? [a.palabra] : letras,
+    // Las plantillas no llevan tilde (TUCAN, letra A)
+    etiquetas: sena ? [a.etiquetaSena ?? quitarTilde(a.palabra)] : letras.map(quitarTilde),
     alTerminar: (fotos) => {
       if (!sena) fotos.forEach((f, i) => f && capturas.guardar(animal, i, f));
     },
@@ -311,7 +383,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
       ) : (
         <>
           <PanelMadera caja={[81, 234, 400, 561]} />
-          <Imagen src={rutaAnimal(a.imagen)} caja={caja(137, 140, 311, 317)} />
+          <Imagen src={rutaAnimal(a.imagen)} caja={a.cajaDeletreo ?? caja(137, 140, 311, 317)} />
           {/* Solo en el deletreo (en la seña algunos animales usan las dos manos): el aviso
               va en el recuadro azul ANTES de prender la cámara, para que lo lean primero */}
           <CamaraJugador
@@ -343,8 +415,9 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
           letras.map((letra, i) => {
             const c = estadoCasilla(i);
             const actual = i === indice && (fase === 'haz' || fase === 'pista' || fase === 'listo' || fase === 'repetir');
+            const fila = filaCasillas(letras.length, 164, 188, 279);
             return (
-              <Escalar key={i} className={actual ? 'casilla-actual' : undefined} ancho={130} alto={222} escala={164 / 130} style={{ position: 'absolute', left: 35 + i * 188, top: 107 }}>
+              <Escalar key={i} className={actual ? 'casilla-actual' : undefined} ancho={130} alto={222} escala={(164 / 130) * fila.escala} style={{ position: 'absolute', left: 35 + fila.x(i), top: 107 + fila.dy }}>
                 {c.estado === 'pista' ? (
                   // La pista (foto de la profesora) se toca para verla en grande
                   <button className="boton-ampliar" onClick={() => setAmpliado({ letra })} aria-label={`Ver la letra ${letra} más grande`}>
@@ -403,6 +476,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
       )}
       {/* La mano señala el botón recomendado: ✓ si la IA reconoció la seña, ↻ si no */}
       {fase === 'revisa' && reconocida && <ManoSiGuia x={1535} y={669} />}
+      {fase === 'revisa' && !reconocida && <ManoSiGuia x={1704} y={669} />}
       {fase === 'decide' && <ManoSiGuia x={1704} y={669} />}
       {fase === 'completa' && <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 743, top: sena ? 859 : 848, width: 434, zIndex: 5 }} />}
       <VisorAmpliado que={ampliado} alCerrar={() => setAmpliado(null)} />

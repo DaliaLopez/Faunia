@@ -4,6 +4,7 @@
 // aparecen en varias pantallas (en Figma son capas "Objeto"/"Fondo").
 // ─────────────────────────────────────────────────────────────
 const D = '/assets/decor';
+const S = '/assets/decor/selva';
 
 export const DECOR = {
   // Zorro adulto
@@ -34,4 +35,35 @@ export const DECOR = {
   zorrosChocaCinco: '/assets/escenas/zorros-choca-cinco.png',
   zorrosColasUnidas: '/assets/escenas/zorros-colas-unidas.png',
   manoGuia: '/assets/ui/mano-guia.png',
+  // ───── Selva (Figma "Screens 3 SELVA") ─────
+  selvaAdultoCelebraA: `${S}/adulto-celebra-a.webp`, // 488×754 (lo lograron, mapa)
+  selvaNinoCelebraA: `${S}/nino-celebra-a.webp`, // 352×536
+  selvaAdultoCelebraB: `${S}/adulto-celebra-b.webp`, // 540×754
+  selvaNinoCelebraB: `${S}/nino-celebra-b.webp`, // 374×578
+} as const;
+
+/**
+ * Zorros de la Selva de cuerpo entero (imágenes "Objeto" de Figma). Proporciones:
+ * adultoNeutro 431×696 · ninoNeutro 319×480 · ninoExplorador 373×624 · adultoLupa 493×696 ·
+ * ninoLupa 365×516 · adultoPensando 405×720 · zorrosChocan 774×774.
+ */
+export const SELVA = {
+  adultoNeutro: `${S}/adulto-neutro.webp`,
+  ninoNeutro: `${S}/nino-neutro.webp`,
+  ninoExplorador: `${S}/nino-explorador.webp`,
+  adultoLupa: `${S}/adulto-lupa.webp`,
+  ninoLupa: `${S}/nino-lupa.webp`,
+  adultoPensando: `${S}/adulto-pensando.webp`,
+  ninoDePie: `${S}/nino-de-pie.webp`, // 306×529
+  zorrosChocan: `${S}/zorros-chocan.webp`,
+  zorrosHuellas: '/assets/escenas/selva-tras-huellas.png', // 666×666 (mapa inicial)
+  // Minirretos (S-1xx): 436×675 · 332×530 · 288×526 y celebraciones 961×721 · 1017×763
+  adultoSenala: `${S}/adulto-senala.webp`,
+  ninoSenala: `${S}/nino-senala.webp`,
+  ninoPensando: `${S}/nino-pensando.webp`,
+  zorrosUnion: `${S}/zorros-union.webp`,
+  zorrosPalabras: `${S}/zorros-palabras.webp`,
+  // Anuncio del reto (S-1xx): 466×693 · 301×499
+  adultoReto: `${S}/adulto-reto.webp`,
+  ninoReto: `${S}/nino-reto.webp`,
 } as const;

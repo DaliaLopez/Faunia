@@ -135,6 +135,18 @@
   box-shadow: 0 5px 22px rgba(168, 35, 21, 0.55);
 }
 
+/* Selva ("Screens 3 SELVA"): las letras van en verde claro y la que falta en crema muy claro */
+[data-tema='selva'] .casilla-palabra--fija,
+[data-tema='selva'] .casilla-palabra--correcta,
+[data-tema='selva'] .casilla-palabra--incorrecta {
+  background: var(--arena-claro);
+}
+
+[data-tema='selva'] .casilla-palabra--vacia,
+[data-tema='selva'] .casilla-palabra--activa {
+  background: #fbf8ec;
+}
+
 /* ── Etiqueta de turno (283×176) ── */
 .etiqueta-turno {
   --grosor: 10px;
@@ -476,4 +488,9 @@
 /* Letra con movimiento: el video ocupa el lugar de la foto */
 .tarjeta-letra-sena__video {
   overflow: hidden;
+}
+
+/* Selva ("Screens 3 SELVA"): la letra que puso el niño va en verde oscuro, no en azul */
+[data-tema='selva'] .casilla-letra__grande {
+  color: var(--verde-selva-texto);
 }

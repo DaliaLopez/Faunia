@@ -3,9 +3,11 @@
 //
 // Cada animal entrega un sello cuando el adulto termina su seña
 // (orden de Figma: vaca → Cooperación, pato → Guardianes de la granja,
-// pavo → Grandes aventureros, gato → Juntos lo logramos).
-// Los de la Selva ya tienen su lugar en el álbum, pero todavía no se
-// pueden ganar: se ven como silueta con «?».
+// pavo → Grandes aventureros, gato → Juntos lo logramos; en la Selva:
+// mono → Rastreadores de huellas, rana → Miradas salvajes, tucán → Detectives
+// tropicales, puma → Exploradores curiosos, tigre → Buscadores imparables y
+// danta → Héroes de la selva, tras su deletreo). Los no ganados se ven como
+// silueta con «?».
 //
 // `caja`: dónde está su silueta dentro del libro [x, y, ancho, alto] en px
 // del lienzo 1920×1080 (cada silueta se emparejó con el sello de su misma

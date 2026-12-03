@@ -151,17 +151,12 @@ function contenidoValidacion(tipo: TipoValidacion, estado: EstadoValidacion): { 
     };
   }
   // correcto (activo o seleccionado). "Vacío" solo existe bloqueado.
+  // «Seleccionado» se ve igual que activo: el SVG de Figma traía dos ondas naranjas FIJAS
+  // encima del botón; la onda naranja solo debe salir al presionarlo (ondaBotones).
   return {
     ancho: 118.307,
     alto: 119.096,
-    piezas:
-      estado === 'seleccionado' ? (
-        <span className="validacion__resplandor-correcto">
-          <img src={`${B}/correcto-seleccionado.svg`} alt="" />
-        </span>
-      ) : (
-        <Pieza src="correcto-activo.svg" ancho={118.307} alto={119.096} />
-      ),
+    piezas: <Pieza src="correcto-activo.svg" ancho={118.307} alto={119.096} />,
   };
 }
 

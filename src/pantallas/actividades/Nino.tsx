@@ -19,13 +19,14 @@ import {
   type EstadoCasillaLetra,
   type PoseZorro,
 } from '../../componentes';
-import { ANIMALES, fotoLetra } from '../../data/animales';
+import { ANIMALES, fotoLetra, quitarTilde } from '../../data/animales';
 import { arduino } from '../../hardware/arduino';
 import { useBotonesFisicos, useMensajesArduino } from '../../hardware/useArduino';
-import { BotonVolver, DialogoAbajo, ProgresoNivel, VIDEO_ESTA_BIEN_NINO, VisorAmpliado, type Ampliado } from '../base/Comunes';
-import { DECOR } from '../base/decor';
-import { Imagen, PanelMadera, Pantalla } from '../base/Escena';
-import { Vector } from '../base/Vectores';
+import { BotonVolver, DialogoAbajo, filaCasillas, ProgresoNivel, VIDEO_ESTA_BIEN_NINO, VisorAmpliado, type Ampliado } from '../base/Comunes';
+import { DECOR, SELVA } from '../base/decor';
+import { useMundo } from '../../juego/mundo';
+import { Imagen, PanelMadera, Pantalla, Texto, type Caja } from '../base/Escena';
+import { Vector, ZorroSelva, type NombreZorroSelva } from '../base/Vectores';
 import type { PropsPantalla } from '../tipos';
 import { BotonPista, Mano, PanelEstaBien, SinMano, videoPanel } from './Adulto';
 
@@ -35,6 +36,43 @@ const MS_REGISTRADA = 1300;
 const MS_REVISA = 2600;
 const MS_APROBADA = 1800;
 const MS_PISTA = 3500;
+
+/** Zorros de la Selva en las cartas (Figma S-062…S-084 del mono): el que tiene el turno lleva el resplandor */
+function ZorrosSelva({ fase }: { fase: FaseNino }) {
+  const par = (a: NombreZorroSelva, ax: number, n: NombreZorroSelva, nx: number) => (
+    <>
+      <ZorroSelva nombre={a} x={ax} />
+      <ZorroSelva nombre={n} x={nx} z={5} />
+    </>
+  );
+  switch (fase) {
+    case 'inicio':
+      return par('cartaAdultoInicio', 370, 'cartaNinoInicio', 1234);
+    case 'pon':
+      return par('cartaAdultoPon', 402, 'cartaNinoPon', 1496);
+    case 'registrada':
+    case 'repetir':
+      return par('cartaAdultoRegistrada', fase === 'repetir' ? 387 : 396, 'cartaNinoPon', 1501);
+    case 'revisa':
+    case 'decide':
+      // El adulto revisa la letra (componente «Zorro» · Adulto · Pensando activo)
+      return (
+        <>
+          <div style={{ position: 'absolute', left: 431, top: 659, zIndex: 3, pointerEvents: 'none' }}>
+            <Zorro pose="selva/adulto-pensando-activo" ancho={339} />
+          </div>
+          <ZorroSelva nombre="cartaNinoRevisa" x={1486} z={5} />
+        </>
+      );
+    case 'pista':
+      return par('cartaAdultoPon', 408, 'cartaNinoPista', 1468);
+    case 'listo':
+      return par('cartaAdultoPon', 399, 'cartaNinoPista', 1501);
+    default:
+      // aprobada, completa
+      return par('cartaAdultoAprobada', 370, 'cartaNinoAprobada', fase === 'completa' ? 1489 : 1479);
+  }
+}
 
 function ZorroEn({ pose, x, y, ancho }: { pose: PoseZorro; x: number; y: number; ancho: number }) {
   return (
@@ -54,19 +92,23 @@ function Casillas({
   estado,
   actual,
   alAmpliar,
+  mostrarLetras = false,
 }: {
+  /** Tutorial de la Selva: la letra pequeña abajo, como en Figma (en las cartas nunca) */
+  mostrarLetras?: boolean;
   letras: string[];
   estado: (i: number) => { estado: EstadoCasillaLetra; grande?: string; foto?: string };
   actual?: number;
   alAmpliar?: (letra: string) => void;
 }) {
+  const fila = filaCasillas(letras.length, 164, 188, 279); // con 5 letras se achican
   return (
     <>
       {letras.map((letra, i) => {
         const c = estado(i);
-        const casilla = <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} foto={c.foto} ocultarLetra />;
+        const casilla = <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} foto={c.foto} ocultarLetra={!mostrarLetras} />;
         return (
-          <Escalar key={i} className={i === actual ? 'casilla-actual casilla-actual--nino' : undefined} ancho={130} alto={222} escala={164 / 130} style={{ position: 'absolute', left: 35 + i * 188, top: 115 }}>
+          <Escalar key={i} className={i === actual ? 'casilla-actual casilla-actual--nino' : undefined} ancho={130} alto={222} escala={(164 / 130) * fila.escala} style={{ position: 'absolute', left: 35 + fila.x(i), top: 115 + fila.dy }}>
             {c.estado === 'pista' && alAmpliar ? (
               <button className="boton-ampliar" onClick={() => alAmpliar(letra)} aria-label="Ver la seña de la letra más grande">
                 {casilla}
@@ -86,24 +128,37 @@ function Casillas({
  * Grupo derecho: el dibujo del animal y su seña. Es el turno del niño, así
  * que NO se escribe el nombre del animal (sería darle la respuesta).
  */
-function PanelPalabra({ animal }: { animal: string }) {
+function PanelPalabra({ animal, x0 = 1439, conNombre = false }: { animal: string; x0?: number; conNombre?: boolean }) {
   const a = ANIMALES[animal];
+  const dx = x0 - 1439;
+  // En la Selva el dibujo se encaja sin deformarse (misma caja que en el deletreo, corrida)
+  const base: Caja = a.cajaDeletreo ? [a.cajaDeletreo[0] - 137 + 1496 + dx, a.cajaDeletreo[1] + 20, a.cajaDeletreo[2], a.cajaDeletreo[3]] : [1496 + dx, 150, 311, 317];
+  // Un poco más pequeño (85 %) y 40 px más arriba: antes la tarjeta de la intérprete tapaba
+  // casi la mitad del animal
+  const caja: Caja = [base[0] + (base[2] * 0.15) / 2, base[1] - 40, base[2] * 0.85, base[3] * 0.85];
   return (
     <>
-      <PanelMadera caja={[1439, 234, 400, 561]} />
-      <Imagen src={rutaAnimal(a.imagen)} caja={[1496, 150, 311, 317]} z={1} />
-      <TarjetaSena video={a.videoSena} reproducirAlTocar style={{ position: 'absolute', left: 1471, top: 331, zIndex: 2 }} />
+      <PanelMadera caja={[x0, 234, 400, 561]} />
+      <Imagen src={rutaAnimal(a.imagen)} caja={caja} z={1} />
+      <TarjetaSena video={a.videoSena} reproducirAlTocar style={{ position: 'absolute', left: 1471 + dx, top: 331, zIndex: 2 }} />
+      {/* Tutorial de la Selva: el nombre del animal debajo (es la palabra que van a aprender a escribir) */}
+      {conNombre && (
+        <Texto caja={[x0, 712, 400, 70]} tamano={56} peso={800} alinear="center" style={{ letterSpacing: 8, zIndex: 2 }}>
+          {a.palabra}
+        </Texto>
+      )}
     </>
   );
 }
 
-function Base({ animal, children, retroceder, conProgreso = false }: { animal: string; children: ReactNode; retroceder: () => void; conProgreso?: boolean }) {
+/** `tutorialSelva`: en el tutorial de la Selva la tarjeta del animal va a la izquierda y el lector a la derecha (Figma) */
+function Base({ animal, children, retroceder, conProgreso = false, tutorialSelva = false }: { animal: string; children: ReactNode; retroceder: () => void; conProgreso?: boolean; tutorialSelva?: boolean }) {
   return (
     <Pantalla>
       <FondoGranja escena="campo" />
       <BotonVolver x={60} y={857} onClick={retroceder} />
       {conProgreso && <ProgresoNivel mundo={ANIMALES[animal].mundo} />}
-      <PanelPalabra animal={animal} />
+      {tutorialSelva ? <PanelPalabra animal={animal} x0={81} conNombre /> : <PanelPalabra animal={animal} />}
       {children}
       <EtiquetaInstruccion icono="abc" texto="Completa la palabra" style={{ position: 'absolute', left: 675, top: 183, width: 571, height: 100, zIndex: 2 }} />
     </Pantalla>
@@ -114,6 +169,7 @@ function Base({ animal, children, retroceder, conProgreso = false }: { animal: s
 
 export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal: string }) {
   const a = ANIMALES[animal];
+  const selva = useMundo() === 'selva';
   const letras = a.palabra.split('');
   const [fase, setFase] = useState<FaseNino>('inicio');
   const [indice, setIndice] = useState(0);
@@ -137,7 +193,7 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
     setAvisoLectura(false);
     const letra = m.letra.toUpperCase();
     setPuestas((p) => Object.assign([...p], { [indice]: letra }));
-    setCorrecta(letra === letras[indice]);
+    setCorrecta(letra === quitarTilde(letras[indice])); // la carta de la Á es la A
     setFase('registrada');
   });
 
@@ -224,9 +280,10 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
   if (fase === 'aprobada') dialogo = '¡Se aprobó tu letra!';
   if (fase === 'pista') dialogo = 'Observa la pista';
 
-  // Zorros de cada momento (Figma G-062…G-087)
+  // Zorros de cada momento (Figma G-062…G-087; en la Selva, los exploradores)
   let zorros: ReactNode;
-  if (fase === 'inicio')
+  if (selva) zorros = <ZorrosSelva fase={fase} />;
+  else if (fase === 'inicio')
     zorros = (
       <>
         <Imagen src={DECOR.adultoA} caja={[325, 664, 447, 650]} z={3} />
@@ -268,7 +325,8 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
         x={81}
         y={235}
         // Solo durante la pista la intérprete se cambia por la foto de la letra (fondo verde)
-        medio={videoPanel(fase === 'pista' || fase === 'listo' ? 'pista' : fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', { imagen: fotoLetra(letras[Math.min(indice, letras.length - 1)]) }, VIDEO_ESTA_BIEN_NINO)}
+        // Siempre la intérprete (también durante la pista: la foto de la letra ya sale en la casilla)
+        medio={videoPanel(fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', {}, VIDEO_ESTA_BIEN_NINO)}
         correcto={correctoBtn}
         repetir={repetirBtn}
         recomendado={recomendado}
@@ -288,7 +346,9 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
       {zorros}
 
       {dialogo && (
-        <DialogoAbajo alto={112}>
+        // Cuando el adulto revisa, el zorro grande (señalando) tapaba el cartel: se corre al
+        // espacio libre entre los dos zorros, sin mover al zorro
+        <DialogoAbajo alto={112} centro={fase === 'revisa' || fase === 'decide' ? (selva ? 1128 : 1169) : undefined}>
           {fase === 'pon' && avisoLectura ? (
             <>
               <span>No pudimos leer la carta.</span>
@@ -334,6 +394,7 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
  */
 export function Tutorial({ avanzar, retroceder, animal, parte }: PropsPantalla & { animal: string; parte: 1 | 2 }) {
   const letras = ANIMALES[animal].palabra.split('');
+  const selva = useMundo() === 'selva';
   const [llenas, setLlenas] = useState(parte === 2 ? letras.length : 1);
 
   useEffect(() => {
@@ -350,18 +411,30 @@ export function Tutorial({ avanzar, retroceder, animal, parte }: PropsPantalla &
   const manoX = 561 + 126 + Math.min(llenas - 1, letras.length - 1) * 178.7;
 
   return (
-    <Base animal={animal} retroceder={retroceder}>
-      <PanelMadera caja={[parte === 2 ? 79 : 81, 234, 400, 561]}>
+    <Base animal={animal} retroceder={retroceder} tutorialSelva={selva}>
+      {/* Lector: a la izquierda en la Granja; a la derecha en la Selva (S-056 / S-057) */}
+      <PanelMadera caja={[selva ? 1439 : parte === 2 ? 79 : 81, 234, 400, 561]}>
         <IlustracionLector style={{ position: 'absolute', left: 37, top: 100 }} />
       </PanelMadera>
-      <EtiquetaInstruccion icono="lector" texto="Lector" style={{ position: 'absolute', left: parte === 2 ? 146 : 148, top: 184, width: 266, height: 100 }} />
+      <EtiquetaInstruccion icono="lector" texto="Lector" style={{ position: 'absolute', left: selva ? 1506 : parte === 2 ? 146 : 148, top: 184, width: 266, height: 100 }} />
       <PanelMadera caja={[561, 234, 798, 561]}>
         <div style={{ position: 'absolute', left: 35, top: 115, width: 164, height: 279, borderRadius: 25, boxShadow: llenas === 1 && parte === 1 ? '0 0 30px 8px rgba(6, 221, 67, 0.55)' : undefined }} />
-        <Casillas letras={letras} estado={(i) => (i < llenas ? { estado: 'vacia', grande: letras[i] } : { estado: 'vacia' })} />
+        <Casillas letras={letras} mostrarLetras={selva} estado={(i) => (i < llenas ? { estado: 'vacia', grande: letras[i] } : { estado: 'vacia' })} />
       </PanelMadera>
-      <Mano x={parte === 2 ? 561 + 662 : manoX} y={234 + 349} ancho={131} alto={144} />
-      <Imagen src={DECOR.adultoA} caja={[528 + dx, 689, 447, 650]} z={3} />
-      <Imagen src={DECOR.ninoA} caja={[961 + dx, 776, 337, 475]} z={3} />
+      {/* key: la animación de la mano vuelve a empezar en cada letra (si no, se desvanece a los 2,4 s) */}
+      <Mano key={parte === 2 ? 'fin' : llenas} x={parte === 2 ? 561 + 662 : manoX} y={234 + 349} ancho={131} alto={144} />
+      {selva ? (
+        <>
+          {/* S-056 / S-057 */}
+          <ZorroSelva nombre="tutorialAdulto" x={parte === 2 ? 537 : 557} />
+          <Imagen src={SELVA.ninoNeutro} caja={[parte === 2 ? 952 : 972, 786, 336, 505]} z={3} />
+        </>
+      ) : (
+        <>
+          <Imagen src={DECOR.adultoA} caja={[528 + dx, 689, 447, 650]} z={3} />
+          <Imagen src={DECOR.ninoA} caja={[961 + dx, 776, 337, 475]} z={3} />
+        </>
+      )}
       <BotonAccion color="verde" texto="¡Vamos!" onClick={avanzar} desactivado={parte === 1} style={{ left: 1422, top: 850, width: 434, zIndex: 5 }} />
     </Base>
   );

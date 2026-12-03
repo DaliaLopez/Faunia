@@ -12,7 +12,8 @@ import { ANIMALES, fotoLetra, videoLetra } from '../../data/animales';
 import { esLetraConMovimiento } from '../../ia/comparar';
 import { REPETICIONES_SENA_CONOCER } from '../../config';
 import { BotonVolver } from '../base/Comunes';
-import { DECOR } from '../base/decor';
+import { DECOR, SELVA } from '../base/decor';
+import { useMundo } from '../../juego/mundo';
 import { Imagen, PanelMadera, Pantalla } from '../base/Escena';
 import type { PropsPantalla } from '../tipos';
 import './conocer.css';
@@ -34,6 +35,7 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
   const [ampliada, setAmpliada] = useState<Ampliada>(null);
   const [tocoAlguna, setTocoAlguna] = useState(false);
   const [x, y, ancho, alto] = a.cajaTarjeta;
+  const selva = useMundo() === 'selva';
 
   // Ancho de la tarjeta derecha según el modo (y la cantidad de letras) → todo centrado
   const anchoDerecha = modo === 'deletreo' ? 2 * ESPACIO_LETRAS + letras.length * ANCHO_LETRA + (letras.length - 1) * ESPACIO_LETRAS : ANCHO_SENA;
@@ -87,8 +89,18 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
       )}
 
       {/* Los zorros van debajo de la tarjeta de la derecha para no tapar el nombre del animal */}
-      <Imagen src="/assets/zorros/adulto-neutral.png" caja={[derecha - 60, 700, 330, 497]} />
-      <Imagen src="/assets/zorros/nino-neutral.png" caja={[derecha + 250, 790, 250, 394]} />
+      {selva ? (
+        // Selva (S-004): los exploradores con sombrero, en la misma proporción
+        <>
+          <Imagen src={SELVA.adultoNeutro} caja={[derecha - 70, 700, 345, 557]} />
+          <Imagen src={SELVA.ninoNeutro} caja={[derecha + 250, 790, 262, 394]} />
+        </>
+      ) : (
+        <>
+          <Imagen src="/assets/zorros/adulto-neutral.png" caja={[derecha - 60, 700, 330, 497]} />
+          <Imagen src="/assets/zorros/nino-neutral.png" caja={[derecha + 250, 790, 250, 394]} />
+        </>
+      )}
       <BotonAccion color="azul" texto="Continuar" onClick={avanzar} style={{ left: 1425, top: 850, width: 434 }} />
 
       {/* Tarjeta ampliada (se cierra al tocar fuera) */}

@@ -76,7 +76,7 @@ export const DURACION_GRABACION_PALABRA = 3000;
 export const PAUSA_RECONOCIMIENTO = 1500;
 
 /** Espera (ms) antes de que arranque el video en las pantallas de encuentro del animal */
-export const RETRASO_VIDEO_ENCUENTRO = 2500;
+export const RETRASO_VIDEO_ENCUENTRO = 1500;
 
 /** Veces que se repite la seña del animal en «Conocer · Seña» (con una pausa corta entre cada una) */
 export const REPETICIONES_SENA_CONOCER = 3;

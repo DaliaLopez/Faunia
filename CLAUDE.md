@@ -9,11 +9,13 @@ los arreglos que ya se hicieron y las trampas técnicas. No deshagas nada de esa
 preguntar.
 
 Lo más importante:
-- Figma ("Screens 2 GRANJA") manda: orden de pantallas, textos y posiciones en píxeles de
-  Figma sobre el lienzo de 1920×1080.
+- Figma manda ("Screens 2 GRANJA" y "Screens 3 SELVA"): orden de pantallas, textos y
+  posiciones en píxeles de Figma sobre el lienzo de 1920×1080.
+- La Selva usa las mismas pantallas que la Granja con su tema (`useMundo()`); sus decisiones
+  están en la sección «El juego (Selva)» del README.
 - No toques la lógica del Arduino (cartas NFC, botones físicos, luces) ni la de la cámara/IA
   sin que el equipo lo pida.
-- No toques «Practicar». Los sellos de la Selva todavía no se entregan.
+- No toques «Practicar».
 - No subas a git fotos o documentos con personas ni la carpeta `Abecedario Faunia/`.
 - Commits **sin** `Co-Authored-By: Claude…` y PRs **sin** el pie "Generated with Claude Code".
 - Haz commit o push solo cuando te lo pidan. Antes, `npm run tipos` sin errores.

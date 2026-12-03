@@ -278,6 +278,38 @@
   top: 135px;
   width: 111px;
   height: 122px;
+  pointer-events: none;
+  /* Toca el botón verde, pasa al amarillo (181 px a la derecha), lo toca y vuelve */
+  animation: gif-mano-alterna 3.2s ease-in-out infinite;
+}
+
+@keyframes gif-mano-alterna {
+  0%,
+  100% {
+    transform: translate(0, -10px);
+  }
+  12% {
+    transform: translate(0, 6px);
+  }
+  24%,
+  38% {
+    transform: translate(0, -10px);
+  }
+  50% {
+    transform: translate(181px, -10px);
+  }
+  62% {
+    transform: translate(181px, 6px);
+  }
+  74%,
+  88% {
+    transform: translate(181px, -10px);
+  }
+}
+
+/* Con «Menos animaciones» la mano se queda quieta sobre el botón verde */
+[data-menos-animaciones] .gif-calificar__mano {
+  animation: none;
 }
 
 /* Panel de las pantallas de historia (G-006, G-059): título 70 px, relleno crema */

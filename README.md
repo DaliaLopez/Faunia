@@ -38,7 +38,7 @@ elegir) y **probar con el Arduino real**.
 - Mapa de la granja (es el "home"): animales perdidos (con botón «Continuar»), buscar
   el siguiente animal, mapa actualizado (barra de progreso + ícono del álbum),
   anuncios de los minirretos y final del nivel.
-  - El botón atrás del mapa lleva a los mundos (la Selva sigue bloqueada hasta terminar).
+  - El botón atrás del mapa lleva a la pantalla anterior; «Salir» lleva a los mundos.
   - Los animales ya rescatados se pueden tocar para volver a jugarlos.
 - Por cada animal (vaca, pato, pavo y gato), en dos bloques (ver «Flujo de cada animal»):
   deletreo (pantalla puente, conocer el deletreo, cámara) y seña (pantalla puente,
@@ -48,15 +48,17 @@ elegir) y **probar con el Arduino real**.
   gato → Juntos lo logramos). Al pulsar «Guardar», una copia vuela al ícono del álbum,
   sale «¡Sello guardado!» y sube el número del ícono. El álbum se abre **encima** de la
   pantalla actual (y al cerrarlo se vuelve al mismo lugar); los no ganados son siluetas
-  con «?» (los 6 de la Selva ya tienen su lugar).
+  con «?». Los 6 sellos de la Selva también se ganan (ver «El juego (Selva)»).
 - **Barra superior del nivel**: atrás (pantalla anterior) · barra de progreso · álbum ·
   **Salir de la partida** (vuelve a Elegir mundo; el progreso queda guardado).
 - Elegir mundo: carrusel que se desliza (rueda, dedo o arrastrar con el mouse).
 - **Ya no hay monedas ni tienda.**
 - **Ajustes** (`#/ajustes`): nombres, alto contraste, menos animaciones, empezar de cero.
-- Tutorial del lector de cartas (solo con la vaca).
+- Tutorial del lector de cartas (solo con el primer animal de cada mundo: vaca y mono).
 - Minirretos: unir cada animal con su seña y completar la palabra.
-- Al terminar la Granja se desbloquea la Selva (queda guardado) y dice "Próximamente".
+- Al terminar la Granja se desbloquea la Selva (queda guardado).
+- **Selva (nivel 2)** completa, según "Screens 3 SELVA": mono → rana → tucán → minirreto →
+  puma → tigre → danta → minirreto final (ver «El juego (Selva)»).
 - El progreso, los sellos, los nombres y los ajustes se guardan en el navegador.
 - Barra de progreso: 25 % por animal rescatado (el número solo aparece al pasar el
   cursor). Va en los mapas del nivel y en las actividades (deletreo, seña, cartas, minirretos).
@@ -178,15 +180,16 @@ basta con copiarlo con el nombre del animal (`G-009-sena-pato.mp4`, `G-009-delet
 
 **4. Otras cosas por decidir o mejorar**
 - Videos de las letras para el panel "¿Está bien?" del deletreo
-  (`public/videos/letras/v.mp4`, `a.mp4`…): hoy dice "Falta el video".
+  (`public/videos/letras/v.mp4`, `a.mp4`…): mientras falten se ve la foto de la intérprete.
 - Que el modelo ignore la posición de la mano cuando no se ve la cara: medido, las fotos
   HEIC pasarían de 44 a 77 de 95, pero las letras con movimiento con cámara empeoran
   (de 11 a 9 de 16). Decidirlo después de grabar más ejemplos.
 - Si al hacer una letra de una mano se ve la otra mano en la cámara, el modelo puede
   no reconocerla. Se puede ajustar para que ignore la mano que sobra (falta decidirlo).
-- El mundo de la Selva (nivel 2) todavía no se construye; solo están sus datos y videos.
-- Pantallas inventadas porque no estaban en Figma (revisar si gustan): "Próximamente",
-  el aviso de la danta (no tiene seña propia) y "No pudimos leer la carta".
+- Selva: no hay videos de la historia propios de la Selva: se usan los de la Granja (ver
+  «El juego (Selva)»).
+- Pantallas inventadas porque no estaban en Figma (revisar si gustan): "No pudimos leer la
+  carta". "Próximamente" y el aviso «¡Sin seña propia!» ya no salen en el recorrido.
 - La tarjeta del participante 2 dice "Rol oyente" como en Figma (¿debería decir otra cosa?).
 
 ## ⚠️ Para quien siga editando (personas o Claude)
@@ -201,7 +204,7 @@ y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
 - **No tocar sin probar con el equipo**: la lógica del Arduino (cartas NFC, botones físicos,
   luces) y la de la cámara/IA.
 - **Practicar** (navbar) no se toca por ahora.
-- Los **sellos de la Selva** tienen su lugar en el álbum, pero todavía no se entregan.
+- La **Selva** sigue "Screens 3 SELVA" y las decisiones de abajo («El juego (Selva)»).
 - **No subir a git** fotos o documentos con personas (p. ej. el documento de observaciones
   de la granja) ni la carpeta `Abecedario Faunia/`.
 - Los commits van **sin** la línea `Co-Authored-By: Claude…` ni el pie "Generated with
@@ -217,22 +220,30 @@ y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
 - **Salir de la partida** (esquina superior derecha) sale en todas las pantallas del nivel,
   menos portada, bienvenida, participantes, elegir mundo y "Próximamente". Vuelve a Elegir
   mundo y el progreso queda guardado.
-- Las manos guía y el brillo naranja de sugerencia **solo salen con la vaca** (tutorial).
+- Las manos guía y el brillo naranja de sugerencia **solo salen con la vaca y el mono**
+  (tutorial: el primer animal de cada mundo, `tutorial: true`).
 - En el turno del niño **no se escribe el nombre del animal** (sería darle la respuesta).
 - Ya no hay monedas ni tienda.
 
 ### Videos de la intérprete
 - Se reproducen **una vez** y queda el botón ▶ para repetirlos. En las pantallas de
-  encuentro (buscar el animal) esperan **2,5 s** (`RETRASO_VIDEO_ENCUENTRO`). El video de
+  encuentro (buscar el animal) esperan **1,5 s** (`RETRASO_VIDEO_ENCUENTRO`). El video de
   *Conocer · Seña* se repite **3 veces** (`REPETICIONES_SENA_CONOCER`).
 - Minirreto de unir: los videos suenan uno por uno en ciclo; **un clic reproduce, doble
   clic elige**.
 - Panel **¿Está bien?**: mientras se califica suena «El adulto ya terminó…»
   (`esta-bien.mp4`); en el turno del niño, «¿La palabra que armó el niño…?» (`G-058.mp4`).
   Al elegir, la intérprete hace «Bien» o «Repetir». **No usar «¿Qué letra quedó mal?»**:
-  pide señalar una letra y el panel no tiene cómo hacerlo.
-- El **anuncio del último reto** (`G-206`) va **sin video a propósito** (marco en blanco,
-  `vacio` en `Mapa.tsx`).
+  pide señalar una letra y el panel no tiene cómo hacerlo. En el turno del niño el panel
+  muestra siempre a la intérprete, también durante la pista (la foto de la letra ya sale en
+  la casilla).
+- **Videos que faltan**: se ve la foto de la intérprete de Figma (señora de pelo rizado y
+  camiseta negra, `public/assets/ui/interprete-sin-video.jpg`, `FOTO_SIN_VIDEO`). Al pasar el
+  mouse dice qué archivo falta.
+- El **anuncio del último reto** (`G-206`) va **sin video a propósito**: se ve la foto de la
+  intérprete (`vacio` en `Mapa.tsx`).
+- El velo oscuro de un video en pausa queda **dentro** de los bordes del video y nunca encima
+  de los zorros (`isolation` y `overflow` en `VideoLSC`).
 - Pato, pavo y gato usan los videos generales; uno propio se agrega con el nombre del
   animal (`G-009-sena-pato.mp4`…) y el juego lo prefiere solo.
 - El modal con la intérprete ya no lleva el iconito de video.
@@ -245,7 +256,20 @@ y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
 - **«Usa una sola mano»** va dentro del recuadro azul de la cámara **antes** de prenderla,
   y **solo en el deletreo** (algunas señas de animales usan las dos manos).
 - Antes de «¡Seña registrada!» hay una pausa de 1,5 s con el círculo «Analizando…».
-- La onda naranja de los botones ✓ y ↻ del panel ¿Está bien? es **redonda**.
+- La onda naranja de los botones ✓ y ↻ del panel ¿Está bien? es **redonda** y **solo sale al
+  presionarlos**: el botón «seleccionado» ya no trae las ondas fijas del SVG de Figma.
+- **¡Ahora tú calificarás!**: la mano va del botón verde al amarillo (los dos se pueden usar).
+- **¡Usa tus pistas!**: la mano aparece, toca dos veces el botón azul y desaparece, en bucle
+  (`.mano-aparece` en `animaciones.css`; solo en el tutorial, como las demás manos guía).
+- En el turno del adulto, si la IA **no** reconoce la seña, la mano guía (tutorial) señala el
+  botón amarillo, igual que señala el verde cuando sí la reconoce.
+- **Tutorial del lector**: la mano señala todas las letras (su animación se reinicia en cada una).
+- En la tarjeta de la intérprete de las cartas, el animal va al 85 % y 40 px más arriba
+  para que no quede tapado.
+- En las cartas, cuando el adulto revisa, el cartel («¡Muy bien!…») se corre al espacio libre
+  entre los zorros (`centro` en `DialogoAbajo`); los zorros no se mueven.
+- **¡Somos un equipo!**: los pies del papá y del niño van en la misma línea (y = 995), debajo
+  de las etiquetas con el nombre, para que al papá se le vean las piernas (`dy` en `Equipo.tsx`).
 - La **P** usa solo `P.jpg` (`P-2.jpg` sigue en la carpeta, pero no se usa).
 - Los zorros de las pantallas con intérprete son la versión pequeña de Figma, para no tapar
   las manos de la intérprete.
@@ -295,7 +319,7 @@ minirreto 2 → fin). Agregar un animal = agregar sus datos y sus archivos.
 
 **Flujo de cada animal** (`flujo.ts`, orden de Figma; los demás animales igual que la vaca, sin tutorial):
 
-1. Buscar el animal en el mapa (el video espera 2,5 s)
+1. Buscar el animal en el mapa (el video espera 1,5 s)
 2. **Deletreo:** ¡Empecemos por deletrear! (¡Sigamos deletreando! desde el pato) →
    Conocer · Deletreo → ¡Rescatemos…! → ¡Usa tus pistas! → ¡Ahora tú calificarás! →
    Somos un equipo (adulto) → deletreo con cámara → ¡Excelente deletreo! → ¡Lo hicimos excelente!
@@ -308,7 +332,7 @@ minirreto 2 → fin). Agregar un animal = agregar sus datos y sus archivos.
 5. Minirretos: une cada animal con su seña (los videos suenan uno por uno, en ciclo; un clic
    reproduce, doble clic elige) → ¡Unión perfecta! → completa la palabra → ¡Palabras perfectas!
 
-Al terminar la Granja se desbloquea la Selva (queda guardado) y al tocarla dice "Próximamente".
+Al terminar la Granja se desbloquea la Selva (queda guardado).
 
 **Videos de la intérprete**: mientras no existan, cada recuadro dice qué archivo falta.
 - Señas: `public/videos/senas/<palabra>.mp4` (vaca, pato, pavo, gato).
@@ -319,9 +343,9 @@ Al terminar la Granja se desbloquea la Selva (queda guardado) y al tocarla dice 
 
 - Letras (panel "¿Está bien?"): `public/videos/letras/<letra>.mp4` (v.mp4, a.mp4…).
 
-**Home de la granja**: el mapa. Su botón atrás lleva a los mundos (la Selva sigue
-bloqueada hasta terminar) y los animales ya rescatados se pueden tocar para volver a
-jugarlos; al terminar se vuelve al último mapa al que habían llegado.
+**Home de cada mundo**: su mapa. Elegir un mundo lleva al último mapa de ese mundo al que
+habían llegado; los animales ya rescatados se pueden tocar para volver a jugarlos y al
+terminar se vuelve a ese mapa.
 
 **IA en el deletreo**: MediaPipe mira la cámara en vivo. Cuando el modelo reconoce la
 letra pedida (`CUADROS_SEGUIDOS_LETRA` cuadros seguidos) dice «¡Seña registrada!», la
@@ -330,11 +354,64 @@ manos a la vista no la reconoce, registra y dice «No reconocimos la seña». La
 completa (VACA, PATO…) graba 3 s y compara con las plantillas de palabras (los 45
 videos de los animales; hay que grabar más en `/grabar.html`).
 
-Las manos guía y el brillo naranja de sugerencia solo salen con la vaca (tutorial).
+Las manos guía y el brillo naranja de sugerencia solo salen con la vaca y el mono (tutorial).
 
 **Atajos de desarrollo en las actividades del adulto** (sin cámara): `Enter` = la IA
 reconoció la seña, `Shift+Enter` = no la reconoció. En el turno del niño, las teclas
 `A`–`Z` simulan las cartas y `1`/`2`/`3` los botones físicos (ver abajo).
+
+## El juego (Selva)
+
+Figma: página **"Screens 3 SELVA"**. Usa las **mismas pantallas** que la Granja (con todos
+sus arreglos) y cambia el tema: `flujo.ts` marca a qué mundo pertenece cada paso
+(`MUNDO_DE_PASO`), `MotorJuego` lo pasa con `ContextoMundo` (`src/juego/mundo.ts`) y cada
+pantalla lo lee con `useMundo()`. `<Pantalla>` pone `data-tema="selva"`: bordes de piedra,
+paneles blancos y texto verde oscuro (`estilos/bordes.css`).
+
+Es **un solo recorrido**: … Granja → «¡Consiguieron todos los animales!» → Elegir mundo
+(Selva abierta) → Selva → Elegir mundo. Elegir Granja o Selva lleva al home de ese mundo.
+
+**Decisiones del equipo (no cambiar sin preguntar):**
+- Orden de Figma: **mono → rana → tucán → minirreto 1 → puma → tigre → danta → minirreto 2**.
+- La palabra es **RANA** (como Figma) y usa la seña del **sapo** (`sapo.mp4` y la plantilla
+  `SAPO` de la IA: `etiquetaSena`).
+- **Tutorial solo con el mono** (¡Aprendamos a escribir!, tutorial del lector y manos guía),
+  aunque Figma ponga «¡Aprendamos a escribir!» en todos.
+- **Danta** (no tiene seña en LSC): como en Figma, tras el deletreo sale «¡Seña perfecta!»
+  (Reclamar) y el sello Héroes de la Selva.
+- Minirretos con los animales y el orden de Figma (`MUNDOS.selva.unir` y `completar` en
+  `animales.ts`):
+  - **une**: mono (arriba), rana (abajo) y tucán (en medio); luego puma y tigre. La danta
+    **no entra** (no tiene seña), aunque en Figma aparezca. Con 3 tarjetas, a la derecha el
+    video del animal de arriba va en medio y los otros dos cruzados.
+  - **completa**: MONO y RANA, luego DANTA y TIGRE.
+- **Tutorial de la Selva** (S-056/S-057): la tarjeta del animal con su nombre va a la izquierda
+  y el «Lector» a la derecha; las letras grandes van en verde oscuro.
+- Sellos (confirmados en las pantallas S-052 de Figma): mono → Rastreadores de huellas,
+  rana → Miradas salvajes, tucán → Detectives tropicales, puma → Exploradores curiosos,
+  tigre → Buscadores imparables, danta → Héroes de la selva.
+- La barra de progreso es por mundo (1/6 por animal en la Selva).
+
+**Detalles técnicos:**
+- Palabras de 5 letras (TUCÁN, TIGRE, DANTA): las casillas se achican para caber en el mismo
+  espacio (`filaCasillas` en `Comunes.tsx`; en completar, 140 px).
+- **TUCÁN** se escribe con tilde, pero las cartas del lector, las fotos del abecedario y la
+  seña grabada («TUCAN») no la tienen: se compara con `quitarTilde` (`animales.ts`).
+- Mapa de la Selva (`Mapa.tsx`, `DecoradoSelva`): cueva, rocas, letreros de piedra y el orden
+  de capas de Figma (las rocas grises tapan parte del tigre y la danta). El tucán y el puma
+  están volteados (`espejo`, `siluetaEspejo`).
+- Los zorros de cada pantalla son los de Figma, en sus cajas: búsqueda de cada animal (los del
+  puma, tigre y danta van girados: `giro`), deletreo y seña (`Adulto.tsx`), cartas y tutorial
+  (`Nino.tsx`), instrucciones, minirretos (`MINI_SELVA` en `Minirretos.tsx`), anuncios del
+  reto, mapa tras cada minirreto (tras el 1 celebran, tras el 2 chocan la mano) y celebraciones.
+- Zorros de la Selva:
+  - cuerpo entero en `public/assets/decor/selva/` (`SELVA` en `decor.ts`), en **WebP sin
+    pérdida** (pesan 40 % menos y cada píxel es idéntico al PNG); los demás PNG de la Selva se
+    recomprimieron sin pérdida;
+  - los que se salen por abajo (grupos de vectores) con `ZorroSelva` (`Vectores.tsx`);
+  - las poses del componente «Zorro» como `selva/…` en `Personajes.tsx`.
+- Videos: el mono usa los de la vaca (`G-007-mono.mp4` si existe, si no `G-007.mp4`); los
+  demás, los del pato, como pavo y gato (`G-091-rana.mp4` → `G-091.mp4`).
 
 ## Componentes (`src/componentes/`)
 
@@ -351,7 +428,7 @@ import { BotonAccion, BarraProgreso, EtiquetaTurno, Zorro } from '../componentes
 
 | Carpeta | Componentes |
 |---|---|
-| `base/` | `Icono`, `Escalar`, `BordeTrazo`, `VideoLSC` (muestra "Falta el video" si no existe) |
+| `base/` | `Icono`, `Escalar`, `BordeTrazo`, `VideoLSC` (si el video no existe, la foto de la intérprete) |
 | `botones/` | `BotonAccion`, `Boton`, `BotonValidacion`, `BotonCircular`, `Candado`, `BotonReproducir` |
 | `paneles/` | `EtiquetaInstruccion`, `EncabezadoPanel`, `LetreroTitulo`, `Dialogo`, `BurbujaDialogo`, `PanelCompleto`, `ModalBilingue`, `PestanaPanel`, `EtiquetaGif`, `VideoInterpreteGrande`, `GifCalificar` |
 | `juego/` | `CasillaLetra`, `CasillaPalabra`, `InsigniaEstado`, `EtiquetaTurno`, `IndicadorJugador`, `BarraProgreso`, `InsigniaTocar`, `EtiquetaAnimal`, `TarjetaAnimal`, `TarjetaLetraSena`, `TarjetaSena`, `TarjetaVideoSena`, `IlustracionLector`, `ManoGuia`, `LineaUnion`, `ResaltadoTarjeta` |

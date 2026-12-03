@@ -192,11 +192,12 @@ export function GifCalificar({ guia = true, className = '', style }: Base & { gu
       <div className="gif-calificar__fondo" />
       <EtiquetaGif className="gif-calificar__etiqueta" />
       <Escalar ancho={118.307} alto={119.096} escala={escala} style={{ position: 'absolute', left: 64, top: 81 }}>
-        <BotonValidacion tipo="correcto" estado={guia ? 'seleccionado' : 'activo'} />
+        <BotonValidacion tipo="correcto" estado="activo" />
       </Escalar>
       <Escalar ancho={118.307} alto={119.096} escala={escala} style={{ position: 'absolute', left: 245, top: 81 }}>
         <BotonValidacion tipo="repetir" estado="activo" />
       </Escalar>
+      {/* La mano va de un botón al otro: los dos se pueden presionar */}
       {guia && <img className="gif-calificar__mano" src={`${UI}/mano-guia.png`} alt="" />}
     </div>
   );
