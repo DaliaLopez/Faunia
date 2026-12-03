@@ -233,13 +233,8 @@ export function ElegirMundo({ avanzar, final = false, alElegirSelva, alElegirGra
         <TarjetaPronto x={1569} imagen={`${I}/mundo-bosque.webp`} />
       </CarruselMundos>
 
-      {/* Practicar todavía no tiene flujo: se deja como está (sin acción) */}
+      {/* «Practicar» se quitó (decisión del equipo): esa sección no se hizo */}
       <nav className="navbar-mundos">
-        <span className="navbar-mundos__item">
-          <img src={`${I}/icono-practicar.svg`} alt="" style={{ width: 87, height: 82, marginTop: -2, marginBottom: -10 }} />
-          Practicar
-        </span>
-        <span className="navbar-mundos__linea" />
         <button className="navbar-mundos__item navbar-mundos__item--enlace" onClick={abrirAlbum}>
           <img src={`${I}/icono-album.png`} alt="" style={{ width: 69, height: 72 }} />
           Álbum

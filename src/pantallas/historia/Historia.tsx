@@ -359,7 +359,8 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
               Si no sabes qué hacer, presiona el botón azul
             </Texto>
             <GifPista />
-            {esVaca && MANO(297, 383)}
+            {/* La mano sale con todos los animales: es la instrucción del botón */}
+            {MANO(297, 383)}
           </Marco>
           <Pestana animal={animal} x={1325} y={186} />
           {/* El resplandor azul va en el zorro de quien tiene el turno: la pista es suya */}
@@ -401,7 +402,8 @@ export function Historia({ avanzar, retroceder, id, animal, ronda = 1, turno = '
             <Texto caja={[65, 153, 456, 64]} tamano={32} alto={1} alinear="center">
               {texto}
             </Texto>
-            <GifCalificar guia={esVaca} style={{ position: 'absolute', left: 65, top: 248 }} />
+            {/* La mano (de un botón al otro) sale con todos los animales */}
+            <GifCalificar guia style={{ position: 'absolute', left: 65, top: 248 }} />
           </Marco>
           <Pestana animal={animal} x={1307} y={186} />
           {/* Se resalta (con lupa y destello) a quien califica */}

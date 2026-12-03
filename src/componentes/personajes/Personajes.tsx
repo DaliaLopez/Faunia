@@ -138,8 +138,10 @@ export function Animal({ imagen, ancho, alto, style, className = '' }: Base & { 
  * extra por lado por el desenfoque de Figma; se compensan para que coincida.
  */
 export function FondoGranja({ escena = 'establo', style }: { escena?: 'establo' | 'campo'; style?: CSSProperties }) {
-  // En la Selva todas las pantallas usan el mismo fondo (selva con pasto)
-  if (useMundo() === 'selva') return <img src="/assets/fondos/selva.jpg" alt="" style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, maxWidth: 'none', ...style }} />;
+  // En la Selva todas las pantallas usan el mismo fondo (selva con pasto). Se dibuja 4 px más
+  // grande por lado: al escalar el lienzo, con el tamaño exacto se veía una línea blanca a la derecha
+  if (useMundo() === 'selva')
+    return <img src="/assets/fondos/selva.jpg" alt="" style={{ position: 'absolute', left: -4, top: -4, width: 1928, height: 1088, maxWidth: 'none', ...style }} />;
   return (
     <img
       src={`/assets/fondos/granja-${escena}.jpg`}

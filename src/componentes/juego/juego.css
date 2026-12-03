@@ -80,6 +80,11 @@
   background: var(--rojo-claro);
 }
 
+/* Turno del niño: sin el rectángulo de abajo, la zona de la letra ocupa toda la tarjeta */
+.casilla-letra--limpia .casilla-letra__foto {
+  height: 100%;
+}
+
 .casilla-letra--oculta {
   display: grid;
   place-items: center;

@@ -40,7 +40,8 @@ const ENCIMA_SELVA = 16;
 function DecoradoSelva() {
   return (
     <>
-      <Imagen src="/assets/fondos/selva.jpg" caja={[0, 0, 1920, 1080]} />
+      {/* 4 px más grande por lado (con el tamaño exacto se veía una línea blanca a la derecha) */}
+      <Imagen src="/assets/fondos/selva.jpg" caja={[-4, -4, 1928, 1088]} />
       <Imagen src={`${MS}/cueva.png`} caja={[116, 467, 508, 458]} z={1} />
       <Imagen src={`${MS}/rocas-musgo.png`} caja={[1185, 396, 806, 552]} z={1} />
       <Imagen src={`${MS}/roca-follaje.png`} caja={[713, 586, 472, 220]} z={1} />
@@ -103,8 +104,15 @@ function Escenario({ mundo, rescatados, familia, resaltado, alTocar, alRepetir }
           <div key={a.id}>
             {buscar ? (
               // La silueta que hay que tocar queda encima del velo, en verde
-              <button className="silueta-mapa silueta-mapa--buscar" onClick={alTocar} style={{ left: a.mapa.caja[0], top: a.mapa.caja[1], width: a.mapa.caja[2], height: a.mapa.caja[3], zIndex: CAPA.velo + 1 }} aria-label={`Buscar ${a.palabra}`}>
-                <img src={`/assets/animales/${a.mapa.silueta}-verde.svg`} alt="" style={{ width: '100%', height: '100%', display: 'block', transform: espejo ? 'scaleX(-1)' : undefined }} />
+              // El volteo va en el botón: si fuera en la imagen, su animación de «latido» lo pisaría
+              // y el animal parecería girar sobre su eje
+              <button
+                className="silueta-mapa silueta-mapa--buscar"
+                onClick={alTocar}
+                style={{ left: a.mapa.caja[0], top: a.mapa.caja[1], width: a.mapa.caja[2], height: a.mapa.caja[3], zIndex: CAPA.velo + 1, transform: espejo ? 'scaleX(-1)' : undefined }}
+                aria-label={`Buscar ${a.palabra}`}
+              >
+                <img src={`/assets/animales/${a.mapa.silueta}-verde.svg`} alt="" style={{ width: '100%', height: '100%', display: 'block' }} />
               </button>
             ) : (
               <Imagen src={rutaAnimal(a.mapa.silueta)} caja={a.mapa.caja} z={z} espejo={espejo} />

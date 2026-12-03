@@ -46,7 +46,8 @@ const TRAZO_CASILLA: Record<Exclude<EstadoCasillaLetra, 'oculta'>, { grosor: num
  * Casilla de una letra.
  *  · foto: foto capturada del adulto (deletreo) o foto de la letra (pista)
  *  · letraGrande: letra de la carta que leyó el lector (turno del niño), en azul
- *  · ocultarLetra: no escribe la letra abajo (turno del niño: sería la respuesta)
+ *  · ocultarLetra: turno del niño. No escribe la letra (sería la respuesta) y la tarjeta
+ *    queda limpia, sin el rectángulo claro de abajo: la zona de la letra ocupa todo
  */
 export function CasillaLetra({
   estado,
@@ -67,7 +68,7 @@ export function CasillaLetra({
   }
   const trazo = TRAZO_CASILLA[estado];
   return (
-    <div className={`casilla-letra casilla-letra--${estado} ${className}`} style={style}>
+    <div className={`casilla-letra casilla-letra--${estado} ${ocultarLetra ? 'casilla-letra--limpia' : ''} ${className}`} style={style}>
       <div className="casilla-letra__foto">
         {letraGrande ? (
           <span className="casilla-letra__grande">{letraGrande}</span>
@@ -78,7 +79,7 @@ export function CasillaLetra({
         )}
         {estado === 'pista' && <InsigniaTocar className="casilla-letra__tocar" />}
       </div>
-      <div className="casilla-letra__etiqueta">{ocultarLetra ? '' : letra}</div>
+      {!ocultarLetra && <div className="casilla-letra__etiqueta">{letra}</div>}
       {(estado === 'correcta' || estado === 'error') && (
         <InsigniaEstado tipo={estado === 'correcta' ? 'correcto' : 'error'} tamano={40} style={{ position: 'absolute', left: 84, top: 6 }} />
       )}

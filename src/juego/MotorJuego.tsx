@@ -144,7 +144,12 @@ export default function MotorJuego({ pasoInicial }: { pasoInicial?: number }) {
       {/* «Salir de la partida»: en todas las pantallas del nivel, arriba a la derecha y a la
           altura de la barra de progreso. Vuelve a Elegir mundo; el progreso ya está guardado. */}
       {!FUERA_DEL_NIVEL.includes(pasoActual.tipo) && (
-        <BotonCircular tipo="salir" onClick={() => irA(PASO_MUNDOS)} style={{ position: 'absolute', left: BARRA.salirX, top: BARRA.botonY, zIndex: 150 }} />
+        // data-tema: el botón lleva el estilo de su mundo (madera / piedra).
+        // zIndex 0: queda por encima del fondo pero DETRÁS de los animales y dibujos que se
+        // asoman en esa esquina (p. ej. el animal de la tarjeta de la intérprete en las cartas)
+        <div data-tema={MUNDO_DE_PASO[indice]} style={{ position: 'absolute', left: BARRA.salirX, top: BARRA.botonY, zIndex: 0 }}>
+          <BotonCircular tipo="salir" onClick={() => irA(PASO_MUNDOS)} />
+        </div>
       )}
     </ContextoMundo.Provider>
   );

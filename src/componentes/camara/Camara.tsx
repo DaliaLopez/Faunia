@@ -169,10 +169,25 @@ export function CamaraJugador({
 
 // ───────────── Video de la intérprete (322×279) ─────────────
 
-export function VideoInterpreteLSC({ video, imagen, style, className = '' }: { video?: FuenteVideo; imagen?: string; style?: CSSProperties; className?: string }) {
+export function VideoInterpreteLSC({
+  video,
+  imagen,
+  autoReproducir,
+  senal,
+  style,
+  className = '',
+}: {
+  video?: FuenteVideo;
+  imagen?: string;
+  /** false = no arranca solo (lo arranca `senal`); siempre queda el botón ▶ para volver a verlo */
+  autoReproducir?: boolean;
+  senal?: number;
+  style?: CSSProperties;
+  className?: string;
+}) {
   return (
     <div className={`video-interprete ${className}`} style={style}>
-      <VideoLSC src={video} imagen={imagen} className="video-interprete__medio" />
+      <VideoLSC src={video} imagen={imagen} autoReproducir={autoReproducir} senal={senal} className="video-interprete__medio" />
       <BordeTrazo grosor={10} color="var(--arena-claro)" radio={28} />
     </div>
   );

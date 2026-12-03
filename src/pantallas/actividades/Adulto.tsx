@@ -4,7 +4,7 @@
 //   Seña      G-040…G-054 (la seña completa, cámara horizontal)
 // El niño califica con ✓ / ↻ (en pantalla o con los botones físicos).
 // ─────────────────────────────────────────────────────────────
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Hand } from 'lucide-react';
 import {
   BotonAccion,
@@ -85,11 +85,26 @@ export function videoPanel(
   momento: 'pista' | 'aprobada' | 'repetir' | 'pregunta',
   referencia: { video?: string; imagen?: string },
   pregunta: FuenteVideo = VIDEO_ESTA_BIEN,
-): { video?: FuenteVideo; imagen?: string } {
+  senal = 0,
+): MedioPanel {
   if (momento === 'pista') return referencia;
   if (momento === 'aprobada') return { video: VIDEO_BIEN };
   if (momento === 'repetir') return { video: VIDEO_REPETIR };
-  return { video: pregunta };
+  // La pregunta suena cuando toca calificar (`senal` cambia al llegar a «revisa»), no al abrir
+  // la pantalla; mientras tanto queda quieta con el botón ▶ para verla cuando quieran
+  return { video: pregunta, autoReproducir: false, senal };
+}
+
+/** Lo que muestra la intérprete del panel «¿Está bien?» */
+export type MedioPanel = { video?: FuenteVideo; imagen?: string; autoReproducir?: boolean; senal?: number };
+
+/** Sube cada vez que se llega a «revisa» (toca calificar): hace sonar la pregunta del panel */
+export function useSenalCalificar(fase: string) {
+  const [senal, setSenal] = useState(0);
+  useEffect(() => {
+    if (fase === 'revisa') setSenal((n) => n + 1);
+  }, [fase]);
+  return senal;
 }
 
 /**
@@ -111,7 +126,7 @@ export function PanelEstaBien({
 }: {
   x: number;
   y?: number;
-  medio: { video?: FuenteVideo; imagen?: string };
+  medio: MedioPanel;
   correcto: 'bloqueado' | 'activo' | 'seleccionado';
   repetir: 'bloqueado' | 'activo';
   recomendado?: 'correcto' | 'repetir';
@@ -123,7 +138,7 @@ export function PanelEstaBien({
   return (
     <>
       <PanelMadera caja={[x, y, 400, 561]} recortar={false}>
-        <VideoInterpreteLSC video={medio.video} imagen={medio.imagen} style={{ position: 'absolute', left: 39, top: 107 }} />
+        <VideoInterpreteLSC video={medio.video} imagen={medio.imagen} autoReproducir={medio.autoReproducir} senal={medio.senal} style={{ position: 'absolute', left: 39, top: 107 }} />
         <BotonValidacion tipo="correcto" estado={correcto} onClick={alAprobar} className={recomendado === 'correcto' ? 'recomendado' : ''} style={{ position: 'absolute', left: 50, top: botonesY }} />
         <BotonValidacion tipo="repetir" estado={repetir} onClick={alRepetir} className={recomendado === 'repetir' ? 'recomendado' : ''} style={{ position: 'absolute', left: 219, top: botonesY }} />
         {children}
@@ -328,6 +343,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
   });
   const { fase, indice, reconocida, fotos, camara, acciones, analizando } = s;
   const [ampliado, setAmpliado] = useState<Ampliado>(null);
+  const senalCalificar = useSenalCalificar(fase);
   const letraActual = letras[Math.min(indice, letras.length - 1)];
   const conPista = fase === 'pista' || fase === 'listo';
 
@@ -449,7 +465,7 @@ export function Adulto({ avanzar, retroceder, animal, modo }: PropsPantalla & { 
       {/* ── Derecha: ¿Está bien? ── */}
       <PanelEstaBien
         x={1439}
-        medio={videoPanel(conPista ? 'pista' : fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', sena ? { video: a.videoSena } : { imagen: fotoLetra(letraActual) })}
+        medio={videoPanel(conPista ? 'pista' : fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', sena ? { video: a.videoSena } : { imagen: fotoLetra(letraActual) }, VIDEO_ESTA_BIEN, senalCalificar)}
         correcto={correcto}
         repetir={repetir}
         recomendado={recomendado}

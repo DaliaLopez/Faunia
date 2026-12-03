@@ -34,7 +34,7 @@ elegir) y **probar con el Arduino real**.
 
 **Pantallas (iguales al prototipo de Figma "Screens 2 GRANJA")**
 - Inicio: portada, bienvenida, participantes (nombres), elegir mundo (los mundos
-  «Pronto…» muestran su ilustración: polar y bosque). Navbar: Practicar · Álbum · Ajustes.
+  «Pronto…» muestran su ilustración: polar y bosque). Navbar: Álbum · Ajustes.
 - Mapa de la granja (es el "home"): animales perdidos (con botón «Continuar»), buscar
   el siguiente animal, mapa actualizado (barra de progreso + ícono del álbum),
   anuncios de los minirretos y final del nivel.
@@ -203,7 +203,7 @@ y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
   textos y las posiciones. Las medidas van en píxeles de Figma sobre el lienzo de 1920×1080.
 - **No tocar sin probar con el equipo**: la lógica del Arduino (cartas NFC, botones físicos,
   luces) y la de la cámara/IA.
-- **Practicar** (navbar) no se toca por ahora.
+- **Practicar** se quitó de la navbar: esa sección no se hizo.
 - La **Selva** sigue "Screens 3 SELVA" y las decisiones de abajo («El juego (Selva)»).
 - **No subir a git** fotos o documentos con personas (p. ej. el documento de observaciones
   de la granja) ni la carpeta `Abecedario Faunia/`.
@@ -236,7 +236,8 @@ y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
   Al elegir, la intérprete hace «Bien» o «Repetir». **No usar «¿Qué letra quedó mal?»**:
   pide señalar una letra y el panel no tiene cómo hacerlo. En el turno del niño el panel
   muestra siempre a la intérprete, también durante la pista (la foto de la letra ya sale en
-  la casilla).
+  la casilla). La pregunta **suena cuando toca calificar** (al llegar a «revisa»), no al abrir
+  la pantalla; antes queda quieta con el botón ▶ (`useSenalCalificar` en `Adulto.tsx`).
 - **Videos que faltan**: se ve la foto de la intérprete de Figma (señora de pelo rizado y
   camiseta negra, `public/assets/ui/interprete-sin-video.jpg`, `FOTO_SIN_VIDEO`). Al pasar el
   mouse dice qué archivo falta.
@@ -260,7 +261,25 @@ y las observaciones de las pruebas, y es fácil deshacerlo sin querer.
   presionarlos**: el botón «seleccionado» ya no trae las ondas fijas del SVG de Figma.
 - **¡Ahora tú calificarás!**: la mano va del botón verde al amarillo (los dos se pueden usar).
 - **¡Usa tus pistas!**: la mano aparece, toca dos veces el botón azul y desaparece, en bucle
-  (`.mano-aparece` en `animaciones.css`; solo en el tutorial, como las demás manos guía).
+  (`.mano-aparece` en `animaciones.css`).
+- En las pantallas que explican los botones (¡Usa tus pistas! y ¡Ahora tú calificarás!) la
+  mano sale con **todos los animales**, no solo en el tutorial.
+- **Conocer · Deletreo** (tutorial): la mano y el resplandor recorren todas las letras, una
+  tras otra, hasta que toquen alguna.
+- **Salir de la partida** lleva el estilo de su mundo (madera / piedra) y va detrás de los
+  animales que se asoman en esa esquina (`zIndex: 0` en `MotorJuego`); se probó que se puede
+  tocar en todas las pantallas.
+- Fondo de la Selva 4 px más grande por lado: con el tamaño exacto se veía una línea blanca a
+  la derecha al escalar el lienzo.
+- La silueta verde del mapa se voltea en el **botón**, no en la imagen: la animación de
+  «latido» pisaba el volteo y el tucán y el puma parecían girar.
+- Cartas de la danta: sobre la foto de la intérprete sale «Danta no tiene seña propia en LSC:
+  se deletrea».
+- Tarjetas de las letras del niño (cartas y tutorial, Granja y Selva): **limpias**, sin el
+  rectángulo claro de abajo; la zona de la letra ocupa toda la tarjeta (`ocultarLetra` en
+  `CasillaLetra`). En el modal «¡Excelente!» sí se ve la letra escrita abajo.
+- **Ajustes**: paneles de madera (Jugadores, Accesibilidad) con avatares, botón rojo relleno
+  «Empezar de cero» y confirmación dentro del juego.
 - En el turno del adulto, si la IA **no** reconoce la seña, la mano guía (tutorial) señala el
   botón amarillo, igual que señala el verde cuando sí la reconoce.
 - **Tutorial del lector**: la mano señala todas las letras (su animación se reinicia en cada una).

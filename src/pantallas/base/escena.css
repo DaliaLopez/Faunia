@@ -187,3 +187,24 @@
   stroke-dashoffset: 315;
   animation: llenar-circulo linear forwards;
 }
+
+/* Selva: si algún borde del fondo no alcanza a cubrir, se ve verde oscuro y no blanco */
+.pantalla[data-tema='selva'] {
+  background: #1f5a33;
+}
+
+/* Aviso dentro de la tarjeta de la seña cuando el animal no tiene seña propia (la danta) */
+.aviso-sin-sena {
+  position: absolute;
+  z-index: 3;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--texto-tema);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}

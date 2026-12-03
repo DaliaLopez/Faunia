@@ -6,7 +6,7 @@
 // centradas, más compactas que en el SVG de referencia.
 // Las tarjetas con lupa se tocan UNA vez para verlas grandes.
 // ─────────────────────────────────────────────────────────────
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BotonAccion, EtiquetaAnimal, EtiquetaInstruccion, FondoGranja, InsigniaTocar, TarjetaAnimal, TarjetaLetraSena, VideoLSC, rutaAnimal } from '../../componentes';
 import { ANIMALES, fotoLetra, videoLetra } from '../../data/animales';
 import { esLetraConMovimiento } from '../../ia/comparar';
@@ -34,6 +34,14 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
   const letras = a.palabra.split('');
   const [ampliada, setAmpliada] = useState<Ampliada>(null);
   const [tocoAlguna, setTocoAlguna] = useState(false);
+  // Tutorial: la mano y el resplandor recorren TODAS las letras, una tras otra, hasta que toquen alguna
+  const [guiada, setGuiada] = useState(0);
+  const conGuia = modo === 'deletreo' && a.tutorial && !tocoAlguna;
+  useEffect(() => {
+    if (!conGuia) return;
+    const t = setInterval(() => setGuiada((i) => (i + 1) % letras.length), 1600);
+    return () => clearInterval(t);
+  }, [conGuia, letras.length]);
   const [x, y, ancho, alto] = a.cajaTarjeta;
   const selva = useMundo() === 'selva';
 
@@ -60,7 +68,7 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
         <>
           <PanelMadera caja={[derecha, ARRIBA, anchoDerecha, ALTO]}>
             {/* Resplandor verde en la primera tarjeta (invita a tocarla) */}
-            {!tocoAlguna && <div className="conocer__resplandor" style={{ left: ESPACIO_LETRAS, top: 107 }} />}
+            {!tocoAlguna && <div className="conocer__resplandor" style={{ left: ESPACIO_LETRAS + (conGuia ? guiada : 0) * (ANCHO_LETRA + ESPACIO_LETRAS), top: 107 }} />}
             {letras.map((letra, i) => (
               <TarjetaLetraSena
                 key={i}
@@ -71,7 +79,16 @@ export function Conocer({ avanzar, retroceder, animal, modo }: PropsPantalla & {
                 style={{ position: 'absolute', left: ESPACIO_LETRAS + i * (ANCHO_LETRA + ESPACIO_LETRAS), top: 107 }}
               />
             ))}
-            {!tocoAlguna && a.tutorial && <img className="mano-guia-animada" src={DECOR.manoGuia} alt="" style={{ position: 'absolute', left: 59, top: 206, width: 156, height: 172, pointerEvents: 'none' }} />}
+            {/* key: la animación de la mano vuelve a empezar en cada letra (si no, se desvanece a los 2,4 s) */}
+            {conGuia && (
+              <img
+                key={guiada}
+                className="mano-guia-animada"
+                src={DECOR.manoGuia}
+                alt=""
+                style={{ position: 'absolute', left: 59 + guiada * (ANCHO_LETRA + ESPACIO_LETRAS), top: 206, width: 156, height: 172, pointerEvents: 'none' }}
+              />
+            )}
           </PanelMadera>
           <EtiquetaInstruccion icono="deletreo" texto="Deletreo" style={{ position: 'absolute', left: derecha + anchoDerecha / 2 - 153, top: ARRIBA - 51, width: 307, height: 100 }} />
         </>

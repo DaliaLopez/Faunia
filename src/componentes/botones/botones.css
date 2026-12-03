@@ -43,6 +43,12 @@ button:disabled {
   border-bottom-color: var(--verde-vivo-oscuro);
 }
 
+/* Rojo: acciones que borran algo (Ajustes · Empezar de cero) */
+.boton-accion--rojo {
+  background: var(--rojo);
+  border-bottom-color: var(--rojo-oscuro);
+}
+
 .boton-accion__texto {
   font-size: 54px;
   font-weight: 600;

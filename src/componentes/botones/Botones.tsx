@@ -33,7 +33,7 @@ export function BotonAccion({
   guiado = false,
   className = '',
   style,
-}: BaseBoton & { color?: 'azul' | 'verde'; texto: string; guiado?: boolean }) {
+}: BaseBoton & { color?: 'azul' | 'verde' | 'rojo'; texto: string; guiado?: boolean }) {
   return (
     <button
       className={`boton-accion boton-accion--${color} ${guiado ? 'guiado' : ''} ${className}`}
@@ -46,9 +46,9 @@ export function BotonAccion({
         <span className="boton-accion__flecha">
           <img src={`${B}/flecha-accion.svg`} alt="" />
         </span>
-      ) : (
+      ) : color === 'verde' ? (
         <img className="boton-accion__play" src={`${B}/play-accion.svg`} alt="" />
-      )}
+      ) : null}
     </button>
   );
 }

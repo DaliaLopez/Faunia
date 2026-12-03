@@ -28,7 +28,7 @@ import { useMundo } from '../../juego/mundo';
 import { Imagen, PanelMadera, Pantalla, Texto, type Caja } from '../base/Escena';
 import { Vector, ZorroSelva, type NombreZorroSelva } from '../base/Vectores';
 import type { PropsPantalla } from '../tipos';
-import { BotonPista, Mano, PanelEstaBien, SinMano, videoPanel } from './Adulto';
+import { BotonPista, Mano, PanelEstaBien, SinMano, useSenalCalificar, videoPanel } from './Adulto';
 
 type FaseNino = 'inicio' | 'pon' | 'registrada' | 'revisa' | 'decide' | 'aprobada' | 'repetir' | 'pista' | 'listo' | 'completa';
 
@@ -92,10 +92,7 @@ function Casillas({
   estado,
   actual,
   alAmpliar,
-  mostrarLetras = false,
 }: {
-  /** Tutorial de la Selva: la letra pequeña abajo, como en Figma (en las cartas nunca) */
-  mostrarLetras?: boolean;
   letras: string[];
   estado: (i: number) => { estado: EstadoCasillaLetra; grande?: string; foto?: string };
   actual?: number;
@@ -106,7 +103,7 @@ function Casillas({
     <>
       {letras.map((letra, i) => {
         const c = estado(i);
-        const casilla = <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} foto={c.foto} ocultarLetra={!mostrarLetras} />;
+        const casilla = <CasillaLetra estado={c.estado} letra={letra} letraGrande={c.grande} foto={c.foto} ocultarLetra />;
         return (
           <Escalar key={i} className={i === actual ? 'casilla-actual casilla-actual--nino' : undefined} ancho={130} alto={222} escala={(164 / 130) * fila.escala} style={{ position: 'absolute', left: 35 + fila.x(i), top: 115 + fila.dy }}>
             {c.estado === 'pista' && alAmpliar ? (
@@ -141,6 +138,12 @@ function PanelPalabra({ animal, x0 = 1439, conNombre = false }: { animal: string
       <PanelMadera caja={[x0, 234, 400, 561]} />
       <Imagen src={rutaAnimal(a.imagen)} caja={caja} z={1} />
       <TarjetaSena video={a.videoSena} reproducirAlTocar style={{ position: 'absolute', left: 1471 + dx, top: 331, zIndex: 2 }} />
+      {/* Animal sin seña propia (la danta): la intérprete y un aviso en vez del video */}
+      {!a.tieneSena && (
+        <div className="aviso-sin-sena" style={{ left: 1471 + dx + 18, top: 331 + 236, width: 300 }}>
+          {a.palabra[0] + a.palabra.slice(1).toLowerCase()} no tiene seña propia en LSC: se deletrea
+        </div>
+      )}
       {/* Tutorial de la Selva: el nombre del animal debajo (es la palabra que van a aprender a escribir) */}
       {conNombre && (
         <Texto caja={[x0, 712, 400, 70]} tamano={56} peso={800} alinear="center" style={{ letterSpacing: 8, zIndex: 2 }}>
@@ -172,6 +175,7 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
   const selva = useMundo() === 'selva';
   const letras = a.palabra.split('');
   const [fase, setFase] = useState<FaseNino>('inicio');
+  const senalCalificar = useSenalCalificar(fase);
   const [indice, setIndice] = useState(0);
   const [puestas, setPuestas] = useState<string[]>([]); // letra que leyó el lector en cada casilla
   const [correcta, setCorrecta] = useState(false);
@@ -326,7 +330,7 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
         y={235}
         // Solo durante la pista la intérprete se cambia por la foto de la letra (fondo verde)
         // Siempre la intérprete (también durante la pista: la foto de la letra ya sale en la casilla)
-        medio={videoPanel(fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', {}, VIDEO_ESTA_BIEN_NINO)}
+        medio={videoPanel(fase === 'aprobada' ? 'aprobada' : fase === 'repetir' ? 'repetir' : 'pregunta', {}, VIDEO_ESTA_BIEN_NINO, senalCalificar)}
         correcto={correctoBtn}
         repetir={repetirBtn}
         recomendado={recomendado}
@@ -419,7 +423,7 @@ export function Tutorial({ avanzar, retroceder, animal, parte }: PropsPantalla &
       <EtiquetaInstruccion icono="lector" texto="Lector" style={{ position: 'absolute', left: selva ? 1506 : parte === 2 ? 146 : 148, top: 184, width: 266, height: 100 }} />
       <PanelMadera caja={[561, 234, 798, 561]}>
         <div style={{ position: 'absolute', left: 35, top: 115, width: 164, height: 279, borderRadius: 25, boxShadow: llenas === 1 && parte === 1 ? '0 0 30px 8px rgba(6, 221, 67, 0.55)' : undefined }} />
-        <Casillas letras={letras} mostrarLetras={selva} estado={(i) => (i < llenas ? { estado: 'vacia', grande: letras[i] } : { estado: 'vacia' })} />
+        <Casillas letras={letras} estado={(i) => (i < llenas ? { estado: 'vacia', grande: letras[i] } : { estado: 'vacia' })} />
       </PanelMadera>
       {/* key: la animación de la mano vuelve a empezar en cada letra (si no, se desvanece a los 2,4 s) */}
       <Mano key={parte === 2 ? 'fin' : llenas} x={parte === 2 ? 561 + 662 : manoX} y={234 + 349} ancho={131} alto={144} />

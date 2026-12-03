@@ -15,7 +15,6 @@ Lo más importante:
   están en la sección «El juego (Selva)» del README.
 - No toques la lógica del Arduino (cartas NFC, botones físicos, luces) ni la de la cámara/IA
   sin que el equipo lo pida.
-- No toques «Practicar».
 - No subas a git fotos o documentos con personas ni la carpeta `Abecedario Faunia/`.
 - Commits **sin** `Co-Authored-By: Claude…` y PRs **sin** el pie "Generated with Claude Code".
 - Haz commit o push solo cuando te lo pidan. Antes, `npm run tipos` sin errores.
