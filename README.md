@@ -108,9 +108,11 @@ elegir) y **probar con el Arduino real**.
   Antes solo leía el número de la carta y por eso ninguna funcionaba.
 - Botones: amarillo (pin 2) repetir, verde (pin 3) correcto, azul (pin 4) pista.
   Cada uno enciende su color y la página lo recibe (el botón de la pantalla hace la onda).
-- Luces: verde = bien · naranja = mal o no reconocida · amarillo = repetir ·
-  azul = pista · **blanco = falla de lectura o sin comunicación con la página**.
-- Vibra más fuerte: al pasar una carta, cuando algo está mal y al repetir.
+- Luces: verde = bien · naranja = mal, no reconocida o carta mal leída (2 s) ·
+  amarillo (255,255,0) = **solo el botón amarillo físico** · azul = pista.
+  **Ya no hay luz blanca**: sin actividad o sin comunicación con la página, la tira se apaga.
+- Vibra (pulsos de 900 ms) **solo** cuando el sistema no reconoce (seña o carta) y al
+  presionar el botón amarillo físico.
 - Ya no usa `delay()`, así que no se pierden botones ni mensajes.
 - El sketch anterior quedó guardado en `respaldos/faunia_lector_cartas.original.ino`.
 
@@ -487,23 +489,30 @@ solo avisa y obedece. Nada usa `delay()`: no se pierden botones ni comandos.
 |---|---|
 | `LISTO` | al encender |
 | `CARTA:A` | leyó el **texto NDEF** de la carta (NTAG21x o MIFARE Classic con NDEF) |
-| `DESCONOCIDA:<uid>` / `ERROR:LECTURA` | la carta no tiene texto / falló la lectura (luz blanca) |
+| `DESCONOCIDA:<uid>` / `ERROR:LECTURA` | la carta no tiene texto / falló la lectura (naranja + vibración) |
 | `BOTON:REPETIR` · `BOTON:CORRECTO` · `BOTON:PISTA` | botón presionado (enciende su color; Repetir también vibra) |
 | `PONG` | respuesta al `PING` |
 
 | Página → Arduino | Efecto |
 |---|---|
 | `BIEN` | verde (carta correcta, seña reconocida o aprobada) |
-| `MAL` | **naranja** fijo + vibración (carta incorrecta, seña mal hecha o no reconocida) |
-| `REPETIR` | amarillo + vibración (↻ en pantalla o físico) |
+| `MAL` | **naranja** 2 s + vibración (carta incorrecta, seña mal hecha o no reconocida) |
+| `REPETIR` | nada: el amarillo y su vibración salen solo con el botón físico |
 | `PISTA` | azul |
-| `ERROR` | blanco |
+| `ERROR` | naranja + vibración |
 | `APAGAR` | apaga |
-| `PING` | la página lo manda cada 2 s; **sin PING durante 5 s el Arduino queda en blanco** |
+| `PING` | la página lo manda cada 2 s; **sin PING durante 5 s el Arduino apaga la tira** |
 
 - Los botones verde y amarillo solo **califican**: la página los usa únicamente
   cuando hay algo que calificar (y el botón de la pantalla hace la onda naranja).
 - Una carta que no se pudo leer no cuenta como error: la pantalla pide pasarla otra vez.
+- **Celular o tablet Android** (Arduino con cable o adaptador tipo C): ahí Chrome no muestra el
+  Arduino en el selector de Web Serial (sale vacío), así que la página se conecta por **WebUSB**
+  (`src/hardware/puertoUsb.ts`). Sirve para el Arduino Uno original (chip ATmega16U2, CDC) y
+  para los clones con chip CH340; la página detecta cuál es. **Sin probar todavía con una placa
+  real.** Necesita que la página esté en `https` (o `localhost`), y la tira LED puede necesitar
+  un cargador aparte porque el teléfono da poca corriente. En **iPhone/iPad no se puede**.
+- En el computador no cambia nada: sigue con Web Serial.
 - La copia del sketch anterior quedó en `respaldos/faunia_lector_cartas.original.ino`.
 
 ## Modo sin Arduino (teclado)

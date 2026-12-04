@@ -188,7 +188,7 @@ export function Cartas({ avanzar, retroceder, animal }: PropsPantalla & { animal
   useMensajesArduino((m) => {
     // Solo cuentan las cartas que se pasan después de pulsar «Comenzar»
     if (faseRef.current !== 'pon') return;
-    // La carta no se pudo leer (el Arduino pone la luz blanca): no cuenta como error, se pasa otra vez
+    // La carta no se pudo leer (el Arduino pone naranja y vibra): no cuenta como error, se pasa otra vez
     if (m.tipo === 'DESCONOCIDA' || m.tipo === 'ERROR') {
       setAvisoLectura(true);
       return;

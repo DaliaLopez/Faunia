@@ -343,7 +343,7 @@ export function MinirretoCompletar({ avanzar, retroceder, animales }: PropsPanta
   useMensajesArduino((m) => {
     // Solo cuentan las cartas que se pasan después de pulsar «Comenzar»
     if (faseRef.current !== 'pasar') return;
-    // Carta sin leer (luz blanca en el Arduino): no cuenta como error
+    // Carta sin leer (naranja y vibración en el Arduino): no cuenta como error
     if (m.tipo === 'DESCONOCIDA' || m.tipo === 'ERROR') {
       setAvisoLectura(true);
       return;

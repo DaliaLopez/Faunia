@@ -32,18 +32,15 @@
 
   COMANDOS QUE ENVÍA LA PÁGINA WEB
     BIEN     -> luz VERDE (carta correcta / seña aprobada)
-    MAL      -> luz NARANJA fija + vibración (carta incorrecta, seña
+    MAL      -> luz NARANJA temporal + vibración (carta incorrecta, seña
                 mal hecha o no reconocida)
-    REPETIR  -> luz AMARILLA + vibración
+    REPETIR  -> sin efecto; solo el botón físico activa amarillo y vibración
     PISTA    -> luz AZUL
-    ERROR    -> luz BLANCA (falla de lectura)
+    ERROR    -> luz NARANJA + vibración (falla de lectura)
     APAGAR   -> apaga la luz
     PING     -> responde PONG (la página lo manda cada 2 s)
 
-  LUZ BLANCA = FALLA
-  - Si la página no manda nada durante 5 s (cable suelto, página
-    cerrada…), la tira queda en BLANCO hasta que vuelva la conexión.
-  - También se pone blanca si falla la lectura de una carta.
+  INACTIVIDAD: luz apagada. No se utiliza luz blanca.
 
   CONEXIONES (no cambian)
     RC522:    SDA->10  SCK->13  MOSI->11  MISO->12  RST->9
@@ -80,28 +77,27 @@ const byte BRILLO   = 40;   // 0-255. Con la tira al 5V del Arduino, no pasar de
 
 const unsigned long ESPERA_MISMA   = 1200;  // ms para no leer dos veces la misma carta
 const unsigned long ANTIRREBOTE    = 40;    // ms antirrebote de botones
-const unsigned long SIN_CONEXION   = 5000;  // ms sin comandos de la página -> luz blanca
+const unsigned long SIN_CONEXION   = 5000;  // ms sin comandos -> apagar
 const unsigned long IGNORAR_ECO    = 1500;  // ms: si la página repite la acción de un botón físico, no se repite el efecto
 
 // Vibración (el motor va en un pin digital: la "fuerza" se sube con pulsos más largos)
 const unsigned int  PAUSA_VIBRACION = 140;  // ms entre pulsos
 // veces, duración de cada pulso (ms)
-const byte VIBRA_CARTA_VECES   = 1;  const unsigned int VIBRA_CARTA_MS   = 300;
-const byte VIBRA_MAL_VECES     = 3;  const unsigned int VIBRA_MAL_MS     = 450;
-const byte VIBRA_REPETIR_VECES = 2;  const unsigned int VIBRA_REPETIR_MS = 400;
+const byte VIBRA_MAL_VECES     = 3;  const unsigned int VIBRA_MAL_MS     = 900;
+const byte VIBRA_REPETIR_VECES = 2;  const unsigned int VIBRA_REPETIR_MS = 900;
 
 // Duración de los destellos de color (ms)
 const unsigned long DURA_VERDE    = 1500;
 const unsigned long DURA_AMARILLO = 900;
 const unsigned long DURA_AZUL     = 1500;
-const unsigned long DURA_BLANCO   = 2000;
+const unsigned long DURA_NARANJA   = 2000;
 
 // ---------- Objetos ----------
 MFRC522 lector(PIN_SS, PIN_RST);
 Adafruit_NeoPixel tira(NUM_LEDS, PIN_TIRA, NEO_GRB + NEO_KHZ800);
 
 // Colores
-uint32_t APAGADO, VERDE, NARANJA, AMARILLO, AZUL, BLANCO;
+uint32_t APAGADO, VERDE, NARANJA, AMARILLO, AZUL;
 
 // ---------- Estado de la luz ----------
 uint32_t colorBase = 0;          // color que queda fijo (apagado o naranja)
@@ -117,7 +113,7 @@ unsigned long proximoCambioMotor = 0;
 
 // ---------- Conexión con la página ----------
 unsigned long ultimoContacto = 0;
-bool sinConexion = true;         // al arrancar todavía no hay página -> blanco
+bool sinConexion = true;         // al arrancar, fondo apagado
 bool lectorOk = true;
 
 // ---------- Cartas y botones ----------
@@ -149,9 +145,8 @@ void setup() {
   APAGADO  = tira.Color(0, 0, 0);
   VERDE    = tira.Color(0, 255, 0);
   NARANJA  = tira.Color(255, 70, 0);
-  AMARILLO = tira.Color(255, 170, 0);
+  AMARILLO = tira.Color(255, 255, 0);
   AZUL     = tira.Color(0, 90, 255);
-  BLANCO   = tira.Color(180, 180, 180);
 
   SPI.begin();
   lector.PCD_Init();
@@ -164,9 +159,8 @@ void setup() {
     Serial.println("ERROR:LECTOR_NO_DETECTADO");
   }
 
-  // Saludo: verde + vibración corta (luego queda blanco hasta que la página se conecte)
-  destello(VERDE, 400);
-  vibrar(1, 200);
+  // Inicio sin luz ni vibración
+  mostrar(APAGADO);
 
   Serial.println("LISTO");
 }
@@ -191,7 +185,7 @@ void mostrar(uint32_t color) {
 }
 
 uint32_t colorDeFondo() {
-  if (!lectorOk || sinConexion) return BLANCO;  // falla de lectura o sin comunicación
+  if (!lectorOk || sinConexion) return APAGADO;
   return colorBase;
 }
 
@@ -239,7 +233,10 @@ void actualizarVibracion() {
 // ------------------------------------------------------------
 // CONEXIÓN: cualquier comando de la página cuenta como "sigue viva"
 void revisarConexion() {
-  if (!sinConexion && millis() - ultimoContacto > SIN_CONEXION) sinConexion = true;
+  if (!sinConexion && millis() - ultimoContacto > SIN_CONEXION) {
+    sinConexion = true;
+    ponerBase(APAGADO);
+  }
 }
 
 // ------------------------------------------------------------
@@ -256,7 +253,7 @@ void revisarCarta() {
   if (!repetida) {
     strcpy(ultimoUid, uid);
     ultimoTiempoCarta = ahora;
-    vibrar(VIBRA_CARTA_VECES, VIBRA_CARTA_MS);   // "carta detectada"
+
 
     char texto[12];
     byte resultado = leerTextoNdef(texto, sizeof(texto));
@@ -266,10 +263,12 @@ void revisarCarta() {
     } else if (resultado == 0) {
       Serial.print("DESCONOCIDA:");              // carta sin texto
       Serial.println(uid);
-      destello(BLANCO, DURA_BLANCO);
+      destello(NARANJA, DURA_NARANJA);
+      vibrar(VIBRA_MAL_VECES, VIBRA_MAL_MS);
     } else {
       Serial.println("ERROR:LECTURA");           // se alejó la carta, falló la comunicación…
-      destello(BLANCO, DURA_BLANCO);
+      destello(NARANJA, DURA_NARANJA);
+      vibrar(VIBRA_MAL_VECES, VIBRA_MAL_MS);
     }
   }
 
@@ -440,14 +439,16 @@ void ejecutarComando(const char* cmd) {
     colorBase = APAGADO;
     destello(VERDE, DURA_VERDE);
   } else if (strcmp(cmd, "MAL") == 0) {
-    ponerBase(NARANJA);                          // queda naranja hasta la decisión
+    colorBase = APAGADO;
+    destello(NARANJA, DURA_NARANJA);              // naranja temporal
     vibrar(VIBRA_MAL_VECES, VIBRA_MAL_MS);
   } else if (strcmp(cmd, "REPETIR") == 0) {
-    if (!esEco(BOTON_REPETIR)) efectoBoton(BOTON_REPETIR);
+    // El amarillo y su vibración se activan solo con el botón físico.
   } else if (strcmp(cmd, "PISTA") == 0) {
     if (!esEco(BOTON_PISTA)) efectoBoton(BOTON_PISTA);
   } else if (strcmp(cmd, "ERROR") == 0) {
-    destello(BLANCO, DURA_BLANCO);
+    destello(NARANJA, DURA_NARANJA);
+    vibrar(VIBRA_MAL_VECES, VIBRA_MAL_MS);
   } else if (strcmp(cmd, "APAGAR") == 0) {
     ponerBase(APAGADO);
   } else if (strcmp(cmd, "PING") == 0) {

@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // PruebaArduino.tsx — Página para probar el Arduino antes de jugar:
-//   · conectar / desconectar por Web Serial
+//   · conectar / desconectar (Web Serial en el computador, WebUSB en Android)
 //   · ver en vivo todo lo que manda el Arduino
 //   · enviar los comandos BIEN, MAL, REPETIR, PISTA, APAGAR, PING
 //   · probar que los botones físicos solo cuentan cuando están habilitados
@@ -74,7 +74,7 @@ export default function PruebaArduino() {
         <p className={`dev-estado dev-estado--${estado}`}>{ESTADOS[estado]}</p>
 
         {!soportado && (
-          <p className="dev-error">Este navegador no tiene Web Serial. Abre el juego en Chrome o Edge.</p>
+          <p className="dev-error">Este navegador no puede conectarse al Arduino. Abre el juego en Chrome o Edge (computador) o en Chrome de Android. En iPhone y iPad no se puede.</p>
         )}
 
         {estado === 'conectado' ? (

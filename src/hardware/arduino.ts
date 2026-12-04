@@ -13,6 +13,7 @@
 //   3 → BOTON:PISTA       0 → carta desconocida
 // ─────────────────────────────────────────────────────────────
 import { BAUDIOS_ARDUINO, TECLAS_SIMULACION } from '../config';
+import { FILTROS_USB, PuertoUsb, usarWebUsb, type PuertoSerie } from './puertoUsb';
 
 /** Comandos que la página puede enviarle al Arduino. */
 export const COMANDOS = ['BIEN', 'MAL', 'REPETIR', 'PISTA', 'ERROR', 'APAGAR', 'PING'] as const;
@@ -51,22 +52,28 @@ export interface EstadoArduino {
   registro: LineaRegistro[];
 }
 
-/** Color de la tira LED que deja cada comando (se usa para mostrarla en pantalla). */
+/**
+ * Color de la tira LED que deja cada comando (se usa para mostrarla en pantalla), igual que
+ * faunia_lector_cartas.ino. REPETIR no enciende nada: el amarillo y su vibración salen SOLO con
+ * el botón físico. Ya no se usa la luz blanca.
+ */
 const LUZ_POR_COMANDO: Partial<Record<Comando, ColorLuz>> = {
   BIEN: 'verde', // carta correcta / seña aprobada
-  MAL: 'naranja', // carta incorrecta, seña mal hecha o no reconocida (+ vibración)
-  REPETIR: 'amarilla', // (+ vibración)
+  MAL: 'naranja', // carta incorrecta, seña mal hecha o no reconocida (+ vibración), 2 s
   PISTA: 'azul',
-  ERROR: 'blanca', // falla de lectura
+  ERROR: 'naranja', // falla de lectura (+ vibración)
   APAGAR: 'apagada',
 };
 
 /** Luz que enciende el propio Arduino al presionar cada botón físico. */
 const LUZ_POR_BOTON: Record<Boton, ColorLuz> = { CORRECTO: 'verde', REPETIR: 'amarilla', PISTA: 'azul' };
 
+/** Cuánto dura cada destello antes de apagarse (mismos tiempos que el .ino) */
+const DURACION_LUZ: Partial<Record<ColorLuz, number>> = { verde: 1500, amarilla: 900, azul: 1500, naranja: 2000 };
+
 /** Cada cuánto se le pregunta al Arduino si sigue ahí (PING → PONG). */
 const MS_LATIDO = 2000;
-/** Sin PONG durante este tiempo = el Arduino no responde. (El Arduino, a los 5 s sin PING, se pone blanco.) */
+/** Sin PONG durante este tiempo = el Arduino no responde. (El Arduino, a los 5 s sin PING, se apaga.) */
 const MS_SIN_RESPUESTA = 6500;
 const ERROR_SIN_RESPUESTA = 'El Arduino no responde: revisa el cable USB.';
 
@@ -105,10 +112,15 @@ export function interpretarMensaje(linea: string): MensajeInterpretado {
 }
 
 class ConexionArduino {
-  readonly soportado = typeof navigator !== 'undefined' && 'serial' in navigator;
+  /**
+   * Computador: Web Serial (Chrome / Edge). Android: WebUSB (ahí el selector de Web Serial no
+   * muestra el Arduino conectado por cable), ver puertoUsb.ts. iPhone / iPad: no se puede.
+   */
+  private readonly porUsb = usarWebUsb();
+  readonly soportado = typeof navigator !== 'undefined' && (this.porUsb || 'serial' in navigator);
 
   // Partes de la conexión real
-  private puerto: SerialPort | null = null;
+  private puerto: PuertoSerie | null = null;
   private lector: ReadableStreamDefaultReader<Uint8Array> | null = null;
   private escritor: WritableStreamDefaultWriter<Uint8Array> | null = null;
   private quiereConexion = false; // true si el usuario conectó y no ha desconectado
@@ -120,6 +132,7 @@ class ConexionArduino {
   private error: string | null = null;
   private registro: LineaRegistro[] = [];
   private temporizadorVibracion: ReturnType<typeof setTimeout> | undefined;
+  private temporizadorLuz: ReturnType<typeof setTimeout> | undefined;
   private latido: ReturnType<typeof setInterval> | undefined;
   private ultimoPong = 0;
 
@@ -130,7 +143,15 @@ class ConexionArduino {
   constructor() {
     this.actualizarInstantanea();
 
-    if (this.soportado) {
+    if (this.porUsb) {
+      // Android (WebUSB): mismos avisos de desconectar / volver a conectar
+      navigator.usb.addEventListener('disconnect', (evento) => {
+        if (this.puerto instanceof PuertoUsb && evento.device === this.puerto.dispositivo) this.alPerderConexion('Se desconectó el Arduino');
+      });
+      navigator.usb.addEventListener('connect', (evento) => {
+        if (this.quiereConexion && this.estado !== 'conectado') this.abrir(new PuertoUsb(evento.device));
+      });
+    } else if (this.soportado) {
       // Si se desconecta el cable…
       navigator.serial.addEventListener('disconnect', (evento) => {
         if (evento.target === this.puerto) this.alPerderConexion('Se desconectó el Arduino');
@@ -151,10 +172,16 @@ class ConexionArduino {
   /** Pide al usuario elegir el puerto del Arduino. Debe llamarse desde un clic. */
   async conectar() {
     if (!this.soportado) {
-      this.ponerError('Este navegador no tiene Web Serial. Usa Chrome o Edge en el computador.');
+      this.ponerError('Este navegador no puede conectarse al Arduino. Usa Chrome o Edge en el computador, o Chrome en un celular o tablet Android (los iPhone y iPad no lo permiten).');
       return;
     }
     try {
+      if (this.porUsb) {
+        // Android: el selector de WebUSB muestra la placa conectada por cable (o adaptador tipo C)
+        const dispositivo = await navigator.usb.requestDevice({ filters: FILTROS_USB });
+        await this.abrir(new PuertoUsb(dispositivo));
+        return;
+      }
       const puerto = await navigator.serial.requestPort();
       await this.abrir(puerto);
     } catch (e) {
@@ -167,6 +194,11 @@ class ConexionArduino {
   /** Reconecta sin preguntar si Chrome ya tiene permiso para un Arduino (al abrir el juego). */
   async reconectarAutomatico() {
     if (!this.soportado || this.estado !== 'simulado') return;
+    if (this.porUsb) {
+      const dispositivos = await navigator.usb.getDevices();
+      if (dispositivos.length > 0) await this.abrir(new PuertoUsb(dispositivos[0]));
+      return;
+    }
     const puertos = await navigator.serial.getPorts();
     if (puertos.length > 0) await this.abrir(puertos[0]);
   }
@@ -184,8 +216,8 @@ class ConexionArduino {
 
     // Mostramos en pantalla lo que debería hacer la tira LED / el motor.
     const luz = LUZ_POR_COMANDO[comando];
-    if (luz) this.luz = luz;
-    if (comando === 'MAL' || comando === 'REPETIR') this.vibrar();
+    if (luz) this.ponerLuz(luz);
+    if (comando === 'MAL' || comando === 'ERROR') this.vibrar();
 
     if (this.estado === 'conectado' && this.escritor) {
       try {
@@ -230,7 +262,7 @@ class ConexionArduino {
 
   // ───────────── Partes internas ─────────────
 
-  private async abrir(puerto: SerialPort) {
+  private async abrir(puerto: PuertoSerie) {
     this.cambiarEstado('conectando');
     try {
       await puerto.open({ baudRate: BAUDIOS_ARDUINO });
@@ -238,7 +270,12 @@ class ConexionArduino {
       // "InvalidStateError" = el puerto ya estaba abierto: lo usamos igual.
       const error = e as Error;
       if (error.name !== 'InvalidStateError') {
-        this.ponerError(`No se pudo abrir el puerto: ${error.message}. ¿Está abierto el Monitor Serie de Arduino?`);
+        this.ponerError(
+          puerto instanceof PuertoUsb
+            ? `No se pudo abrir el Arduino por USB (chip ${puerto.chip}): ${error.message}`
+            : `No se pudo abrir el puerto: ${error.message}. ¿Está abierto el Monitor Serie de Arduino?`,
+        );
+        if (puerto instanceof PuertoUsb) await puerto.close(); // suelta la placa para poder reintentar
         this.cambiarEstado('simulado');
         return;
       }
@@ -320,11 +357,14 @@ class ConexionArduino {
 
     // Reflejar en pantalla lo que hace el Arduino por su cuenta
     if (mensaje.tipo === 'BOTON') {
-      this.luz = LUZ_POR_BOTON[mensaje.boton];
+      this.ponerLuz(LUZ_POR_BOTON[mensaje.boton]);
       if (mensaje.boton === 'REPETIR') this.vibrar();
     }
-    if (mensaje.tipo === 'CARTA') this.vibrar();
-    if (mensaje.tipo === 'DESCONOCIDA' || mensaje.tipo === 'ERROR') this.luz = 'blanca';
+    // Carta sin texto o mal leída: naranja + vibración (al leer bien una carta ya no vibra)
+    if (mensaje.tipo === 'DESCONOCIDA' || mensaje.tipo === 'ERROR') {
+      this.ponerLuz('naranja');
+      this.vibrar();
+    }
 
     for (const oyente of this.oyentesMensaje) oyente(mensaje);
     this.avisarCambio();
@@ -347,13 +387,25 @@ class ConexionArduino {
     }
   }
 
+  /** Enciende un color en la luz de pantalla y lo apaga cuando termina su destello */
+  private ponerLuz(color: ColorLuz) {
+    this.luz = color;
+    clearTimeout(this.temporizadorLuz);
+    const ms = DURACION_LUZ[color];
+    if (ms)
+      this.temporizadorLuz = setTimeout(() => {
+        this.luz = 'apagada';
+        this.avisarCambio();
+      }, ms);
+  }
+
   private vibrar() {
     this.vibrando = true;
     clearTimeout(this.temporizadorVibracion);
     this.temporizadorVibracion = setTimeout(() => {
       this.vibrando = false;
       this.avisarCambio();
-    }, 1200); // ~3 vibraciones
+    }, 3000); // 3 pulsos de 900 ms (como el .ino)
   }
 
   private anotar({ texto, origen, hora }: LineaRegistro) {
@@ -375,8 +427,8 @@ class ConexionArduino {
 
   /**
    * Latido: cada 2 s se manda PING. El Arduino responde PONG; si no recibe
-   * PING en 5 s, pone la tira en BLANCO (sin comunicación). Si aquí no llega
-   * PONG, se avisa en pantalla.
+   * PING en 5 s, apaga la tira (sin comunicación). Si aquí no llega PONG, se
+   * avisa en pantalla.
    */
   private empezarLatido() {
     this.pararLatido();
@@ -384,7 +436,7 @@ class ConexionArduino {
     this.latido = setInterval(() => {
       void this.enviar('PING');
       if (Date.now() - this.ultimoPong > MS_SIN_RESPUESTA && this.error !== ERROR_SIN_RESPUESTA) {
-        this.luz = 'blanca';
+        this.luz = 'apagada';
         this.ponerError(ERROR_SIN_RESPUESTA);
       }
     }, MS_LATIDO);
