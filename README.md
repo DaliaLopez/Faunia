@@ -9,6 +9,8 @@
 Un niño sordo y su acompañante oyente rescatan animales en equipo: uno hace las señas
 frente a la cámara y el otro arma las palabras con cartas de verdad.
 
+### [▶ Jugar ahora](https://faunia-rouge.vercel.app/)
+
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -116,7 +118,10 @@ que con ella solo se deletrea.
 
 ## 🚀 Probarlo
 
-Necesitas [Node.js](https://nodejs.org) y **Google Chrome** o **Microsoft Edge**.
+La forma más fácil: abre **[faunia-rouge.vercel.app](https://faunia-rouge.vercel.app/)** en **Google Chrome** o
+**Microsoft Edge** (en computador o en un celular o tablet Android).
+
+Para correrlo en tu computador necesitas [Node.js](https://nodejs.org):
 
 ```bash
 npm install     # solo la primera vez

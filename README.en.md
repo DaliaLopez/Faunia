@@ -9,6 +9,8 @@
 A deaf child and their hearing companion rescue animals as a team: one signs in front of the
 camera, the other spells the words with real cards.
 
+### [▶ Play now](https://faunia-rouge.vercel.app/)
+
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -116,7 +118,10 @@ so it is only fingerspelled.
 
 ## 🚀 Try it
 
-You need [Node.js](https://nodejs.org) and **Google Chrome** or **Microsoft Edge**.
+The easiest way: open **[faunia-rouge.vercel.app](https://faunia-rouge.vercel.app/)** in **Google Chrome** or
+**Microsoft Edge** (on a computer, or on an Android phone or tablet).
+
+To run it on your own computer you need [Node.js](https://nodejs.org):
 
 ```bash
 npm install     # first time only
