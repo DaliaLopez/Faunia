@@ -7,7 +7,8 @@ escribe y comenta el código en **español**: responde y comenta en español.
 sobre todo la sección «⚠️ Decisiones del equipo y arreglos». Ahí están las decisiones del
 equipo, los arreglos que ya se hicieron y las trampas técnicas. No deshagas nada de esa lista
 sin preguntar. El `README.md` es la presentación **pública** del proyecto: escríbelo para
-visitantes, sin notas internas.
+visitantes, sin notas internas. Tiene versión en inglés (`README.en.md`): si cambias uno,
+cambia también el otro.
 
 Lo más importante:
 - Figma manda ("Screens 2 GRANJA" y "Screens 3 SELVA"): orden de pantallas, textos y

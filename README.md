@@ -2,6 +2,8 @@
 
 <img src="public/assets/intro/logo-faunia.svg" alt="FAUNIA" width="320" />
 
+**Español** · [English](README.en.md)
+
 ### Un juego para aprender juntos **Lengua de Señas Colombiana** y **español escrito**
 
 Un niño sordo y su acompañante oyente rescatan animales en equipo: uno hace las señas
